@@ -3786,6 +3786,8 @@ public class DeploymentSessionState
 
         // Progress Modal Controls
         private Grid modalProgressOverlay;
+        private Border borderProgressModalCard;
+        private Border borderProgressModalIcon;
         private TextBlock txtProgressModalIcon;
         private TextBlock txtProgressModalTitle;
         private TextBlock txtProgressModalSubtitle;
@@ -6497,31 +6499,45 @@ public class DeploymentSessionState
     <!-- LIVE INSTALLATION & DOWNLOAD PROGRESS POPUP OVERLAY                       -->
     <!-- ========================================================================= -->
     <Grid x:Name=""ModalProgressOverlay"" Grid.ColumnSpan=""2"" Background=""#B0000000"" Visibility=""Collapsed"">
-        <Border x:Name=""BorderProgressModalCard"" MaxWidth=""740"" Background=""#0F172A"" CornerRadius=""16"" BorderBrush=""#38BDF8"" BorderThickness=""1.5""
-                Padding=""26"" VerticalAlignment=""Center"" HorizontalAlignment=""Center"">
+        <Border x:Name=""BorderProgressModalCard"" Width=""680"" MaxWidth=""720"" Background=""#0F172A"" CornerRadius=""14"" BorderBrush=""#334155"" BorderThickness=""1""
+                Padding=""24"" VerticalAlignment=""Center"" HorizontalAlignment=""Center"">
             <Border.Effect>
-                <DropShadowEffect Color=""#000000"" BlurRadius=""40"" Opacity=""0.75"" ShadowDepth=""10""/>
+                <DropShadowEffect Color=""#000000"" BlurRadius=""32"" Opacity=""0.65"" ShadowDepth=""8""/>
             </Border.Effect>
             <StackPanel>
-                <!-- Popup Header -->
+                <!-- Popup Header: 2-Column Grid to prevent title and badge overlap -->
                 <Grid Margin=""0,0,0,16"">
-                    <StackPanel Orientation=""Horizontal"" VerticalAlignment=""Center"">
-                        <Border Width=""42"" Height=""42"" CornerRadius=""10"" Background=""#1E293B"" BorderBrush=""#38BDF8"" BorderThickness=""1""
-                                Margin=""0,0,14,0"" VerticalAlignment=""Center"">
-                            <TextBlock x:Name=""TxtProgressModalIcon"" Text=""📥"" FontSize=""20"" HorizontalAlignment=""Center"" VerticalAlignment=""Center""/>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width=""*""/>
+                        <ColumnDefinition Width=""Auto""/>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column=""0"" VerticalAlignment=""Center"" Margin=""0,0,14,0"">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width=""Auto""/>
+                            <ColumnDefinition Width=""*""/>
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name=""BorderProgressModalIcon"" Grid.Column=""0"" Width=""40"" Height=""40"" CornerRadius=""10""
+                                Background=""#0284C7"" Margin=""0,0,12,0"" VerticalAlignment=""Center"">
+                            <TextBlock x:Name=""TxtProgressModalIcon"" Text=""⚡"" FontSize=""20"" FontWeight=""Bold"" Foreground=""#FFFFFF""
+                                       HorizontalAlignment=""Center"" VerticalAlignment=""Center""/>
                         </Border>
-                        <StackPanel VerticalAlignment=""Center"">
-                            <TextBlock x:Name=""TxtProgressModalTitle"" Text=""Installing Software Packages"" FontSize=""18"" FontWeight=""Bold"" Foreground=""#FFFFFF""/>
-                            <TextBlock x:Name=""TxtProgressModalSubtitle"" Text=""Live background download and deployment in progress..."" FontSize=""12"" Foreground=""#94A3B8"" Margin=""0,2,0,0""/>
+                        <StackPanel Grid.Column=""1"" VerticalAlignment=""Center"">
+                            <TextBlock x:Name=""TxtProgressModalTitle"" Text=""Installing Software Packages"" FontSize=""17"" FontWeight=""Bold"" Foreground=""#FFFFFF""
+                                       TextTrimming=""CharacterEllipsis""/>
+                            <TextBlock x:Name=""TxtProgressModalSubtitle"" Text=""Live background download and deployment in progress..."" FontSize=""12"" Foreground=""#94A3B8""
+                                       TextTrimming=""CharacterEllipsis"" Margin=""0,2,0,0""/>
                         </StackPanel>
-                    </StackPanel>
-                    <Border x:Name=""BadgeProgressModalStatus"" Background=""#0369A1"" CornerRadius=""12"" Padding=""12,4"" HorizontalAlignment=""Right"" VerticalAlignment=""Center"">
+                    </Grid>
+
+                    <Border x:Name=""BadgeProgressModalStatus"" Grid.Column=""1"" Background=""#0369A1"" CornerRadius=""12"" Padding=""12,5""
+                            VerticalAlignment=""Center"">
                         <TextBlock x:Name=""TxtProgressModalStatusBadge"" Text=""IN PROGRESS"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#E0F2FE""/>
                     </Border>
                 </Grid>
 
                 <!-- 4 Metrics Row (KPIs) -->
-                <Grid Margin=""0,0,0,16"">
+                <Grid Margin=""0,0,0,14"">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width=""*""/>
                         <ColumnDefinition Width=""*""/>
@@ -6530,52 +6546,54 @@ public class DeploymentSessionState
                     </Grid.ColumnDefinitions>
 
                     <!-- Metric 1: Selected Count -->
-                    <Border Grid.Column=""0"" Background=""#1E293B"" CornerRadius=""10"" Padding=""12,10"" Margin=""0,0,6,0"" BorderBrush=""#334155"" BorderThickness=""1"">
+                    <Border Grid.Column=""0"" Background=""#1E293B"" CornerRadius=""8"" Padding=""12,9"" Margin=""0,0,5,0"" BorderBrush=""#334155"" BorderThickness=""1"">
                         <StackPanel>
-                            <TextBlock Text=""SELECTED APPS"" FontSize=""9.5"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,4""/>
-                            <TextBlock x:Name=""TxtProgressSelectedCount"" Text=""0"" FontSize=""20"" FontWeight=""Bold"" Foreground=""#FFFFFF""/>
+                            <TextBlock Text=""SELECTED APPS"" FontSize=""9"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,3""/>
+                            <TextBlock x:Name=""TxtProgressSelectedCount"" Text=""0"" FontSize=""19"" FontWeight=""Bold"" Foreground=""#FFFFFF""/>
                         </StackPanel>
                     </Border>
 
                     <!-- Metric 2: Download Count -->
-                    <Border Grid.Column=""1"" Background=""#1E293B"" CornerRadius=""10"" Padding=""12,10"" Margin=""3,0,3,0"" BorderBrush=""#334155"" BorderThickness=""1"">
+                    <Border Grid.Column=""1"" Background=""#1E293B"" CornerRadius=""8"" Padding=""12,9"" Margin=""3,0,3,0"" BorderBrush=""#334155"" BorderThickness=""1"">
                         <StackPanel>
-                            <TextBlock Text=""DOWNLOADED"" FontSize=""9.5"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,4""/>
-                            <TextBlock x:Name=""TxtProgressDownloadCount"" Text=""0"" FontSize=""20"" FontWeight=""Bold"" Foreground=""#38BDF8""/>
+                            <TextBlock Text=""DOWNLOADED"" FontSize=""9"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,3""/>
+                            <TextBlock x:Name=""TxtProgressDownloadCount"" Text=""0"" FontSize=""19"" FontWeight=""Bold"" Foreground=""#38BDF8""/>
                         </StackPanel>
                     </Border>
 
                     <!-- Metric 3: Install Count -->
-                    <Border Grid.Column=""2"" Background=""#1E293B"" CornerRadius=""10"" Padding=""12,10"" Margin=""3,0,3,0"" BorderBrush=""#334155"" BorderThickness=""1"">
+                    <Border Grid.Column=""2"" Background=""#1E293B"" CornerRadius=""8"" Padding=""12,9"" Margin=""3,0,3,0"" BorderBrush=""#334155"" BorderThickness=""1"">
                         <StackPanel>
-                            <TextBlock Text=""INSTALLED"" FontSize=""9.5"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,4""/>
-                            <TextBlock x:Name=""TxtProgressInstallCount"" Text=""0"" FontSize=""20"" FontWeight=""Bold"" Foreground=""#4ADE80""/>
+                            <TextBlock Text=""INSTALLED"" FontSize=""9"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,3""/>
+                            <TextBlock x:Name=""TxtProgressInstallCount"" Text=""0"" FontSize=""19"" FontWeight=""Bold"" Foreground=""#34D399""/>
                         </StackPanel>
                     </Border>
 
-                    <!-- Metric 4: Time Left / ETA -->
-                    <Border Grid.Column=""3"" Background=""#1E293B"" CornerRadius=""10"" Padding=""12,10"" Margin=""6,0,0,0"" BorderBrush=""#334155"" BorderThickness=""1"">
+                    <!-- Metric 4: ETA / Time Left -->
+                    <Border Grid.Column=""3"" Background=""#1E293B"" CornerRadius=""8"" Padding=""12,9"" Margin=""5,0,0,0"" BorderBrush=""#334155"" BorderThickness=""1"">
                         <StackPanel>
-                            <TextBlock Text=""TIME REMAINING"" FontSize=""9.5"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,4""/>
-                            <TextBlock x:Name=""TxtProgressTimeLeft"" Text=""Calculating..."" FontSize=""13"" FontWeight=""Bold"" Foreground=""#FBBF24"" Margin=""0,4,0,0"" TextTrimming=""CharacterEllipsis""/>
+                            <TextBlock Text=""TIME REMAINING"" FontSize=""9"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,3""/>
+                            <TextBlock x:Name=""TxtProgressTimeLeft"" Text=""Calculating..."" FontSize=""14"" FontWeight=""Bold""
+                                       Foreground=""#FBBF24"" Margin=""0,3,0,0"" TextTrimming=""CharacterEllipsis""/>
                         </StackPanel>
                     </Border>
                 </Grid>
 
                 <!-- Active App Info Card -->
-                <Border Background=""#162032"" CornerRadius=""10"" Padding=""14,12"" Margin=""0,0,0,12"" BorderBrush=""#2563EB"" BorderThickness=""1"">
+                <Border Background=""#1E293B"" CornerRadius=""8"" Padding=""14,11"" Margin=""0,0,0,12"" BorderBrush=""#334155"" BorderThickness=""1"">
                     <StackPanel>
                         <Grid Margin=""0,0,0,4"">
-                            <TextBlock x:Name=""TxtProgressActiveApp"" Text=""Preparing package queue..."" FontSize=""13"" FontWeight=""Bold"" Foreground=""#FFFFFF""/>
+                            <TextBlock x:Name=""TxtProgressActiveApp"" Text=""Preparing package queue..."" FontSize=""13"" FontWeight=""Bold"" Foreground=""#FFFFFF""
+                                       TextTrimming=""CharacterEllipsis"" Margin=""0,0,60,0""/>
                             <TextBlock x:Name=""TxtProgressPercent"" Text=""0%"" FontSize=""13"" FontWeight=""Bold"" Foreground=""#38BDF8"" HorizontalAlignment=""Right""/>
                         </Grid>
-                        <ProgressBar x:Name=""ProgressBarProgressModal"" Height=""8"" Background=""#1E293B"" Foreground=""#38BDF8"" BorderThickness=""0"" Margin=""0,4,0,6""/>
-                        <TextBlock x:Name=""TxtProgressStatus"" Text=""Initializing installation..."" FontSize=""11.5"" Foreground=""#94A3B8""/>
+                        <ProgressBar x:Name=""ProgressBarProgressModal"" Height=""6"" Background=""#0F172A"" Foreground=""#0284C7"" BorderThickness=""0"" Margin=""0,4,0,6""/>
+                        <TextBlock x:Name=""TxtProgressStatus"" Text=""Initializing installation..."" FontSize=""11.5"" Foreground=""#94A3B8"" TextTrimming=""CharacterEllipsis""/>
                     </StackPanel>
                 </Border>
 
                 <!-- Downloading Path Card (Explicit requirement: show the downloading path) -->
-                <Border x:Name=""BorderProgressDownloadPathCard"" Background=""#090E17"" CornerRadius=""8"" Padding=""12,10"" Margin=""0,0,0,18"" BorderBrush=""#1E293B"" BorderThickness=""1"">
+                <Border x:Name=""BorderProgressDownloadPathCard"" Background=""#0B0F19"" CornerRadius=""8"" Padding=""12,9"" Margin=""0,0,0,16"" BorderBrush=""#1E293B"" BorderThickness=""1"">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width=""Auto""/>
@@ -6588,27 +6606,32 @@ public class DeploymentSessionState
                 </Border>
 
                 <!-- Live Session Execution Logs Terminal (Integrated inside Modal) -->
-                <Border x:Name=""BorderLogTerminal"" Height=""150"" Background=""#090E17"" CornerRadius=""8"" Padding=""10"" BorderBrush=""#1E293B"" BorderThickness=""1"" Margin=""0,0,0,16"" Visibility=""Collapsed"">
+                <Border x:Name=""BorderLogTerminal"" Height=""140"" Background=""#030712"" CornerRadius=""8"" Padding=""10"" BorderBrush=""#1E293B"" BorderThickness=""1"" Margin=""0,0,0,16"" Visibility=""Collapsed"">
                     <ScrollViewer x:Name=""LogScrollViewer"" VerticalScrollBarVisibility=""Auto"">
                         <TextBox x:Name=""TxtLog"" Background=""Transparent"" Foreground=""#6EE7B7"" BorderThickness=""0""
                                  FontFamily=""Consolas, Lucida Console"" FontSize=""11"" IsReadOnly=""True"" TextWrapping=""Wrap""/>
                     </ScrollViewer>
                 </Border>
 
-                <!-- Action Buttons Footer -->
-                <Grid>
-                    <StackPanel Orientation=""Horizontal"" HorizontalAlignment=""Left"">
-                        <Button x:Name=""BtnModalMinimizeToTray"" Content=""🗕 Minimize to Tray"" Background=""#1E293B"" Foreground=""#E2E8F0""
-                                FontWeight=""SemiBold"" FontSize=""12"" Padding=""14,8"" Cursor=""Hand"" BorderBrush=""#334155"" BorderThickness=""1"" Margin=""0,0,10,0""/>
-                        <Button x:Name=""BtnModalViewTerminal"" Content=""📄 View Live Logs"" Background=""#1E293B"" Foreground=""#E2E8F0""
-                                FontWeight=""SemiBold"" FontSize=""12"" Padding=""14,8"" Cursor=""Hand"" BorderBrush=""#334155"" BorderThickness=""1""/>
+                <!-- Action Buttons Footer: 2-Column Grid to prevent left & right buttons overlap -->
+                <Grid Margin=""0,4,0,0"">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width=""*""/>
+                        <ColumnDefinition Width=""Auto""/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column=""0"" Orientation=""Horizontal"" VerticalAlignment=""Center"">
+                        <Button x:Name=""BtnModalMinimizeToTray"" Content=""Minimize to Tray"" Background=""#1E293B"" Foreground=""#E2E8F0""
+                                FontWeight=""SemiBold"" FontSize=""11.5"" Padding=""14,7"" Cursor=""Hand"" BorderBrush=""#334155"" BorderThickness=""1"" Margin=""0,0,8,0""/>
+                        <Button x:Name=""BtnModalViewTerminal"" Content=""View Live Logs"" Background=""#1E293B"" Foreground=""#E2E8F0""
+                                FontWeight=""SemiBold"" FontSize=""11.5"" Padding=""14,7"" Cursor=""Hand"" BorderBrush=""#334155"" BorderThickness=""1""/>
                     </StackPanel>
 
-                    <StackPanel Orientation=""Horizontal"" HorizontalAlignment=""Right"">
-                        <Button x:Name=""BtnModalStopInstall"" Content=""⏹️ Stop Install"" Background=""#DC2626"" Foreground=""#FFFFFF""
-                                FontWeight=""Bold"" FontSize=""12.5"" Padding=""18,8"" Cursor=""Hand"" BorderThickness=""0""/>
-                        <Button x:Name=""BtnModalFinishClose"" Content=""✔ Finish &amp; Close"" Background=""#0066FF"" Foreground=""#FFFFFF""
-                                FontWeight=""Bold"" FontSize=""12.5"" Padding=""20,8"" Cursor=""Hand"" BorderThickness=""0"" Visibility=""Collapsed""/>
+                    <StackPanel Grid.Column=""1"" Orientation=""Horizontal"" VerticalAlignment=""Center"" Margin=""12,0,0,0"">
+                        <Button x:Name=""BtnModalStopInstall"" Content=""Stop Install"" Background=""#DC2626"" Foreground=""#FFFFFF""
+                                FontWeight=""Bold"" FontSize=""12"" Padding=""18,7"" Cursor=""Hand"" BorderThickness=""0""/>
+                        <Button x:Name=""BtnModalFinishClose"" Content=""Finish &amp; Close"" Background=""#0284C7"" Foreground=""#FFFFFF""
+                                FontWeight=""Bold"" FontSize=""12"" Padding=""20,7"" Cursor=""Hand"" BorderThickness=""0"" Visibility=""Collapsed""/>
                     </StackPanel>
                 </Grid>
             </StackPanel>
@@ -6827,6 +6850,8 @@ public class DeploymentSessionState
 
             // Modal Progress Overlay Controls Binding
             modalProgressOverlay = (Grid)root.FindName("ModalProgressOverlay");
+            borderProgressModalCard = (Border)root.FindName("BorderProgressModalCard");
+            borderProgressModalIcon = (Border)root.FindName("BorderProgressModalIcon");
             txtProgressModalIcon = (TextBlock)root.FindName("TxtProgressModalIcon");
             txtProgressModalTitle = (TextBlock)root.FindName("TxtProgressModalTitle");
             txtProgressModalSubtitle = (TextBlock)root.FindName("TxtProgressModalSubtitle");
@@ -7873,12 +7898,12 @@ public class DeploymentSessionState
                         if (borderLogTerminal.Visibility == Visibility.Visible)
                         {
                             borderLogTerminal.Visibility = Visibility.Collapsed;
-                            btnModalViewTerminal.Content = "📄 View Live Logs";
+                            btnModalViewTerminal.Content = "View Live Logs";
                         }
                         else
                         {
                             borderLogTerminal.Visibility = Visibility.Visible;
-                            btnModalViewTerminal.Content = "📄 Hide Live Logs";
+                            btnModalViewTerminal.Content = "Hide Live Logs";
                             if (logScrollViewer != null) logScrollViewer.ScrollToBottom();
                         }
                     }
@@ -9072,6 +9097,26 @@ public class DeploymentSessionState
             }
 
             // Windows 11 Hero Status Card
+                        if (borderProgressModalCard != null)
+            {
+                borderProgressModalCard.Background = isLight ? HexBrush("#FFFFFF") : HexBrush("#0F172A");
+                borderProgressModalCard.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
+            }
+            if (txtProgressModalTitle != null) txtProgressModalTitle.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#FFFFFF");
+            if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Foreground = isLight ? HexBrush("#64748B") : HexBrush("#94A3B8");
+            if (btnModalMinimizeToTray != null)
+            {
+                btnModalMinimizeToTray.Background = isLight ? HexBrush("#F1F5F9") : HexBrush("#1E293B");
+                btnModalMinimizeToTray.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#E2E8F0");
+                btnModalMinimizeToTray.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
+            }
+            if (btnModalViewTerminal != null)
+            {
+                btnModalViewTerminal.Background = isLight ? HexBrush("#F1F5F9") : HexBrush("#1E293B");
+                btnModalViewTerminal.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#E2E8F0");
+                btnModalViewTerminal.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
+            }
+
             if (borderHeroStatusCard != null)
             {
                 borderHeroStatusCard.Background = isLight ? HexBrush("#FFFFFF") : HexBrush("#272727");
@@ -17187,9 +17232,10 @@ function downloadTxt() {{
 
                         if (isComplete)
                         {
-                            if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Installation Completed Successfully";
-                            if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Text = string.Format("All {0} package(s) processed. Your workstation is ready.", totalSelected);
-                            if (txtProgressModalIcon != null) txtProgressModalIcon.Text = "✅";
+                            if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Installation Completed";
+                            if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Text = string.Format("All {0} package(s) processed. Workstation ready.", totalSelected);
+                            if (txtProgressModalIcon != null) txtProgressModalIcon.Text = "✔";
+                            if (borderProgressModalIcon != null) borderProgressModalIcon.Background = HexBrush("#10B981");
                             if (badgeProgressModalStatus != null) badgeProgressModalStatus.Background = HexBrush("#059669");
                             if (txtProgressModalStatusBadge != null) txtProgressModalStatusBadge.Text = "COMPLETED";
                             if (btnModalStopInstall != null) btnModalStopInstall.Visibility = Visibility.Collapsed;
@@ -17197,9 +17243,10 @@ function downloadTxt() {{
                         }
                         else if (isStopped)
                         {
-                            if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Installation Interrupted";
+                            if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Installation Stopped";
                             if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Text = string.Format("Queue stopped by user. {0} installed, {1} downloaded.", installCount, downloadCount);
-                            if (txtProgressModalIcon != null) txtProgressModalIcon.Text = "⏹️";
+                            if (txtProgressModalIcon != null) txtProgressModalIcon.Text = "⏹";
+                            if (borderProgressModalIcon != null) borderProgressModalIcon.Background = HexBrush("#EF4444");
                             if (badgeProgressModalStatus != null) badgeProgressModalStatus.Background = HexBrush("#DC2626");
                             if (txtProgressModalStatusBadge != null) txtProgressModalStatusBadge.Text = "STOPPED";
                             if (btnModalStopInstall != null) btnModalStopInstall.Visibility = Visibility.Collapsed;
@@ -17209,7 +17256,8 @@ function downloadTxt() {{
                         {
                             if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Installing Software Packages";
                             if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Text = "Live background download and deployment in progress...";
-                            if (txtProgressModalIcon != null) txtProgressModalIcon.Text = "📥";
+                            if (txtProgressModalIcon != null) txtProgressModalIcon.Text = "⚡";
+                            if (borderProgressModalIcon != null) borderProgressModalIcon.Background = HexBrush("#0284C7");
                             if (badgeProgressModalStatus != null) badgeProgressModalStatus.Background = HexBrush("#0369A1");
                             if (txtProgressModalStatusBadge != null) txtProgressModalStatusBadge.Text = "IN PROGRESS";
                             if (btnModalStopInstall != null) btnModalStopInstall.Visibility = Visibility.Visible;
