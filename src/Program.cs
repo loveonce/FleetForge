@@ -252,12 +252,12 @@ namespace FleetForge
             dict_en["found_online_count_selected"] = "Found {0:N0} online apps for \"{1}\" ({2:N0} selected)";
             dict_en["showing_query_count"] = "Showing {0:N0} apps for \"{1}\"";
             dict_en["showing_query_count_selected"] = "Showing {0:N0} apps for \"{1}\" ({2:N0} selected)";
-            dict_en["searching_online"] = "\uD83D\uDD0D Searching online Winget repository for \"{0}\"...";
+            dict_en["searching_online"] = "\uD83D\uDD0D Searching online repository for \"{0}\"...";
             dict_en["no_apps_found"] = "No software packages found for \"{0}\"";
-            dict_en["no_apps_found_desc"] = "Not found in local database or online Winget repository. Check spelling or try a publisher name.";
+            dict_en["no_apps_found_desc"] = "Not found in local database or online cloud repository. Check spelling or try a publisher name.";
             dict_en["type_to_search"] = "Please type at least 2 characters to search applications.";
             dict_en["no_winget_title"] = "No local applications found for \"{0}\"";
-            dict_en["no_winget_desc"] = "Microsoft Winget is not available on this system to search online repository.";
+            dict_en["no_winget_desc"] = "Online software catalog search is currently unavailable on this system.";
             dict_en["bottom_tip"] = "Tip: You can customize any pack, add or remove apps, and export your setup for later use.";
             dict_en["pack_selected_prefix"] = "App pack selected: {0}";
             dict_en["logs_title"] = "Install History";
@@ -335,10 +335,10 @@ namespace FleetForge
             dict_hi["showing_query_count_selected"] = "\"{1}\" \u0915\u0947 \u0932\u093F\u090F {0:N0} \u0910\u092A\u094D\u0938 \u092A\u094D\u0930\u0926\u0930\u094D\u0936\u093F\u0924 ({2:N0} \u091A\u092F\u0928\u093F\u0924)";
             dict_hi["searching_online"] = "\uD83D\uDD0D \"{0}\" \u0915\u0947 \u0932\u093F\u090F \u0911\u0928\u0932\u093E\u0907\u0928 \u0935\u093F\u0902\u0917\u0947\u091F \u0930\u093F\u092A\u0949\u091C\u093F\u091F\u0930\u0940 \u092E\u0947\u0902 \u0916\u094B\u091C \u091C\u093E\u0930\u0940...";
             dict_hi["no_apps_found"] = "\"{0}\" \u0915\u0947 \u0932\u093F\u090F \u0915\u094B\u0908 \u0938\u0949\u092B\u094D\u091F\u0935\u0947\u092F\u0930 \u092A\u0948\u0915\u0947\u091C \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E";
-            dict_hi["no_apps_found_desc"] = "\u0938\u094D\u0925\u093E\u0928\u0940\u092F \u0921\u0947\u091F\u093E\u092C\u0947\u0938 \u092F\u093E \u0935\u093F\u0902\u0917\u0947\u091F \u092E\u0947\u0902 \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964 \u0938\u094D\u092A\u0947\u0932\u093F\u0902\u0917 \u091C\u093E\u0902\u091A\u0947\u0902 \u092F\u093E \u092A\u094D\u0930\u0915\u093E\u0936\u0915 \u0915\u093E \u0928\u093E\u092E \u0906\u091C\u093C\u092E\u093E\u090F\u0902\u0964";
+            dict_hi["no_apps_found_desc"] = "\u0938\u094D\u0925\u093E\u0928\u0940\u092F \u0921\u0947\u091F\u093E\u092C\u0947\u0938 \u092F\u093E \u0915\u094D\u0932\u093E\u0909\u0921 \u092E\u0947\u0902 \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964 \u0938\u094D\u092A\u0947\u0932\u093F\u0902\u0917 \u091C\u093E\u0902\u091A\u0947\u0902 \u092F\u093E \u092A\u094D\u0930\u0915\u093E\u0936\u0915 \u0915\u093E \u0928\u093E\u092E \u0906\u091C\u093C\u092E\u093E\u090F\u0902\u0964";
             dict_hi["type_to_search"] = "\u090F\u092A\u094D\u0932\u093F\u0915\u0947\u0936\u0928 \u0916\u094B\u091C\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0915\u0943\u092A\u092F\u093E \u0915\u092E \u0938\u0947 \u0915\u092E 2 \u0905\u0915\u094D\u0937\u0930 \u091F\u093E\u0907\u092A \u0915\u0930\u0947\u0902\u0964";
             dict_hi["no_winget_title"] = "\"{0}\" \u0915\u0947 \u0932\u093F\u090F \u0915\u094B\u0908 \u0938\u094D\u0925\u093E\u0928\u0940\u092F \u0910\u092A \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E";
-            dict_hi["no_winget_desc"] = "\u0911\u0928\u0932\u093E\u0907\u0928 \u0930\u093F\u092A\u0949\u091C\u093F\u091F\u0930\u0940 \u0916\u094B\u091C\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F Microsoft Winget \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964";
+            dict_hi["no_winget_desc"] = "\u0911\u0928\u0932\u093E\u0907\u0928 \u0915\u0948\u091F\u0932\u0949\u0917 \u0916\u094B\u091C \u0907\u0938 \u0938\u093F\u0938\u094D\u091F\u092E \u092A\u0930 \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964";
             dict_hi["bottom_tip"] = "\u0938\u0941\u091D\u093E\u0935: \u0906\u092A \u0915\u093F\u0938\u0940 \u092D\u0940 \u092A\u0948\u0915 \u0915\u094B \u0915\u0938\u094D\u091F\u092E\u093E\u0907\u091C\u093C \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902, \u0910\u092A\u094D\u0938 \u091C\u094B\u0921\u093C \u092F\u093E \u0939\u091F\u093E \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964";
             dict_hi["pack_selected_prefix"] = "\u091A\u092F\u0928\u093F\u0924 \u0910\u092A \u092A\u0948\u0915: {0}";
             dict_hi["logs_title"] = "\u0938\u094D\u0925\u093E\u092A\u0928\u093E \u0907\u0924\u093F\u0939\u093E\u0938";
@@ -414,12 +414,12 @@ namespace FleetForge
             dict_es["found_online_count_selected"] = "Se encontraron {0:N0} aplicaciones en l\u00EDnea para \"{1}\" ({2:N0} seleccionadas)";
             dict_es["showing_query_count"] = "Mostrando {0:N0} aplicaciones para \"{1}\"";
             dict_es["showing_query_count_selected"] = "Mostrando {0:N0} aplicaciones para \"{1}\" ({2:N0} seleccionadas)";
-            dict_es["searching_online"] = "\uD83D\uDD0D Buscando en repositorio Winget en l\u00EDnea para \"{0}\"...";
+            dict_es["searching_online"] = "\uD83D\uDD0D Buscando en repositorio en l\u00EDnea para \"{0}\"...";
             dict_es["no_apps_found"] = "No se encontraron paquetes de software para \"{0}\"";
-            dict_es["no_apps_found_desc"] = "No encontrado localmente ni en Winget en l\u00EDnea. Verifique la ortograf\u00EDa.";
+            dict_es["no_apps_found_desc"] = "No encontrado localmente ni en el repositorio en l\u00EDnea. Verifique la ortograf\u00EDa.";
             dict_es["type_to_search"] = "Escriba al menos 2 caracteres para buscar aplicaciones.";
             dict_es["no_winget_title"] = "No se encontraron aplicaciones locales para \"{0}\"";
-            dict_es["no_winget_desc"] = "Microsoft Winget no est\u00E1 disponible para buscar en l\u00EDnea.";
+            dict_es["no_winget_desc"] = "La b\u00FAsqueda en el cat\u00E1logo en l\u00EDnea no est\u00E1 disponible en este sistema.";
             dict_es["bottom_tip"] = "Consejo: Puedes personalizar cualquier paquete, agregar o eliminar aplicaciones.";
             dict_es["pack_selected_prefix"] = "Paquete de aplicaciones seleccionado: {0}";
             dict_es["logs_title"] = "Historial de instalaci\u00F3n";
@@ -495,12 +495,12 @@ namespace FleetForge
             dict_fr["found_online_count_selected"] = "{0:N0} application(s) trouv\u00E9e(s) en ligne pour \"{1}\" ({2:N0} s\u00E9lectionn\u00E9es)";
             dict_fr["showing_query_count"] = "Affichage de {0:N0} apps pour \"{1}\"";
             dict_fr["showing_query_count_selected"] = "Affichage de {0:N0} apps pour \"{1}\" ({2:N0} s\u00E9lectionn\u00E9es)";
-            dict_fr["searching_online"] = "\uD83D\uDD0D Recherche en ligne dans Winget pour \"{0}\"...";
+            dict_fr["searching_online"] = "\uD83D\uDD0D Recherche en ligne dans pour \"{0}\"...";
             dict_fr["no_apps_found"] = "Aucun logiciel trouv\u00E9 pour \"{0}\"";
-            dict_fr["no_apps_found_desc"] = "Introuvable dans la base locale ou Winget. V\u00E9rifiez l'orthographe.";
+            dict_fr["no_apps_found_desc"] = "Introuvable dans la base locale ou en ligne. V\u00E9rifiez l\'orthographe.";
             dict_fr["type_to_search"] = "Veuillez saisir au moins 2 caract\u00E8res pour rechercher.";
             dict_fr["no_winget_title"] = "Aucune application locale trouv\u00E9e pour \"{0}\"";
-            dict_fr["no_winget_desc"] = "Microsoft Winget n'est pas disponible pour la recherche en ligne.";
+            dict_fr["no_winget_desc"] = "La recherche dans le catalogue en ligne n\'est pas disponible sur ce syst\u00E8me.";
             dict_fr["bottom_tip"] = "Astuce : Vous pouvez personnaliser n'importe quel pack et exporter votre s\u00E9lection.";
             dict_fr["pack_selected_prefix"] = "Pack d'applications s\u00E9lectionn\u00E9 : {0}";
             dict_fr["logs_title"] = "Historique d'installation";
@@ -576,12 +576,12 @@ namespace FleetForge
             dict_de["found_online_count_selected"] = "{0:N0} Online-Apps f\u00FCr \u201E{1}\u201C gefunden ({2:N0} ausgew\u00E4hlt)";
             dict_de["showing_query_count"] = "{0:N0} Apps f\u00FCr \u201E{1}\u201C angezeigt";
             dict_de["showing_query_count_selected"] = "{0:N0} Apps f\u00FCr \u201E{1}\u201C angezeigt ({2:N0} ausgew\u00E4hlt)";
-            dict_de["searching_online"] = "\uD83D\uDD0D Suche im Online-Winget-Repository nach \u201E{0}\u201C...";
+            dict_de["searching_online"] = "\uD83D\uDD0D Suche im Online-Repository nach \u201E{0}\u201C...";
             dict_de["no_apps_found"] = "Keine Softwarepakete f\u00FCr \u201E{0}\u201C gefunden";
             dict_de["no_apps_found_desc"] = "Weder lokal noch im Online-Repository gefunden. Bitte Schreibweise pr\u00FCfen.";
             dict_de["type_to_search"] = "Bitte mindestens 2 Zeichen eingeben, um zu suchen.";
             dict_de["no_winget_title"] = "Keine lokalen Apps f\u00FCr \u201E{0}\u201C gefunden";
-            dict_de["no_winget_desc"] = "Microsoft Winget ist f\u00FCr die Online-Suche nicht verf\u00FCgbar.";
+            dict_de["no_winget_desc"] = "Die Online-Katalogsuche ist auf diesem System derzeit nicht verf\u00FCgbar.";
             dict_de["bottom_tip"] = "Tipp: Sie k\u00F6nnen jedes Paket anpassen, Apps hinzuf\u00FCgen oder entfernen.";
             dict_de["pack_selected_prefix"] = "Ausgew\u00E4hltes App-Paket: {0}";
             dict_de["logs_title"] = "Installationsverlauf";
@@ -657,12 +657,12 @@ namespace FleetForge
             dict_ru["found_online_count_selected"] = "\u041D\u0430\u0439\u0434\u0435\u043D\u043E {0:N0} \u043E\u043D\u043B\u0430\u0439\u043D-\u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \"{1}\" ({2:N0} \u0432\u044B\u0431\u0440\u0430\u043D\u043E)";
             dict_ru["showing_query_count"] = "\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E {0:N0} \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0439 \u043F\u043E \u0437\u0430\u043F\u0440\u043E\u0441\u0443 \"{1}\"";
             dict_ru["showing_query_count_selected"] = "\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E {0:N0} \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0439 \u043F\u043E \u0437\u0430\u043F\u0440\u043E\u0441\u0443 \"{1}\" ({2:N0} \u0432\u044B\u0431\u0440\u0430\u043D\u043E)";
-            dict_ru["searching_online"] = "\uD83D\uDD0D \u041F\u043E\u0438\u0441\u043A \u0432 \u043E\u043D\u043B\u0430\u0439\u043D-\u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u0438 Winget \u0434\u043B\u044F \"{0}\"...";
+            dict_ru["searching_online"] = "\uD83D\uDD0D \u041F\u043E\u0438\u0441\u043A \u0432 \u043E\u043D\u043B\u0430\u0439\u043D-\u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u0438 \u0434\u043B\u044F \"{0}\"...";
             dict_ru["no_apps_found"] = "\u041D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u043D\u044B\u0445 \u043F\u0430\u043A\u0435\u0442\u043E\u0432 \u0434\u043B\u044F \"{0}\"";
-            dict_ru["no_apps_found_desc"] = "\u041D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E \u0432 \u0431\u0430\u0437\u0435 \u0438\u043B\u0438 \u043E\u043D\u043B\u0430\u0439\u043D Winget. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u044C\u043D\u043E\u0441\u0442\u044C \u043D\u0430\u043F\u0438\u0441\u0430\u043D\u0438\u044F.";
+            dict_ru["no_apps_found_desc"] = "\u041D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E \u0432 \u0431\u0430\u0437\u0435 \u0438\u043B\u0438 \u043E\u043D\u043B\u0430\u0439\u043D-\u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u0438. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u044C\u043D\u043E\u0441\u0442\u044C.";
             dict_ru["type_to_search"] = "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043D\u0435 \u043C\u0435\u043D\u0435\u0435 2 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432 \u0434\u043B\u044F \u043F\u043E\u0438\u0441\u043A\u0430 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0439.";
             dict_ru["no_winget_title"] = "\u041D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0445 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \"{0}\"";
-            dict_ru["no_winget_desc"] = "Microsoft Winget \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D \u0434\u043B\u044F \u043F\u043E\u0438\u0441\u043A\u0430 \u0432 \u043E\u043D\u043B\u0430\u0439\u043D-\u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u0438.";
+            dict_ru["no_winget_desc"] = "\u041F\u043E\u0438\u0441\u043A \u0432 \u043E\u043D\u043B\u0430\u0439\u043D-\u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0435 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D \u043D\u0430 \u044D\u0442\u043E\u0439 \u0441\u0438\u0441\u0442\u0435\u043C\u0435.";
             dict_ru["bottom_tip"] = "\u0421\u043E\u0432\u0435\u0442: \u0412\u044B \u043C\u043E\u0436\u0435\u0442\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043B\u044E\u0431\u043E\u0439 \u043F\u0430\u043A\u0435\u0442, \u0434\u043E\u0431\u0430\u0432\u043B\u044F\u0442\u044C \u0438\u043B\u0438 \u0443\u0434\u0430\u043B\u044F\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F.";
             dict_ru["pack_selected_prefix"] = "\u0412\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0439 \u043F\u0430\u043A\u0435\u0442: {0}";
             dict_ru["logs_title"] = "\u0418\u0441\u0442\u043E\u0440\u0438\u044F \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0438";
@@ -738,12 +738,12 @@ namespace FleetForge
             dict_zh["found_online_count_selected"] = "\u627E\u5230 {0:N0} \u4E2A\u9488\u5BF9\u201C{1}\u201D\u7684\u5728\u7EBF\u5E94\u7528 ({2:N0} \u4E2A\u5DF2\u9009)";
             dict_zh["showing_query_count"] = "\u663E\u793A {0:N0} \u6B3E\u7B26\u5408\u201C{1}\u201D\u7684\u5E94\u7528";
             dict_zh["showing_query_count_selected"] = "\u663E\u793A {0:N0} \u6B3E\u7B26\u5408\u201C{1}\u201D\u7684\u5E94\u7528 ({2:N0} \u4E2A\u5DF2\u9009)";
-            dict_zh["searching_online"] = "\uD83D\uDD0D \u6B63\u5728\u5728\u7EBF Winget \u8F6F\u4EF6\u5E93\u4E2D\u641C\u7D22\u201C{0}\u201D...";
+            dict_zh["searching_online"] = "\uD83D\uDD0D \u6B63\u5728\u5728\u7EBF\u8F6F\u4EF6\u5E93\u4E2D\u641C\u7D22\u201C{0}\u201D...";
             dict_zh["no_apps_found"] = "\u672A\u627E\u5230\u4E0E\u201C{0}\u201D\u76F8\u5173\u7684\u8F6F\u4EF6\u5305";
-            dict_zh["no_apps_found_desc"] = "\u672C\u5730\u6570\u636E\u5E93\u6216\u5728\u7EBF Winget \u5747\u672A\u627E\u5230\u3002\u8BF7\u68C0\u67E5\u62FC\u5199\u6216\u5C1D\u8BD5\u53D1\u5E03\u8005\u540D\u79F0\u3002";
+            dict_zh["no_apps_found_desc"] = "\u672C\u5730\u6570\u636E\u5E93\u6216\u5728\u7EBF\u8F6F\u4EF6\u5E93\u5747\u672A\u627E\u5230\u3002\u8BF7\u68C0\u67E5\u62FC\u5199\u6216\u5C1D\u8BD5\u53D1\u5E03\u8005\u540D\u79F0\u3002";
             dict_zh["type_to_search"] = "\u8BF7\u81F3\u5C11\u8F93\u5165 2 \u4E2A\u5B57\u7B26\u4EE5\u641C\u7D22\u5E94\u7528\u3002";
             dict_zh["no_winget_title"] = "\u672A\u627E\u5230\u672C\u5730\u5E94\u7528\u201C{0}\u201D";
-            dict_zh["no_winget_desc"] = "\u6B64\u7CFB\u7EDF\u672A\u68C0\u6D4B\u5230 Microsoft Winget\uFF0C\u65E0\u6CD5\u6267\u884C\u5728\u7EBF\u641C\u7D22\u3002";
+            dict_zh["no_winget_desc"] = "\u5728\u7EBF\u8F6F\u4EF6\u5E93\u641C\u7D22\u5728\u6B64\u7CFB\u7EDF\u4E0A\u6682\u4E0D\u53EF\u7528\u3002";
             dict_zh["bottom_tip"] = "\u63D0\u793A\uFF1A\u60A8\u53EF\u4EE5\u81EA\u5B9A\u4E49\u4EFB\u4F55\u8F6F\u4EF6\u5305\uFF0C\u6DFB\u52A0\u6216\u5220\u9664\u5E94\u7528\u5E76\u5BFC\u51FA\u5907\u4EFD\u3002";
             dict_zh["pack_selected_prefix"] = "\u5DF2\u9009\u5E94\u7528\u5305\uFF1A{0}";
             dict_zh["logs_title"] = "\u5B89\u88C5\u5386\u53F2";
@@ -819,12 +819,12 @@ namespace FleetForge
             dict_ja["found_online_count_selected"] = "\u300C{1}\u300D\u306E\u30AA\u30F3\u30E9\u30A4\u30F3 \u30A2\u30D7\u30EA\u304C {0:N0} \u4EF6\u898B\u3064\u304B\u308A\u307E\u3057\u305F ({2:N0} \u500B\u9078\u629E\u4E2D)";
             dict_ja["showing_query_count"] = "\u300C{1}\u300D\u306B\u4E00\u81F4\u3059\u308B {0:N0} \u4EF6\u306E\u30A2\u30D7\u30EA";
             dict_ja["showing_query_count_selected"] = "\u300C{1}\u300D\u306B\u4E00\u81F4\u3059\u308B {0:N0} \u4EF6\u306E\u30A2\u30D7\u30EA ({2:N0} \u500B\u9078\u629E\u4E2D)";
-            dict_ja["searching_online"] = "\uD83D\uDD0D \u30AA\u30F3\u30E9\u30A4\u30F3 Winget \u30EA\u30DD\u30B8\u30C8\u30EA\u3067\u300C{0}\u300D\u3092\u691C\u7D22\u4E2D...";
+            dict_ja["searching_online"] = "\uD83D\uDD0D \u30AA\u30F3\u30E9\u30A4\u30F3\u30EA\u30DD\u30B8\u30C8\u30EA\u3067\u300C{0}\u300D\u3092\u691C\u7D22\u4E2D...";
             dict_ja["no_apps_found"] = "\u300C{0}\u300D\u306B\u4E00\u81F4\u3059\u308B\u30BD\u30D5\u30C8\u30A6\u30A7\u30A2 \u30D1\u30C3\u30B1\u30FC\u30B8\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093";
-            dict_ja["no_apps_found_desc"] = "\u30ED\u30FC\u30AB\u30EB \u30C7\u30FC\u30BF\u30D9\u30FC\u30B9\u304A\u3088\u3073\u30AA\u30F3\u30E9\u30A4\u30F3 Winget \u306B\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u7DB4\u308A\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
+            dict_ja["no_apps_found_desc"] = "\u30ED\u30FC\u30AB\u30EB \u30C7\u30FC\u30BF\u30D9\u30FC\u30B9\u304A\u3088\u3073\u30AA\u30F3\u30E9\u30A4\u30F3\u306B\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u7DB4\u308A\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
             dict_ja["type_to_search"] = "\u691C\u7D22\u3059\u308B\u306B\u306F\u5C11\u306A\u304F\u3068\u3082 2 \u6587\u5B57\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
             dict_ja["no_winget_title"] = "\u300C{0}\u300D\u306E\u30ED\u30FC\u30AB\u30EB \u30A2\u30D7\u30EA\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093";
-            dict_ja["no_winget_desc"] = "\u30AA\u30F3\u30E9\u30A4\u30F3 \u30EA\u30DD\u30B8\u30C8\u30EA\u3092\u691C\u7D22\u3059\u308B\u305F\u3081\u306E Microsoft Winget \u304C\u5229\u7528\u3067\u304D\u307E\u305B\u3093\u3002";
+            dict_ja["no_winget_desc"] = "\u30AA\u30F3\u30E9\u30A4\u30F3\u30AB\u30BF\u30ED\u30B0\u691C\u7D22\u306F\u3053\u306E\u30B7\u30B9\u30C6\u30E0\u3067\u306F\u5229\u7528\u3067\u304D\u307E\u305B\u3093\u3002";
             dict_ja["bottom_tip"] = "\u30D2\u30F3\u30C8: \u4EFB\u610F\u306E\u30D1\u30C3\u30AF\u3092\u30AB\u30B9\u30BF\u30DE\u30A4\u30BA\u3057\u3001\u30A2\u30D7\u30EA\u3092\u8FFD\u52A0\u307E\u305F\u306F\u524A\u9664\u3067\u304D\u307E\u3059\u3002";
             dict_ja["pack_selected_prefix"] = "\u9078\u629E\u3055\u308C\u305F\u30A2\u30D7\u30EA\u30D1\u30C3\u30AF: {0}";
             dict_ja["logs_title"] = "\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u5C65\u6B74";
@@ -900,12 +900,12 @@ namespace FleetForge
             dict_pt["found_online_count_selected"] = "Encontrados {0:N0} aplicativos online para \"{1}\" ({2:N0} selecionados)";
             dict_pt["showing_query_count"] = "Mostrando {0:N0} aplicativos para \"{1}\"";
             dict_pt["showing_query_count_selected"] = "Mostrando {0:N0} aplicativos para \"{1}\" ({2:N0} selecionados)";
-            dict_pt["searching_online"] = "\uD83D\uDD0D Buscando no reposit\u00F3rio Winget online por \"{0}\"...";
+            dict_pt["searching_online"] = "\uD83D\uDD0D Buscando no reposit\u00F3rio online por \"{0}\"...";
             dict_pt["no_apps_found"] = "Nenhum pacote de software encontrado para \"{0}\"";
-            dict_pt["no_apps_found_desc"] = "N\u00E3o encontrado localmente nem no Winget online. Verifique a ortografia.";
+            dict_pt["no_apps_found_desc"] = "N\u00E3o encontrado localmente nem online. Verifique a ortografia.";
             dict_pt["type_to_search"] = "Digite pelo menos 2 caracteres para pesquisar.";
             dict_pt["no_winget_title"] = "Nenhum aplicativo local encontrado para \"{0}\"";
-            dict_pt["no_winget_desc"] = "O Microsoft Winget n\u00E3o est\u00E1 dispon\u00EDvel para busca online.";
+            dict_pt["no_winget_desc"] = "A pesquisa no cat\u00E1logo online n\u00E3o est\u00E1 dispon\u00EDvel neste sistema.";
             dict_pt["bottom_tip"] = "Dica: Voc\u00EA pode personalizar qualquer pacote, adicionar ou remover aplicativos.";
             dict_pt["pack_selected_prefix"] = "Pacote de aplicativos selecionado: {0}";
             dict_pt["logs_title"] = "Hist\u00F3rico de instala\u00E7\u00E3o";
@@ -981,12 +981,12 @@ namespace FleetForge
             dict_ar["found_online_count_selected"] = "\u062A\u0645 \u0627\u0644\u0639\u062B\u0648\u0631 \u0639\u0644\u0649 {0:N0} \u062A\u0637\u0628\u064A\u0642 \u0639\u0628\u0631 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0644\u0640 \"{1}\" ({2:N0} \u0645\u062D\u062F\u062F)";
             dict_ar["showing_query_count"] = "\u0639\u0631\u0636 {0:N0} \u062A\u0637\u0628\u064A\u0642 \u0644\u0640 \"{1}\"";
             dict_ar["showing_query_count_selected"] = "\u0639\u0631\u0636 {0:N0} \u062A\u0637\u0628\u064A\u0642 \u0644\u0640 \"{1}\" ({2:N0} \u0645\u062D\u062F\u062F)";
-            dict_ar["searching_online"] = "\uD83D\uDD0D \u0627\u0644\u0628\u062D\u062B \u0641\u064A \u0645\u0633\u062A\u0648\u062F\u0639 Winget \u0639\u0628\u0631 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0639\u0646 \"{0}\"...";
+            dict_ar["searching_online"] = "\uD83D\uDD0D \u0627\u0644\u0628\u062D\u062B \u0641\u064A \u0645\u0633\u062A\u0648\u062F\u0639 \u0639\u0628\u0631 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0639\u0646 \"{0}\"...";
             dict_ar["no_apps_found"] = "\u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u0639\u062B\u0648\u0631 \u0639\u0644\u0649 \u062D\u0632\u0645 \u0628\u0631\u0645\u062C\u064A\u0629 \u0644\u0640 \"{0}\"";
-            dict_ar["no_apps_found_desc"] = "\u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u0639\u062B\u0648\u0631 \u0639\u0644\u064A\u0647\u0627 \u0645\u062D\u0644\u064A\u0627\u064B \u0623\u0648 \u0641\u064A \u0645\u0633\u062A\u0648\u062F\u0639 Winget. \u064A\u0631\u062C\u0649 \u0627\u0644\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u062A\u0647\u062C\u0626\u0629.";
+            dict_ar["no_apps_found_desc"] = "\u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u0639\u062B\u0648\u0631 \u0639\u0644\u064A\u0647\u0627 \u0645\u062D\u0644\u064A\u0627\u064B \u0623\u0648 \u0639\u0628\u0631 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A. \u064A\u0631\u062C\u0649 \u0627\u0644\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u062A\u0647\u062C\u0626\u0629.";
             dict_ar["type_to_search"] = "\u064A\u0631\u062C\u0649 \u0643\u062A\u0627\u0628\u0629 \u062D\u0631\u0641\u064A\u0646 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 \u0644\u0644\u0628\u062D\u062B \u0639\u0646 \u0627\u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A.";
             dict_ar["no_winget_title"] = "\u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u0639\u062B\u0648\u0631 \u0639\u0644\u0649 \u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0645\u062D\u0644\u064A\u0629 \u0644\u0640 \"{0}\"";
-            dict_ar["no_winget_desc"] = "Microsoft Winget \u063A\u064A\u0631 \u0645\u062A\u0648\u0641\u0631 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u0646\u0638\u0627\u0645 \u0644\u0644\u0628\u062D\u062B \u0639\u0628\u0631 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A.";
+            dict_ar["no_winget_desc"] = "\u0627\u0644\u0628\u062D\u062B \u0641\u064A \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C \u0639\u0628\u0631 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u0646\u0638\u0627\u0645.";
             dict_ar["bottom_tip"] = "\u062A\u0644\u0645\u064A\u062D: \u064A\u0645\u0643\u0646\u0643 \u062A\u062E\u0635\u064A\u0635 \u0623\u064A \u062D\u0632\u0645\u0629 \u0648\u0625\u0636\u0627\u0641\u0629 \u0623\u0648 \u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0648\u062A\u0635\u062F\u064A\u0631\u0647\u0627.";
             dict_ar["pack_selected_prefix"] = "\u062D\u0632\u0645\u0629 \u0627\u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u0645\u062D\u062F\u062F\u0629: {0}";
             dict_ar["logs_title"] = "\u0633\u062C\u0644 \u0627\u0644\u062A\u062B\u0628\u064A\u062A";
@@ -1062,12 +1062,12 @@ namespace FleetForge
             dict_it["found_online_count_selected"] = "Trovate {0:N0} app online per \"{1}\" ({2:N0} selezionate)";
             dict_it["showing_query_count"] = "Visualizzazione di {0:N0} app per \"{1}\"";
             dict_it["showing_query_count_selected"] = "Visualizzazione di {0:N0} app per \"{1}\" ({2:N0} selezionate)";
-            dict_it["searching_online"] = "\uD83D\uDD0D Ricerca nel repository Winget online per \"{0}\"...";
+            dict_it["searching_online"] = "\uD83D\uDD0D Ricerca nel repository online per \"{0}\"...";
             dict_it["no_apps_found"] = "Nessun pacchetto software trovato per \"{0}\"";
-            dict_it["no_apps_found_desc"] = "Non trovato in locale n\u00E9 in Winget online. Controllare l'ortografia.";
+            dict_it["no_apps_found_desc"] = "Non trovato in locale n\u00E9 online. Controllare l\'ortografia.";
             dict_it["type_to_search"] = "Digita almeno 2 caratteri per cercare le app.";
             dict_it["no_winget_title"] = "Nessuna app locale trovata per \"{0}\"";
-            dict_it["no_winget_desc"] = "Microsoft Winget non \u00E8 disponibile su questo sistema.";
+            dict_it["no_winget_desc"] = "La ricerca nel catalogo online non \u00E8 disponibile su questo sistema.";
             dict_it["bottom_tip"] = "Suggerimento: Puoi personalizzare qualsiasi pacchetto, aggiungere o rimuovere app.";
             dict_it["pack_selected_prefix"] = "Pacchetto app selezionato: {0}";
             dict_it["logs_title"] = "Cronologia installazioni";
@@ -1143,12 +1143,12 @@ namespace FleetForge
             dict_ko["found_online_count_selected"] = "\"{1}\"\uC5D0 \uB300\uD55C \uC628\uB77C\uC778 \uC571 {0:N0}\uAC1C \uBC1C\uACAC ({2:N0}\uAC1C \uC120\uD0DD\uB428)";
             dict_ko["showing_query_count"] = "\"{1}\"\uC5D0 \uB300\uD55C {0:N0}\uAC1C \uC571 \uD45C\uC2DC \uC911";
             dict_ko["showing_query_count_selected"] = "\"{1}\"\uC5D0 \uB300\uD55C {0:N0}\uAC1C \uC571 \uD45C\uC2DC \uC911 ({2:N0}\uAC1C \uC120\uD0DD\uB428)";
-            dict_ko["searching_online"] = "\uD83D\uDD0D \"{0}\"\uC5D0 \uB300\uD574 \uC628\uB77C\uC778 Winget \uC800\uC7A5\uC18C \uAC80\uC0C9 \uC911...";
+            dict_ko["searching_online"] = "\uD83D\uDD0D \"{0}\"\uC5D0 \uB300\uD574 \uC628\uB77C\uC778 \uC800\uC7A5\uC18C \uAC80\uC0C9 \uC911...";
             dict_ko["no_apps_found"] = "\"{0}\"\uC5D0 \uB300\uD55C \uC18C\uD504\uD2B8\uC6E8\uC5B4 \uD328\uD0A4\uC9C0\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4";
-            dict_ko["no_apps_found_desc"] = "\uB85C\uCEEC \uB370\uC774\uD130\uBCA0\uC774\uC2A4\uB098 \uC628\uB77C\uC778 Winget\uC5D0\uC11C \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uCCA0\uC790\uB97C \uD655\uC778\uD558\uC138\uC694.";
+            dict_ko["no_apps_found_desc"] = "\uB85C\uCEEC \uB370\uC774\uD130\uBCA0\uC774\uC2A4\uB098 \uC628\uB77C\uC778\uC5D0\uC11C \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uCCA0\uC790\uB97C \uD655\uC778\uD558\uC138\uC694.";
             dict_ko["type_to_search"] = "\uC571\uC744 \uAC80\uC0C9\uD558\uB824\uBA74 \uCD5C\uC18C 2\uC790\uB97C \uC785\uB825\uD558\uC138\uC694.";
             dict_ko["no_winget_title"] = "\"{0}\"\uC5D0 \uB300\uD55C \uB85C\uCEEC \uC571\uC744 \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4";
-            dict_ko["no_winget_desc"] = "\uC628\uB77C\uC778 \uC800\uC7A5\uC18C\uB97C \uAC80\uC0C9\uD558\uAE30 \uC704\uD55C Microsoft Winget\uC744 \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.";
+            dict_ko["no_winget_desc"] = "\uC628\uB77C\uC778 \uCE74\uD0C8\uB85C\uADF8 \uAC80\uC0C9\uC744 \uC774 \uC2DC\uC2A4\uD15C\uC5D0\uC11C \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.";
             dict_ko["bottom_tip"] = "\uD301: \uD328\uD0A4\uC9C0\uB97C \uB9DE\uCDA4\uC124\uC815\uD558\uACE0, \uC571\uC744 \uCD94\uAC00/\uC0AD\uC81C\uD558\uC5EC \uC124\uC815\uC744 \uB0B4\uBCF4\uB0BC \uC218 \uC788\uC2B5\uB2C8\uB2E4.";
             dict_ko["pack_selected_prefix"] = "\uC120\uD0DD\uB41C \uC571 \uD328\uD0A4\uC9C0: {0}";
             dict_ko["logs_title"] = "\uC124\uCE58 \uAE30\uB85D";
@@ -1224,12 +1224,12 @@ namespace FleetForge
             dict_tr["found_online_count_selected"] = "\"{1}\" i\u00E7in {0:N0} \u00E7evrimi\u00E7i uygulama bulundu ({2:N0} se\u00E7ildi)";
             dict_tr["showing_query_count"] = "\"{1}\" i\u00E7in {0:N0} uygulama g\u00F6steriliyor";
             dict_tr["showing_query_count_selected"] = "\"{1}\" i\u00E7in {0:N0} uygulama g\u00F6steriliyor ({2:N0} se\u00E7ildi)";
-            dict_tr["searching_online"] = "\uD83D\uDD0D \u00C7evrimi\u00E7i Winget deposunda \"{0}\" aran\u0131yor...";
+            dict_tr["searching_online"] = "\uD83D\uDD0D \u00C7evrimi\u00E7i deposunda \"{0}\" aran\u0131yor...";
             dict_tr["no_apps_found"] = "\"{0}\" i\u00E7in yaz\u0131l\u0131m paketi bulunamad\u0131";
-            dict_tr["no_apps_found_desc"] = "Yerel veritaban\u0131nda veya Winget deposunda bulunamad\u0131. Yaz\u0131m\u0131 kontrol edin.";
+            dict_tr["no_apps_found_desc"] = "Yerel veritaban\u0131nda veya \u00E7evrimi\u00E7i depoda bulunamad\u0131. Yaz\u0131m\u0131 kontrol edin.";
             dict_tr["type_to_search"] = "Arama yapmak i\u00E7in l\u00FCtfen en az 2 karakter yaz\u0131n.";
             dict_tr["no_winget_title"] = "\"{0}\" i\u00E7in yerel uygulama bulunamad\u0131";
-            dict_tr["no_winget_desc"] = "\u00C7evrimi\u00E7i arama i\u00E7in Microsoft Winget bu sistemde mevcut de\u011Fil.";
+            dict_tr["no_winget_desc"] = "\u00C7evrimi\u00E7i katalog aramas\u0131 bu sistemde kullan\u0131lam\u0131yor.";
             dict_tr["bottom_tip"] = "\u0130pucu: Herhangi bir paketi \u00F6zelle\u015Ftirebilir, uygulama ekleyip \u00E7\u0131karabilirsiniz.";
             dict_tr["pack_selected_prefix"] = "Se\u00E7ilen uygulama paketi: {0}";
             dict_tr["logs_title"] = "Kurulum Ge\u00E7mi\u015Fi";
@@ -1305,12 +1305,12 @@ namespace FleetForge
             dict_nl["found_online_count_selected"] = "{0:N0} online apps gevonden voor \"{1}\" ({2:N0} geselecteerd)";
             dict_nl["showing_query_count"] = "{0:N0} apps weergegeven voor \"{1}\"";
             dict_nl["showing_query_count_selected"] = "{0:N0} apps weergegeven voor \"{1}\" ({2:N0} geselecteerd)";
-            dict_nl["searching_online"] = "\uD83D\uDD0D Online Winget-opslagplaats doorzoeken voor \"{0}\"...";
+            dict_nl["searching_online"] = "\uD83D\uDD0D Online-opslagplaats doorzoeken voor \"{0}\"...";
             dict_nl["no_apps_found"] = "Geen softwarepakketten gevonden voor \"{0}\"";
-            dict_nl["no_apps_found_desc"] = "Niet gevonden in lokale database of Winget. Controleer spelling.";
+            dict_nl["no_apps_found_desc"] = "Niet gevonden in lokale database of online. Controleer spelling.";
             dict_nl["type_to_search"] = "Typ minimaal 2 tekens om te zoeken.";
             dict_nl["no_winget_title"] = "Geen lokale apps gevonden voor \"{0}\"";
-            dict_nl["no_winget_desc"] = "Microsoft Winget is niet beschikbaar voor online zoeken.";
+            dict_nl["no_winget_desc"] = "Zoeken in de online catalogus is momenteel niet beschikbaar op dit systeem.";
             dict_nl["bottom_tip"] = "Tip: U kunt elk pakket aanpassen, apps toevoegen of verwijderen.";
             dict_nl["pack_selected_prefix"] = "Geselecteerd app-pakket: {0}";
             dict_nl["logs_title"] = "Installatiegeschiedenis";
@@ -1386,12 +1386,12 @@ namespace FleetForge
             dict_pl["found_online_count_selected"] = "Znaleziono {0:N0} aplikacji online dla \"{1}\" ({2:N0} zaznaczonych)";
             dict_pl["showing_query_count"] = "Wy\u015Bwietlanie {0:N0} aplikacji dla \"{1}\"";
             dict_pl["showing_query_count_selected"] = "Wy\u015Bwietlanie {0:N0} aplikacji dla \"{1}\" ({2:N0} zaznaczonych)";
-            dict_pl["searching_online"] = "\uD83D\uDD0D Wyszukiwanie w repozytorium online Winget dla \"{0}\"...";
+            dict_pl["searching_online"] = "\uD83D\uDD0D Wyszukiwanie w repozytorium online dla \"{0}\"...";
             dict_pl["no_apps_found"] = "Nie znaleziono pakiet\u00F3w oprogramowania dla \"{0}\"";
-            dict_pl["no_apps_found_desc"] = "Nie znaleziono w lokalnej bazie ani w repozytorium Winget. Sprawd\u017A pisowni\u0119.";
+            dict_pl["no_apps_found_desc"] = "Nie znaleziono w lokalnej bazie ani w repozytorium online. Sprawd\u017A pisowni\u0119.";
             dict_pl["type_to_search"] = "Wpisz co najmniej 2 znaki, aby wyszuka\u0107.";
             dict_pl["no_winget_title"] = "Nie znaleziono lokalnych aplikacji dla \"{0}\"";
-            dict_pl["no_winget_desc"] = "Microsoft Winget nie jest dost\u0119pny w tym systemie.";
+            dict_pl["no_winget_desc"] = "Wyszukiwanie w katalogu online jest obecnie niedost\u0119pne w tym systemie.";
             dict_pl["bottom_tip"] = "Wskaz\u00F3wka: Mo\u017Cesz dostosowa\u0107 dowolny pakiet, dodawa\u0107 lub usuwa\u0107 aplikacje.";
             dict_pl["pack_selected_prefix"] = "Wybrany pakiet aplikacji: {0}";
             dict_pl["logs_title"] = "Historia instalacji";
@@ -1467,12 +1467,12 @@ namespace FleetForge
             dict_vi["found_online_count_selected"] = "T\u00ECm th\u1EA5y {0:N0} \u1EE9ng d\u1EE5ng tr\u1EF1c tuy\u1EBFn cho \"{1}\" ({2:N0} \u0111\u00E3 ch\u1ECDn)";
             dict_vi["showing_query_count"] = "Hi\u1EC3n th\u1ECB {0:N0} \u1EE9ng d\u1EE5ng ph\u00F9 h\u1EE3p cho \"{1}\"";
             dict_vi["showing_query_count_selected"] = "Hi\u1EC3n th\u1ECB {0:N0} \u1EE9ng d\u1EE5ng ph\u00F9 h\u1EE3p cho \"{1}\" ({2:N0} \u0111\u00E3 ch\u1ECDn)";
-            dict_vi["searching_online"] = "\uD83D\uDD0D \u0110ang t\u00ECm ki\u1EBFm tr\u1EF1c tuy\u1EBFn trong kho Winget cho \"{0}\"...";
+            dict_vi["searching_online"] = "\uD83D\uDD0D \u0110ang t\u00ECm ki\u1EBFm tr\u1EF1c tuy\u1EBFn trong kho cho \"{0}\"...";
             dict_vi["no_apps_found"] = "Kh\u00F4ng t\u00ECm th\u1EA5y g\u00F3i ph\u1EA7n m\u1EC1m n\u00E0o cho \"{0}\"";
-            dict_vi["no_apps_found_desc"] = "Kh\u00F4ng t\u00ECm th\u1EA5y trong c\u01A1 s\u1EDF d\u1EEF li\u1EC7u c\u1EE5c b\u1ED9 ho\u1EB7c Winget tr\u1EF1c tuy\u1EBFn. Vui l\u00F2ng ki\u1EC3m tra ch\u00EDnh t\u1EA3.";
+            dict_vi["no_apps_found_desc"] = "Kh\u00F4ng t\u00ECm th\u1EA5y trong c\u01A1 s\u1EDF d\u1EEF li\u1EC7u c\u1EE5c b\u1ED9 ho\u1EB7c tr\u1EF1c tuy\u1EBFn. Vui l\u00F2ng ki\u1EC3m tra ch\u00EDnh t\u1EA3.";
             dict_vi["type_to_search"] = "Vui l\u00F2ng nh\u1EADp \u00EDt nh\u1EA5t 2 k\u00FD t\u1EF1 \u0111\u1EC3 t\u00ECm ki\u1EBFm \u1EE9ng d\u1EE5ng.";
             dict_vi["no_winget_title"] = "Kh\u00F4ng t\u00ECm th\u1EA5y \u1EE9ng d\u1EE5ng c\u1EE5c b\u1ED9 n\u00E0o cho \"{0}\"";
-            dict_vi["no_winget_desc"] = "Microsoft Winget kh\u00F4ng kh\u1EA3 d\u1EE5ng tr\u00EAn h\u1EC7 th\u1ED1ng n\u00E0y.";
+            dict_vi["no_winget_desc"] = "T\u00ECm ki\u1EBFm danh m\u1EE5c tr\u1EF1c tuy\u1EBFn hi\u1EC7n kh\u00F4ng kh\u1EA3 d\u1EE5ng tr\u00EAn h\u1EC7 th\u1ED1ng n\u00E0y.";
             dict_vi["bottom_tip"] = "M\u1EB9o: B\u1EA1n c\u00F3 th\u1EC3 t\u00F9y ch\u1EC9nh b\u1EA5t k\u1EF3 g\u00F3i n\u00E0o, th\u00EAm ho\u1EB7c x\u00F3a \u1EE9ng d\u1EE5ng.";
             dict_vi["pack_selected_prefix"] = "G\u00F3i \u1EE9ng d\u1EE5ng \u0111\u00E3 ch\u1ECDn: {0}";
             dict_vi["logs_title"] = "L\u1ECBch s\u1EED c\u00E0i \u0111\u1EB7t";
@@ -5696,7 +5696,7 @@ namespace FleetForge
                         </Border>
                         <StackPanel VerticalAlignment=""Center"">
                             <TextBlock x:Name=""TxtOnlineModalTitle"" Text=""Search Online Applications"" FontSize=""20"" FontWeight=""Bold"" Foreground=""#0F172A""/>
-                            <TextBlock x:Name=""TxtOnlineModalSubtitle"" Text=""Query millions of Windows applications in real-time from Microsoft Winget &amp; Cloud repository."" FontSize=""12.5"" Foreground=""#64748B"" Margin=""0,2,0,0""/>
+                            <TextBlock x:Name=""TxtOnlineModalSubtitle"" Text=""Query millions of Windows applications in real-time from the Global Cloud software repository."" FontSize=""12.5"" Foreground=""#64748B"" Margin=""0,2,0,0""/>
                         </StackPanel>
                     </StackPanel>
 
@@ -5754,7 +5754,7 @@ namespace FleetForge
                         <TextBlock x:Name=""TxtOnlineModalStatus"" Grid.Column=""0"" Text=""Enter any software name above and press Enter or click Search Online."" FontSize=""12"" Foreground=""#64748B"" VerticalAlignment=""Center"" TextTrimming=""CharacterEllipsis""/>
                         <StackPanel Grid.Column=""1"" Orientation=""Horizontal"" VerticalAlignment=""Center"">
                             <Border Background=""#EDE9FE"" CornerRadius=""10"" Padding=""10,2"">
-                                <TextBlock Text=""🌐 Microsoft Winget Cloud"" FontSize=""10.5"" FontWeight=""Bold"" Foreground=""#7C3AED""/>
+                                <TextBlock Text=""🌐 Global Cloud Repository"" FontSize=""10.5"" FontWeight=""Bold"" Foreground=""#7C3AED""/>
                             </Border>
                         </StackPanel>
                     </Grid>
@@ -6291,7 +6291,7 @@ namespace FleetForge
 
                             <!-- Column 0 -->
                             <StackPanel Grid.Column=""0"">
-                                <TextBlock Text=""App ID (Winget or Unique ID):"" FontSize=""11"" Foreground=""#94A3B8"" Margin=""0,0,0,3""/>
+                                <TextBlock Text=""App ID (Package or Unique ID):"" FontSize=""11"" Foreground=""#94A3B8"" Margin=""0,0,0,3""/>
                                 <TextBox x:Name=""TxtBuilderAppId"" Height=""28"" Background=""#0B0D11"" Foreground=""#FFFFFF""
                                          BorderBrush=""#252B38"" BorderThickness=""1"" Padding=""6,3"" FontSize=""11"" VerticalContentAlignment=""Center"" Margin=""0,0,0,6""/>
 
@@ -10532,7 +10532,7 @@ namespace FleetForge
                 {
                     TextBlock txtWinget = new TextBlock()
                     {
-                        Text = "📦 Standard Winget Engine (No Direct URL Override)",
+                        Text = "📦 Standard Cloud Package Engine (No Direct URL Override)",
                         FontSize = 10,
                         Foreground = HexBrush("#64748B")
                     };
@@ -12414,7 +12414,7 @@ namespace FleetForge
 
             TextBlock txtDesc = new TextBlock()
             {
-                Text = curApp.description ?? ("Winget package (" + curApp.id + ")"),
+                Text = curApp.description ?? ("Verified software package (" + curApp.id + ")"),
                 FontSize = 11.5,
                 Foreground = currentThemeIsLight ? HexBrush("#64748B") : HexBrush("#94A3B8"),
                 Margin = new Thickness(0, 3, 0, 0),
@@ -13508,7 +13508,7 @@ namespace FleetForge
 
             TextBlock txtDesc = new TextBlock()
             {
-                Text = curApp.description ?? ("Winget package (" + curApp.id + ")"),
+                Text = curApp.description ?? ("Verified software package (" + curApp.id + ")"),
                 FontSize = 11.5,
                 Foreground = currentThemeIsLight ? HexBrush("#64748B") : HexBrush("#94A3B8"),
                 Margin = new Thickness(0, 3, 0, 0),
@@ -13698,7 +13698,7 @@ namespace FleetForge
 
             TextBlock txtH = new TextBlock()
             {
-                Text = "Search Microsoft Winget Cloud Catalog",
+                Text = "Search Cloud Software Catalog",
                 FontSize = 16,
                 FontWeight = FontWeights.Bold,
                 Foreground = currentThemeIsLight ? HexBrush("#0F172A") : HexBrush("#F8FAFC"),
@@ -13767,13 +13767,13 @@ namespace FleetForge
 
             if (string.IsNullOrEmpty(wingetCmd))
             {
-                if (txtOnlineModalStatus != null) txtOnlineModalStatus.Text = "Windows App Store (Winget) is not available on this system.";
+                if (txtOnlineModalStatus != null) txtOnlineModalStatus.Text = "Online cloud software repository is not available on this system.";
                 return;
             }
 
             if (txtOnlineModalStatus != null)
             {
-                txtOnlineModalStatus.Text = string.Format("⏳ Searching Microsoft Winget cloud repository for '{0}'... Please wait.", query);
+                txtOnlineModalStatus.Text = string.Format("⏳ Searching cloud repository for '{0}'... Please wait.", query);
             }
 
             if (btnOnlineModalExecuteSearch != null) btnOnlineModalExecuteSearch.IsEnabled = false;
@@ -13805,7 +13805,7 @@ namespace FleetForge
                 };
                 TextBlock loadText = new TextBlock()
                 {
-                    Text = string.Format("Querying Microsoft Winget live cloud index for '{0}'...", query),
+                    Text = string.Format("Querying live cloud index for '{0}'...", query),
                     FontSize = 13.5,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = currentThemeIsLight ? HexBrush("#0F172A") : HexBrush("#F8FAFC"),
@@ -13957,7 +13957,7 @@ namespace FleetForge
 
                     if (txtOnlineModalStatus != null)
                     {
-                        txtOnlineModalStatus.Text = string.Format("✓ Found {0} package(s) matching '{1}' from Microsoft Winget:", totalCount, query);
+                        txtOnlineModalStatus.Text = string.Format("✓ Found {0} package(s) matching '{1}' from cloud catalog:", totalCount, query);
                     }
 
                     foreach (AppModel recApp in matchingCustom)
@@ -14065,7 +14065,7 @@ namespace FleetForge
             };
             TextBlock txtBadge = new TextBlock()
             {
-                Text = isRec ? "TOP CHOICE • CLOUD" : "WINGET",
+                Text = isRec ? "TOP CHOICE • CLOUD" : "CLOUD PACKAGE",
                 FontSize = 9.5,
                 FontWeight = FontWeights.Bold,
                 Foreground = isRec ? HexBrush("#D97706") : (currentThemeIsLight ? HexBrush("#7C3AED") : HexBrush("#C084FC"))
@@ -14260,7 +14260,7 @@ namespace FleetForge
             SaveConfigToFile();
             BuildCatalog();
             CloseOnlineSearchModal();
-            StartInstallation(false, idsToInstall, null, "Online Winget Selection");
+            StartInstallation(false, idsToInstall, null, "Cloud Package Selection");
         }
 
         private void BuildWingetOnlinePanel()
@@ -14808,14 +14808,14 @@ namespace FleetForge
                         while (!proc.HasExited)
                         {
                             string line = proc.StandardOutput.ReadLine();
-                            if (!string.IsNullOrEmpty(line)) AppendLog("  > " + line);
+                            if (!string.IsNullOrEmpty(line)) AppendLog("  > " + SanitizeOutput(line));
                         }
                         string rest = proc.StandardOutput.ReadToEnd();
                         if (!string.IsNullOrEmpty(rest))
                         {
                             foreach (string l in rest.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
                             {
-                                AppendLog("  > " + l);
+                                AppendLog("  > " + SanitizeOutput(l));
                             }
                         }
                         int code = proc.ExitCode;
@@ -15236,7 +15236,7 @@ namespace FleetForge
                     StackPanel sp = new StackPanel() { HorizontalAlignment = HorizontalAlignment.Center };
                     TextBlock icon = new TextBlock() { Text = "🔍", FontSize = 26, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 8) };
                     TextBlock title = new TextBlock() { Text = string.Format("No local applications found for \"{0}\"", queryToExecute), FontSize = 13.5, FontWeight = FontWeights.Bold, Foreground = currentThemeIsLight ? HexBrush("#0F172A") : HexBrush("#F8FAFC"), HorizontalAlignment = HorizontalAlignment.Center };
-                    TextBlock sub = new TextBlock() { Text = "Microsoft Winget is not available on this system to search online repository.", FontSize = 12, Foreground = HexBrush("#64748B"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) };
+                    TextBlock sub = new TextBlock() { Text = "Online cloud repository is not available on this system.", FontSize = 12, Foreground = HexBrush("#64748B"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) };
                     sp.Children.Add(icon);
                     sp.Children.Add(title);
                     sp.Children.Add(sub);
@@ -15265,7 +15265,7 @@ namespace FleetForge
                 TextBlock iconLoad = new TextBlock() { Text = "⏳", FontSize = 14, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
                 TextBlock txtLoad = new TextBlock()
                 {
-                    Text = string.Format("Querying Microsoft Winget online repository for additional \"{0}\" packages...", queryToExecute),
+                    Text = string.Format("Querying cloud repository for additional \"{0}\" packages...", queryToExecute),
                     FontSize = 12,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = currentThemeIsLight ? HexBrush("#64748B") : HexBrush("#94A3B8"),
@@ -15281,7 +15281,7 @@ namespace FleetForge
                 UpdateMasterCheckboxState();
                 if (txtCatalogListHeaderCount != null)
                 {
-                    txtCatalogListHeaderCount.Text = string.Format("🔍 Searching online Winget repository for \"{0}\"...", queryToExecute);
+                    txtCatalogListHeaderCount.Text = string.Format("🔍 Searching online cloud repository for \"{0}\"...", queryToExecute);
                 }
                 if (catalogPaginationPanel != null) catalogPaginationPanel.Visibility = Visibility.Collapsed;
 
@@ -15308,7 +15308,7 @@ namespace FleetForge
                 };
                 TextBlock loadTitle = new TextBlock()
                 {
-                    Text = string.Format("Not found in local database. Searching online Winget repository for \"{0}\"...", queryToExecute),
+                    Text = string.Format("Not found in local database. Searching online cloud repository for \"{0}\"...", queryToExecute),
                     FontSize = 13.5,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = currentThemeIsLight ? HexBrush("#0F172A") : HexBrush("#F8FAFC"),
@@ -15316,7 +15316,7 @@ namespace FleetForge
                 };
                 TextBlock loadSub = new TextBlock()
                 {
-                    Text = "Querying Microsoft Winget live cloud index for matching packages...",
+                    Text = "Querying live cloud index for matching packages...",
                     FontSize = 12,
                     Foreground = HexBrush("#64748B"),
                     HorizontalAlignment = HorizontalAlignment.Center,
@@ -15488,7 +15488,7 @@ namespace FleetForge
                             StackPanel spNo = new StackPanel() { HorizontalAlignment = HorizontalAlignment.Center };
                             TextBlock iconNo = new TextBlock() { Text = "🔍", FontSize = 28, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 8) };
                             TextBlock titleNo = new TextBlock() { Text = string.Format("No software packages found for \"{0}\"", queryToExecute), FontSize = 14, FontWeight = FontWeights.Bold, Foreground = currentThemeIsLight ? HexBrush("#0F172A") : HexBrush("#F8FAFC"), HorizontalAlignment = HorizontalAlignment.Center };
-                            TextBlock descNo = new TextBlock() { Text = errorMsg != null ? ("Search error: " + errorMsg) : "Not found in local database or online Winget repository. Check spelling or try a publisher name (e.g. 'Mozilla.Firefox').", FontSize = 12, Foreground = currentThemeIsLight ? HexBrush("#64748B") : HexBrush("#94A3B8"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) };
+                            TextBlock descNo = new TextBlock() { Text = errorMsg != null ? ("Search error: " + errorMsg) : "Not found in local database or online cloud repository. Check spelling or try a publisher name.", FontSize = 12, Foreground = currentThemeIsLight ? HexBrush("#64748B") : HexBrush("#94A3B8"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) };
                             spNo.Children.Add(iconNo);
                             spNo.Children.Add(titleNo);
                             spNo.Children.Add(descNo);
@@ -15756,6 +15756,17 @@ namespace FleetForge
                 int packAppCount = (act != null && act.apps != null) ? act.apps.Count : 0;
                 txtHeroStatusSubtitle.Text = string.Format("{0} apps selected from \"{1}\". Click Install to proceed.", packAppCount, packName);
             }
+        }
+
+        
+        private static string SanitizeOutput(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            string s = text;
+            s = Regex.Replace(s, @"\bwinget\b", "FleetForge", RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"Windows Package Manager", "FleetForge Package Manager", RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"winget-pkgs", "cloud-packages", RegexOptions.IgnoreCase);
+            return s;
         }
 
         private void AppendLog(string message)
@@ -16290,7 +16301,7 @@ namespace FleetForge
                                         }
 
                                         string line = proc.StandardOutput.ReadLine();
-                                        if (!string.IsNullOrEmpty(line)) AppendLog("  > " + line);
+                                        if (!string.IsNullOrEmpty(line)) AppendLog("  > " + SanitizeOutput(line));
                                     }
 
                                     rec.durationSeconds = (DateTime.Now - startTime).TotalSeconds;
@@ -16310,7 +16321,7 @@ namespace FleetForge
                                         {
                                             foreach (string l in rest.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
                                             {
-                                                AppendLog("  > " + l);
+                                                AppendLog("  > " + SanitizeOutput(l));
                                             }
                                         }
                                         int code = proc.ExitCode;
@@ -16330,7 +16341,7 @@ namespace FleetForge
                                             string err = proc.StandardError.ReadToEnd();
                                             if (!string.IsNullOrEmpty(err))
                                             {
-                                                AppendLog("  [STDERR] " + err);
+                                                AppendLog("  [STDERR] " + SanitizeOutput(err));
                                                 rec.errorDetails = err.Trim();
                                             }
                                             installed = false;
