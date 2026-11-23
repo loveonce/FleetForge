@@ -9673,26 +9673,38 @@ namespace FleetForge
 
             if (stackBottomSelectedPackInfo != null)
             {
-                stackBottomSelectedPackInfo.Visibility = isCatalogView ? Visibility.Visible : Visibility.Collapsed;
-                if (isCatalogView && txtBottomSelectedPackInfo != null)
+                if (isCatalogView)
                 {
-                    GroupModel activeGroup = null;
-                    if (config != null && config.groups != null && !string.IsNullOrEmpty(activeRoleId))
+                    if (selectedAppIds != null && selectedAppIds.Count > 0)
                     {
-                        activeGroup = config.groups.Find(delegate(GroupModel g) { return g != null && g.id == activeRoleId; });
+                        stackBottomSelectedPackInfo.Visibility = Visibility.Visible;
+                        if (txtBottomSelectedPackInfo != null)
+                        {
+                            txtBottomSelectedPackInfo.Text = string.Format("{0} apps selected", selectedAppIds.Count);
+                        }
                     }
-                    string rawName = (activeGroup != null && !string.IsNullOrWhiteSpace(activeGroup.name)) ? activeGroup.name : "Top Choice • Recommended";
-                    txtBottomSelectedPackInfo.Text = "App pack selected: " + FixMojibake(rawName);
-                    if (txtStatus != null && txtStatus.Text != null && txtStatus.Text.StartsWith("App pack selected:"))
+                    else
                     {
-                        txtStatus.Text = "";
+                        stackBottomSelectedPackInfo.Visibility = Visibility.Collapsed;
+                        if (txtBottomSelectedPackInfo != null)
+                        {
+                            txtBottomSelectedPackInfo.Text = "";
+                        }
+                    }
+                }
+                else
+                {
+                    stackBottomSelectedPackInfo.Visibility = Visibility.Collapsed;
+                    if (txtBottomSelectedPackInfo != null)
+                    {
+                        txtBottomSelectedPackInfo.Text = "";
                     }
                 }
             }
 
             if (btnInstall != null)
             {
-                btnInstall.Visibility = (isLogsView || isCloudView || isInstalling || isSetupView) ? Visibility.Collapsed : Visibility.Visible;
+                btnInstall.Visibility = (isLogsView || isCloudView || isInstalling) ? Visibility.Collapsed : Visibility.Visible;
             }
 
             if (borderBottomBar != null)
@@ -11609,20 +11621,12 @@ namespace FleetForge
                 }
             }
 
-            // Sync selected apps to active pack
-            if (targetGrp.apps != null)
-            {
-                selectedAppIds.Clear();
-                foreach (string appId in targetGrp.apps)
-                {
-                    selectedAppIds.Add(appId);
-                }
-                UpdateCount();
-            }
+            // Keep catalog selectedAppIds independent from quick setup packs
+            UpdateCount();
 
             if (txtStatus != null && targetGrp != null)
             {
-                if (currentView != "setup")
+                if (currentView != "setup" && currentView != "catalog")
                 {
                     txtStatus.Text = "App pack selected: " + targetGrp.name;
                 }
@@ -11634,7 +11638,14 @@ namespace FleetForge
 
             if (txtBottomSelectedPackInfo != null && targetGrp != null)
             {
-                txtBottomSelectedPackInfo.Text = "App pack selected: " + FixMojibake(targetGrp.name);
+                if (currentView == "setup")
+                {
+                    txtBottomSelectedPackInfo.Text = "App pack selected: " + FixMojibake(targetGrp.name);
+                }
+                else
+                {
+                    txtBottomSelectedPackInfo.Text = "";
+                }
             }
         }
 
@@ -15693,17 +15704,33 @@ namespace FleetForge
                 bool isSetupView = (currentView == "setup" || currentView == "roles");
                 if (isSetupView)
                 {
-                    btnInstall.Visibility = Visibility.Collapsed;
+                    GroupModel activeGrp = (config != null && config.groups != null && !string.IsNullOrEmpty(activeRoleId))
+                        ? config.groups.Find(delegate(GroupModel g) { return g != null && g.id == activeRoleId; })
+                        : null;
+                    if (activeGrp == null && config != null && config.groups != null && config.groups.Count > 0)
+                    {
+                        activeGrp = config.groups[0];
+                    }
+                    int packAppCount = (activeGrp != null && activeGrp.apps != null) ? activeGrp.apps.Count : 0;
+                    btnInstall.Content = Localization.T("btn_install", packAppCount);
+                    btnInstall.IsEnabled = packAppCount > 0;
+                    btnInstall.Opacity = packAppCount > 0 ? 1.0 : 0.65;
+                    btnInstall.Background = HexBrush("#0066FF");
+                    btnInstall.Foreground = HexBrush("#FFFFFF");
                 }
                 else
                 {
                     if (selectedAppIds.Count > 0)
                     {
                         btnInstall.Content = Localization.T("btn_install", selectedAppIds.Count);
+                        btnInstall.IsEnabled = true;
+                        btnInstall.Opacity = 1.0;
                     }
                     else
                     {
                         btnInstall.Content = Localization.T("btn_install_no_count");
+                        btnInstall.IsEnabled = false;
+                        btnInstall.Opacity = 0.65;
                     }
                     btnInstall.Background = HexBrush("#0066FF");
                     btnInstall.Foreground = HexBrush("#FFFFFF");
@@ -15906,6 +15933,23 @@ namespace FleetForge
 
         private void StartInstallation(bool isResume, List<string> packAppIds, string overrideRoleId = null, string overrideRoleName = null)
         {
+            if (packAppIds == null && (currentView == "setup" || currentView == "roles"))
+            {
+                GroupModel activeGrp = (config != null && config.groups != null && !string.IsNullOrEmpty(activeRoleId))
+                    ? config.groups.Find(delegate(GroupModel g) { return g != null && g.id == activeRoleId; })
+                    : null;
+                if (activeGrp == null && config != null && config.groups != null && config.groups.Count > 0)
+                {
+                    activeGrp = config.groups[0];
+                }
+                if (activeGrp != null && activeGrp.apps != null && activeGrp.apps.Count > 0)
+                {
+                    packAppIds = activeGrp.apps;
+                    if (string.IsNullOrEmpty(overrideRoleName)) overrideRoleName = activeGrp.name;
+                    if (string.IsNullOrEmpty(overrideRoleId)) overrideRoleId = activeGrp.id;
+                }
+            }
+
             List<AppModel> selectedApps = new List<AppModel>();
             HashSet<string> targetIdSet = (packAppIds != null) ? new HashSet<string>(packAppIds) : selectedAppIds;
             if (config != null && config.apps != null)
