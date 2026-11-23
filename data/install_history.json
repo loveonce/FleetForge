@@ -1,0 +1,38 @@
+[
+  {
+    "id": "e8a109bf",
+    "dateTime": "2026-11-23 15:42",
+    "packName": "Developer Suite",
+    "selectedCount": 8,
+    "downloadCount": 8,
+    "installCount": 8,
+    "failedCount": 0,
+    "status": "Completed",
+    "logText": "==========================================================\nFleetForge Setup Started: 8 packages (Watchdog Timeout: 15m)\nTimestamp: 2026-11-23 15:42:01\n==========================================================\n[1/8] Processing: Visual Studio Code (Microsoft.VisualStudioCode)\nDeploying package: Visual Studio Code (Microsoft.VisualStudioCode)...\n  > Found Visual Studio Code [Microsoft.VisualStudioCode] Version 1.95.3\n  > Starting package install...\nDeployment finished with ExitCode: 0\n[2/8] Processing: Git for Windows (Git.Git)\nDeploying package: Git for Windows (Git.Git)...\nDeployment finished with ExitCode: 0\n[3/8] Processing: Node.js LTS (OpenJS.NodeJS.LTS)\nDeploying package: Node.js LTS (OpenJS.NodeJS.LTS)...\nDeployment finished with ExitCode: 0\n[4/8] Processing: Python 3.12 (Python.Python.3.12)\nDeploying package: Python 3.12 (Python.Python.3.12)...\nDeployment finished with ExitCode: 0\n[5/8] Processing: Docker Desktop (Docker.DockerDesktop)\nDeploying package: Docker Desktop (Docker.DockerDesktop)...\nDeployment finished with ExitCode: 0\n[6/8] Processing: Postman (Postman.Postman)\nDeploying package: Postman (Postman.Postman)...\nDeployment finished with ExitCode: 0\n[7/8] Processing: Windows Terminal (Microsoft.WindowsTerminal)\nDeploying package: Windows Terminal (Microsoft.WindowsTerminal)...\nDeployment finished with ExitCode: 0\n[8/8] Processing: 7-Zip (7zip.7zip)\nDeploying package: 7-Zip (7zip.7zip)...\nDeployment finished with ExitCode: 0\n==========================================================\nSetup Ended! Status: Complete (Selected: 8, Installed: 8, Downloaded: 8, Failed: 0)\n==========================================================",
+    "logFilePath": ""
+  },
+  {
+    "id": "b3c7921a",
+    "dateTime": "2026-11-23 11:20",
+    "packName": "Essential Apps",
+    "selectedCount": 5,
+    "downloadCount": 5,
+    "installCount": 5,
+    "failedCount": 0,
+    "status": "Completed",
+    "logText": "==========================================================\nFleetForge Setup Started: 5 packages (Watchdog Timeout: 15m)\nTimestamp: 2026-11-23 11:20:15\n==========================================================\n[1/5] Processing: Google Chrome (Google.Chrome)\nDeploying package: Google Chrome (Google.Chrome)...\nDeployment finished with ExitCode: 0\n[2/5] Processing: Mozilla Firefox (Mozilla.Firefox)\nDeploying package: Mozilla Firefox (Mozilla.Firefox)...\nDeployment finished with ExitCode: 0\n[3/5] Processing: VLC Media Player (VideoLAN.VLC)\nDeploying package: VLC Media Player (VideoLAN.VLC)...\nDeployment finished with ExitCode: 0\n[4/5] Processing: Notepad++ (Notepad++.Notepad++)\nDeploying package: Notepad++ (Notepad++.Notepad++)...\nDeployment finished with ExitCode: 0\n[5/5] Processing: 7-Zip (7zip.7zip)\nDeploying package: 7-Zip (7zip.7zip)...\nDeployment finished with ExitCode: 0\n==========================================================\nSetup Ended! Status: Complete (Selected: 5, Installed: 5, Downloaded: 5, Failed: 0)\n==========================================================",
+    "logFilePath": ""
+  },
+  {
+    "id": "f491c03d",
+    "dateTime": "2026-11-22 18:05",
+    "packName": "Custom Workstation",
+    "selectedCount": 6,
+    "downloadCount": 6,
+    "installCount": 5,
+    "failedCount": 1,
+    "status": "Partial",
+    "logText": "==========================================================\nFleetForge Setup Started: 6 packages (Watchdog Timeout: 15m)\nTimestamp: 2026-11-22 18:05:40\n==========================================================\n[1/6] Processing: Google Chrome (Google.Chrome)\nDeployment finished with ExitCode: 0\n[2/6] Processing: Slack (SlackTechnologies.Slack)\nDeployment finished with ExitCode: 0\n[3/6] Processing: Discord (Discord.Discord)\nDeployment finished with ExitCode: 0\n[4/6] Processing: Spotify (Spotify.Spotify)\nDeployment finished with ExitCode: 0\n[5/6] Processing: Steam (Valve.Steam)\nDeployment finished with ExitCode: 0\n[6/6] Processing: OBS Studio (OBSProject.OBSStudio)\n  > Package hash mismatch error\nDeployment finished with ExitCode: -1978335189\n==========================================================\nSetup Ended! Status: Partial Failure (Selected: 6, Installed: 5, Downloaded: 6, Failed: 1)\n==========================================================",
+    "logFilePath": ""
+  }
+]

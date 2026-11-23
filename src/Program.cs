@@ -1777,7 +1777,29 @@ namespace FleetForge
         }
     }
 
-    public class DeploymentSessionState
+        public class InstallationHistoryItem
+    {
+        public string id { get; set; }
+        public string dateTime { get; set; }
+        public string packName { get; set; }
+        public int selectedCount { get; set; }
+        public int downloadCount { get; set; }
+        public int installCount { get; set; }
+        public int failedCount { get; set; }
+        public string status { get; set; }
+        public string logText { get; set; }
+        public string logFilePath { get; set; }
+
+        public InstallationHistoryItem()
+        {
+            id = Guid.NewGuid().ToString("N").Substring(0, 8);
+            dateTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            packName = "Custom Workstation";
+            status = "In Progress";
+        }
+    }
+
+public class DeploymentSessionState
     {
         public string sessionId { get; set; }
         public string startTime { get; set; }
@@ -3738,6 +3760,46 @@ namespace FleetForge
         private WinForms.NotifyIcon _trayIcon = null;
         private WinForms.MenuItem _trayStatusMenuItem = null;
         private Windows11ToastWindow _toastWindow = null;
+
+        // Installation History & Dual-Mode Deployment Progress
+        private string installHistoryPath = "";
+        private List<InstallationHistoryItem> installationHistoryList = new List<InstallationHistoryItem>();
+        private InstallationHistoryItem currentActiveHistoryItem = null;
+        private DateTime installQueueStartTime = DateTime.MinValue;
+        private string currentDownloadingPath = "";
+
+        // Progress Modal Controls
+        private Grid modalProgressOverlay;
+        private TextBlock txtProgressModalIcon;
+        private TextBlock txtProgressModalTitle;
+        private TextBlock txtProgressModalSubtitle;
+        private Border badgeProgressModalStatus;
+        private TextBlock txtProgressModalStatusBadge;
+        private TextBlock txtProgressSelectedCount;
+        private TextBlock txtProgressDownloadCount;
+        private TextBlock txtProgressInstallCount;
+        private TextBlock txtProgressTimeLeft;
+        private TextBlock txtProgressActiveApp;
+        private TextBlock txtProgressPercent;
+        private ProgressBar progressBarProgressModal;
+        private TextBlock txtProgressStatus;
+        private Border borderProgressDownloadPathCard;
+        private TextBlock txtProgressDownloadPath;
+        private Button btnModalMinimizeToTray;
+        private Button btnModalViewTerminal;
+        private Button btnModalStopInstall;
+        private Button btnModalFinishClose;
+
+        // History UI Controls
+        private TextBlock txtHistorySessionsHeading;
+        private Border borderHistorySessionsPill;
+        private Border borderHistoryTableCard;
+        private Border borderHistoryTableColHeader;
+        private TextBlock txtHistorySessionsCount;
+        private Button btnRefreshHistory;
+        private Button btnClearAllHistory;
+        private StackPanel panelHistoryRows;
+        private TextBlock txtSelectedHistorySessionTitle;
         private bool isInstallRunning = false;
         private string currentProcessingAppName = "";
         private string currentProcessingAppStatus = "";
@@ -3841,6 +3903,10 @@ namespace FleetForge
             {
                 this.ShowInTaskbar = true;
                 CloseWindows11Toast();
+                if (isInstallRunning && modalProgressOverlay != null)
+                {
+                    modalProgressOverlay.Visibility = Visibility.Visible;
+                }
             }
         }
 
@@ -4545,6 +4611,7 @@ namespace FleetForge
             CheckLiveRecommendedAppsUpdate();
             CheckResumeSession();
             CheckFirstTimeTutorial();
+            LoadInstallationHistory();
 
             this.SourceInitialized += delegate { UpdateDwmTheme(currentThemeIsLight); };
             this.Loaded += delegate { UpdateDwmTheme(currentThemeIsLight); };
@@ -4668,6 +4735,7 @@ namespace FleetForge
                 try { Directory.CreateDirectory(dataDir); } catch { }
             }
             sessionStatePath = Path.Combine(dataDir, "deployment_session.json");
+            installHistoryPath = Path.Combine(dataDir, "install_history.json");
 
             // Strictly do NOT create reports directory; clean up any legacy reports directory if present
             try
@@ -5410,38 +5478,110 @@ namespace FleetForge
         </ScrollViewer>
 
         <!-- PAGE 4: LOGS -->
-        <Grid x:Name=""ViewLogs"" Grid.Row=""1"" Visibility=""Collapsed"" Margin=""28,18,28,18"">
+        <Grid x:Name=""ViewLogs"" Grid.Row=""1"" Visibility=""Collapsed"" Margin=""28,14,28,14"">
             <Grid.RowDefinitions>
                 <RowDefinition Height=""Auto""/>
-                <RowDefinition Height=""Auto""/>
+                <RowDefinition Height=""230""/>
                 <RowDefinition Height=""*""/>
             </Grid.RowDefinitions>
 
             <!-- BIG HEADING -->
-            <StackPanel Grid.Row=""0"" Margin=""0,0,0,14"">
-                <TextBlock x:Name=""TxtLogsBigHeading"" Text=""Install History"" FontSize=""28"" FontWeight=""Bold"" Foreground=""#FFFFFF"" Margin=""0,0,0,4""/>
-                <TextBlock x:Name=""TxtLogsBigSubtitle"" Text=""Live deployment watchdog, stdout streaming, and audit logs.""
-                           FontSize=""12.5"" Foreground=""#A0A0A0""/>
+            <StackPanel Grid.Row=""0"" Margin=""0,0,0,10"">
+                <TextBlock x:Name=""TxtLogsBigHeading"" Text=""Install History"" FontSize=""26"" FontWeight=""Bold"" Foreground=""#FFFFFF"" Margin=""0,0,0,3""/>
+                <TextBlock x:Name=""TxtLogsBigSubtitle"" Text=""Audit history of previous software deployments, package counts, and execution logs.""
+                           FontSize=""12"" Foreground=""#94A3B8""/>
             </StackPanel>
 
+            <!-- ROW 1: DEPLOYMENT SESSIONS TABLE -->
             <Grid Grid.Row=""1"" Margin=""0,0,0,10"">
-                <TextBlock x:Name=""TxtLogsHeader"" Text=""Installation Progress &amp; History"" FontSize=""14"" FontWeight=""SemiBold"" Foreground=""#FFFFFF"" VerticalAlignment=""Center""/>
-                <StackPanel Orientation=""Horizontal"" HorizontalAlignment=""Right"">
-                    <Button x:Name=""BtnViewReport"" Content=""Summary Report"" Background=""#0066FF"" Foreground=""#FFFFFF""
-                            FontWeight=""SemiBold"" Padding=""14,6"" Margin=""0,0,6,0"" Cursor=""Hand"" BorderThickness=""0"" FontSize=""11.5"" Visibility=""Collapsed""/>
-                    <Button x:Name=""BtnOpenLogFile"" Content=""Open Log File"" Background=""#FFFFFF"" Foreground=""#0F172A""
-                            FontWeight=""SemiBold"" Padding=""14,6"" Margin=""0,0,6,0"" Cursor=""Hand"" BorderThickness=""1"" BorderBrush=""#CBD5E1"" FontSize=""11.5""/>
-                    <Button x:Name=""BtnClearLogConsole"" Content=""Clear Screen"" Background=""#FFFFFF"" Foreground=""#0F172A""
-                            FontWeight=""SemiBold"" Padding=""14,6"" Cursor=""Hand"" BorderThickness=""1"" BorderBrush=""#CBD5E1"" FontSize=""11.5""/>
-                </StackPanel>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height=""Auto""/>
+                    <RowDefinition Height=""*""/>
+                </Grid.RowDefinitions>
+
+                <!-- Sessions Table Header Bar -->
+                <Grid Grid.Row=""0"" Margin=""0,0,0,6"">
+                    <StackPanel Orientation=""Horizontal"" VerticalAlignment=""Center"">
+                        <TextBlock x:Name=""TxtHistorySessionsHeading"" Text=""📋  Deployment Sessions"" FontSize=""13"" FontWeight=""SemiBold"" Foreground=""#FFFFFF"" VerticalAlignment=""Center""/>
+                        <Border x:Name=""BorderHistorySessionsPill"" Background=""#1E293B"" CornerRadius=""10"" Padding=""8,2"" Margin=""10,0,0,0"" VerticalAlignment=""Center"">
+                            <TextBlock x:Name=""TxtHistorySessionsCount"" Text=""0 sessions recorded"" FontSize=""11"" Foreground=""#94A3B8""/>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Orientation=""Horizontal"" HorizontalAlignment=""Right"">
+                        <Button x:Name=""BtnRefreshHistory"" Content=""🔄 Refresh"" Background=""#1E293B"" Foreground=""#E2E8F0""
+                                FontWeight=""SemiBold"" Padding=""12,4"" Margin=""0,0,6,0"" Cursor=""Hand"" BorderThickness=""1"" BorderBrush=""#334155"" FontSize=""11""/>
+                        <Button x:Name=""BtnClearAllHistory"" Content=""🗑️ Clear History"" Background=""#1E293B"" Foreground=""#F87171""
+                                FontWeight=""SemiBold"" Padding=""12,4"" Cursor=""Hand"" BorderThickness=""1"" BorderBrush=""#334155"" FontSize=""11""/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Table Card -->
+                <Border x:Name=""BorderHistoryTableCard"" Grid.Row=""1"" Background=""#0F172A"" CornerRadius=""8"" BorderBrush=""#334155"" BorderThickness=""1"">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height=""32""/>
+                            <RowDefinition Height=""*""/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Columns Header Row -->
+                        <Border x:Name=""BorderHistoryTableColHeader"" Grid.Row=""0"" Background=""#1E293B"" BorderBrush=""#334155"" BorderThickness=""0,0,0,1"" Padding=""12,0"">
+                            <Grid VerticalAlignment=""Center"">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width=""150""/>
+                                    <ColumnDefinition Width=""*""/>
+                                    <ColumnDefinition Width=""75""/>
+                                    <ColumnDefinition Width=""85""/>
+                                    <ColumnDefinition Width=""75""/>
+                                    <ColumnDefinition Width=""105""/>
+                                    <ColumnDefinition Width=""105""/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column=""0"" Text=""Date &amp; Time"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" VerticalAlignment=""Center""/>
+                                <TextBlock Grid.Column=""1"" Text=""App Pack / Custom Name"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" VerticalAlignment=""Center""/>
+                                <TextBlock Grid.Column=""2"" Text=""Selected"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Center"" VerticalAlignment=""Center""/>
+                                <TextBlock Grid.Column=""3"" Text=""Downloaded"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Center"" VerticalAlignment=""Center""/>
+                                <TextBlock Grid.Column=""4"" Text=""Installed"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Center"" VerticalAlignment=""Center""/>
+                                <TextBlock Grid.Column=""5"" Text=""Status"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Center"" VerticalAlignment=""Center""/>
+                                <TextBlock Grid.Column=""6"" Text=""Logs Action"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Right"" VerticalAlignment=""Center""/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Scrollable Rows Panel -->
+                        <ScrollViewer Grid.Row=""1"" VerticalScrollBarVisibility=""Auto"">
+                            <StackPanel x:Name=""PanelHistoryRows""/>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
             </Grid>
 
-            <Border x:Name=""BorderLogTerminal"" Grid.Row=""2"" Background=""#0C0E14"" CornerRadius=""8"" Padding=""14"" BorderBrush=""#2D2D2D"" BorderThickness=""1"">
-                <ScrollViewer x:Name=""LogScrollViewer"" VerticalScrollBarVisibility=""Auto"">
-                    <TextBox x:Name=""TxtLog"" Background=""Transparent"" Foreground=""#6EE7B7"" BorderThickness=""0""
-                             FontFamily=""Consolas, Lucida Console"" FontSize=""11"" IsReadOnly=""True"" TextWrapping=""Wrap""/>
-                </ScrollViewer>
-            </Border>
+            <!-- ROW 2: DETAILED SESSION EXECUTION LOGS -->
+            <Grid Grid.Row=""2"">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height=""Auto""/>
+                    <RowDefinition Height=""*""/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row=""0"" Margin=""0,0,0,6"">
+                    <StackPanel Orientation=""Horizontal"" VerticalAlignment=""Center"">
+                        <TextBlock x:Name=""TxtLogsHeader"" Text=""Session Execution Logs"" FontSize=""13"" FontWeight=""SemiBold"" Foreground=""#FFFFFF"" VerticalAlignment=""Center""/>
+                        <TextBlock x:Name=""TxtSelectedHistorySessionTitle"" Text=""(Active Session)"" FontSize=""11.5"" Foreground=""#38BDF8"" Margin=""10,0,0,0"" VerticalAlignment=""Center"" FontWeight=""SemiBold""/>
+                    </StackPanel>
+                    <StackPanel Orientation=""Horizontal"" HorizontalAlignment=""Right"">
+                        <Button x:Name=""BtnViewReport"" Content=""Summary Report"" Background=""#0066FF"" Foreground=""#FFFFFF""
+                                FontWeight=""SemiBold"" Padding=""14,5"" Margin=""0,0,6,0"" Cursor=""Hand"" BorderThickness=""0"" FontSize=""11"" Visibility=""Collapsed""/>
+                        <Button x:Name=""BtnOpenLogFile"" Content=""Open Log File"" Background=""#FFFFFF"" Foreground=""#0F172A""
+                                FontWeight=""SemiBold"" Padding=""14,5"" Margin=""0,0,6,0"" Cursor=""Hand"" BorderThickness=""1"" BorderBrush=""#CBD5E1"" FontSize=""11""/>
+                        <Button x:Name=""BtnClearLogConsole"" Content=""Clear Screen"" Background=""#FFFFFF"" Foreground=""#0F172A""
+                                FontWeight=""SemiBold"" Padding=""14,5"" Cursor=""Hand"" BorderThickness=""1"" BorderBrush=""#CBD5E1"" FontSize=""11""/>
+                    </StackPanel>
+                </Grid>
+
+                <Border x:Name=""BorderLogTerminal"" Grid.Row=""1"" Background=""#0C0E14"" CornerRadius=""8"" Padding=""12"" BorderBrush=""#2D2D2D"" BorderThickness=""1"">
+                    <ScrollViewer x:Name=""LogScrollViewer"" VerticalScrollBarVisibility=""Auto"">
+                        <TextBox x:Name=""TxtLog"" Background=""Transparent"" Foreground=""#6EE7B7"" BorderThickness=""0""
+                                 FontFamily=""Consolas, Lucida Console"" FontSize=""11"" IsReadOnly=""True"" TextWrapping=""Wrap""/>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
         </Grid>
 
         <!-- BOTTOM STICKY ACTION BAR -->
@@ -6368,6 +6508,120 @@ namespace FleetForge
             </Grid>
         </Border>
     </Grid>
+
+    <!-- ========================================================================= -->
+    <!-- LIVE INSTALLATION & DOWNLOAD PROGRESS POPUP OVERLAY                       -->
+    <!-- ========================================================================= -->
+    <Grid x:Name=""ModalProgressOverlay"" Grid.ColumnSpan=""2"" Background=""#B0000000"" Visibility=""Collapsed"">
+        <Border x:Name=""BorderProgressModalCard"" MaxWidth=""740"" Background=""#0F172A"" CornerRadius=""16"" BorderBrush=""#38BDF8"" BorderThickness=""1.5""
+                Padding=""26"" VerticalAlignment=""Center"" HorizontalAlignment=""Center"">
+            <Border.Effect>
+                <DropShadowEffect Color=""#000000"" BlurRadius=""40"" Opacity=""0.75"" ShadowDepth=""10""/>
+            </Border.Effect>
+            <StackPanel>
+                <!-- Popup Header -->
+                <Grid Margin=""0,0,0,16"">
+                    <StackPanel Orientation=""Horizontal"" VerticalAlignment=""Center"">
+                        <Border Width=""42"" Height=""42"" CornerRadius=""10"" Background=""#1E293B"" BorderBrush=""#38BDF8"" BorderThickness=""1""
+                                Margin=""0,0,14,0"" VerticalAlignment=""Center"">
+                            <TextBlock x:Name=""TxtProgressModalIcon"" Text=""📥"" FontSize=""20"" HorizontalAlignment=""Center"" VerticalAlignment=""Center""/>
+                        </Border>
+                        <StackPanel VerticalAlignment=""Center"">
+                            <TextBlock x:Name=""TxtProgressModalTitle"" Text=""Installing Software Packages"" FontSize=""18"" FontWeight=""Bold"" Foreground=""#FFFFFF""/>
+                            <TextBlock x:Name=""TxtProgressModalSubtitle"" Text=""Live background download and deployment in progress..."" FontSize=""12"" Foreground=""#94A3B8"" Margin=""0,2,0,0""/>
+                        </StackPanel>
+                    </StackPanel>
+                    <Border x:Name=""BadgeProgressModalStatus"" Background=""#0369A1"" CornerRadius=""12"" Padding=""12,4"" HorizontalAlignment=""Right"" VerticalAlignment=""Center"">
+                        <TextBlock x:Name=""TxtProgressModalStatusBadge"" Text=""IN PROGRESS"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#E0F2FE""/>
+                    </Border>
+                </Grid>
+
+                <!-- 4 Metrics Row (KPIs) -->
+                <Grid Margin=""0,0,0,16"">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width=""*""/>
+                        <ColumnDefinition Width=""*""/>
+                        <ColumnDefinition Width=""*""/>
+                        <ColumnDefinition Width=""*""/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Metric 1: Selected Count -->
+                    <Border Grid.Column=""0"" Background=""#1E293B"" CornerRadius=""10"" Padding=""12,10"" Margin=""0,0,6,0"" BorderBrush=""#334155"" BorderThickness=""1"">
+                        <StackPanel>
+                            <TextBlock Text=""SELECTED APPS"" FontSize=""9.5"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,4""/>
+                            <TextBlock x:Name=""TxtProgressSelectedCount"" Text=""0"" FontSize=""20"" FontWeight=""Bold"" Foreground=""#FFFFFF""/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Metric 2: Download Count -->
+                    <Border Grid.Column=""1"" Background=""#1E293B"" CornerRadius=""10"" Padding=""12,10"" Margin=""3,0,3,0"" BorderBrush=""#334155"" BorderThickness=""1"">
+                        <StackPanel>
+                            <TextBlock Text=""DOWNLOADED"" FontSize=""9.5"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,4""/>
+                            <TextBlock x:Name=""TxtProgressDownloadCount"" Text=""0"" FontSize=""20"" FontWeight=""Bold"" Foreground=""#38BDF8""/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Metric 3: Install Count -->
+                    <Border Grid.Column=""2"" Background=""#1E293B"" CornerRadius=""10"" Padding=""12,10"" Margin=""3,0,3,0"" BorderBrush=""#334155"" BorderThickness=""1"">
+                        <StackPanel>
+                            <TextBlock Text=""INSTALLED"" FontSize=""9.5"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,4""/>
+                            <TextBlock x:Name=""TxtProgressInstallCount"" Text=""0"" FontSize=""20"" FontWeight=""Bold"" Foreground=""#4ADE80""/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Metric 4: Time Left / ETA -->
+                    <Border Grid.Column=""3"" Background=""#1E293B"" CornerRadius=""10"" Padding=""12,10"" Margin=""6,0,0,0"" BorderBrush=""#334155"" BorderThickness=""1"">
+                        <StackPanel>
+                            <TextBlock Text=""TIME REMAINING"" FontSize=""9.5"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,4""/>
+                            <TextBlock x:Name=""TxtProgressTimeLeft"" Text=""Calculating..."" FontSize=""13"" FontWeight=""Bold"" Foreground=""#FBBF24"" Margin=""0,4,0,0"" TextTrimming=""CharacterEllipsis""/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Active App Info Card -->
+                <Border Background=""#162032"" CornerRadius=""10"" Padding=""14,12"" Margin=""0,0,0,12"" BorderBrush=""#2563EB"" BorderThickness=""1"">
+                    <StackPanel>
+                        <Grid Margin=""0,0,0,4"">
+                            <TextBlock x:Name=""TxtProgressActiveApp"" Text=""Preparing package queue..."" FontSize=""13"" FontWeight=""Bold"" Foreground=""#FFFFFF""/>
+                            <TextBlock x:Name=""TxtProgressPercent"" Text=""0%"" FontSize=""13"" FontWeight=""Bold"" Foreground=""#38BDF8"" HorizontalAlignment=""Right""/>
+                        </Grid>
+                        <ProgressBar x:Name=""ProgressBarProgressModal"" Height=""8"" Background=""#1E293B"" Foreground=""#38BDF8"" BorderThickness=""0"" Margin=""0,4,0,6""/>
+                        <TextBlock x:Name=""TxtProgressStatus"" Text=""Initializing installation..."" FontSize=""11.5"" Foreground=""#94A3B8""/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Downloading Path Card (Explicit requirement: show the downloading path) -->
+                <Border x:Name=""BorderProgressDownloadPathCard"" Background=""#090E17"" CornerRadius=""8"" Padding=""12,10"" Margin=""0,0,0,18"" BorderBrush=""#1E293B"" BorderThickness=""1"">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width=""Auto""/>
+                            <ColumnDefinition Width=""*""/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text=""📁 Download Path:"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#38BDF8"" Margin=""0,0,8,0"" VerticalAlignment=""Center""/>
+                        <TextBlock x:Name=""TxtProgressDownloadPath"" Grid.Column=""1"" Text=""Pending setup download..."" FontSize=""11""
+                                   FontFamily=""Consolas, Lucida Console"" Foreground=""#CBD5E1"" TextTrimming=""CharacterEllipsis"" VerticalAlignment=""Center""/>
+                    </Grid>
+                </Border>
+
+                <!-- Action Buttons Footer -->
+                <Grid>
+                    <StackPanel Orientation=""Horizontal"" HorizontalAlignment=""Left"">
+                        <Button x:Name=""BtnModalMinimizeToTray"" Content=""🗕 Minimize to Tray"" Background=""#1E293B"" Foreground=""#E2E8F0""
+                                FontWeight=""SemiBold"" FontSize=""12"" Padding=""14,8"" Cursor=""Hand"" BorderBrush=""#334155"" BorderThickness=""1"" Margin=""0,0,10,0""/>
+                        <Button x:Name=""BtnModalViewTerminal"" Content=""📄 View Live Logs"" Background=""#1E293B"" Foreground=""#E2E8F0""
+                                FontWeight=""SemiBold"" FontSize=""12"" Padding=""14,8"" Cursor=""Hand"" BorderBrush=""#334155"" BorderThickness=""1""/>
+                    </StackPanel>
+
+                    <StackPanel Orientation=""Horizontal"" HorizontalAlignment=""Right"">
+                        <Button x:Name=""BtnModalStopInstall"" Content=""⏹️ Stop Install"" Background=""#DC2626"" Foreground=""#FFFFFF""
+                                FontWeight=""Bold"" FontSize=""12.5"" Padding=""18,8"" Cursor=""Hand"" BorderThickness=""0""/>
+                        <Button x:Name=""BtnModalFinishClose"" Content=""✔ Finish &amp; Close"" Background=""#0066FF"" Foreground=""#FFFFFF""
+                                FontWeight=""Bold"" FontSize=""12.5"" Padding=""20,8"" Cursor=""Hand"" BorderThickness=""0"" Visibility=""Collapsed""/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
 </Grid>
 ";
 
@@ -6578,6 +6832,39 @@ namespace FleetForge
             btnViewReport = (Button)root.FindName("BtnViewReport");
             btnOpenLogFile = (Button)root.FindName("BtnOpenLogFile");
             btnClearLogConsole = (Button)root.FindName("BtnClearLogConsole");
+
+            // Modal Progress Overlay Controls Binding
+            modalProgressOverlay = (Grid)root.FindName("ModalProgressOverlay");
+            txtProgressModalIcon = (TextBlock)root.FindName("TxtProgressModalIcon");
+            txtProgressModalTitle = (TextBlock)root.FindName("TxtProgressModalTitle");
+            txtProgressModalSubtitle = (TextBlock)root.FindName("TxtProgressModalSubtitle");
+            badgeProgressModalStatus = (Border)root.FindName("BadgeProgressModalStatus");
+            txtProgressModalStatusBadge = (TextBlock)root.FindName("TxtProgressModalStatusBadge");
+            txtProgressSelectedCount = (TextBlock)root.FindName("TxtProgressSelectedCount");
+            txtProgressDownloadCount = (TextBlock)root.FindName("TxtProgressDownloadCount");
+            txtProgressInstallCount = (TextBlock)root.FindName("TxtProgressInstallCount");
+            txtProgressTimeLeft = (TextBlock)root.FindName("TxtProgressTimeLeft");
+            txtProgressActiveApp = (TextBlock)root.FindName("TxtProgressActiveApp");
+            txtProgressPercent = (TextBlock)root.FindName("TxtProgressPercent");
+            progressBarProgressModal = (ProgressBar)root.FindName("ProgressBarProgressModal");
+            txtProgressStatus = (TextBlock)root.FindName("TxtProgressStatus");
+            borderProgressDownloadPathCard = (Border)root.FindName("BorderProgressDownloadPathCard");
+            txtProgressDownloadPath = (TextBlock)root.FindName("TxtProgressDownloadPath");
+            btnModalMinimizeToTray = (Button)root.FindName("BtnModalMinimizeToTray");
+            btnModalViewTerminal = (Button)root.FindName("BtnModalViewTerminal");
+            btnModalStopInstall = (Button)root.FindName("BtnModalStopInstall");
+            btnModalFinishClose = (Button)root.FindName("BtnModalFinishClose");
+
+            // Installation History Table Controls Binding
+            txtHistorySessionsHeading = (TextBlock)root.FindName("TxtHistorySessionsHeading");
+            borderHistorySessionsPill = (Border)root.FindName("BorderHistorySessionsPill");
+            borderHistoryTableCard = (Border)root.FindName("BorderHistoryTableCard");
+            borderHistoryTableColHeader = (Border)root.FindName("BorderHistoryTableColHeader");
+            txtHistorySessionsCount = (TextBlock)root.FindName("TxtHistorySessionsCount");
+            btnRefreshHistory = (Button)root.FindName("BtnRefreshHistory");
+            btnClearAllHistory = (Button)root.FindName("BtnClearAllHistory");
+            panelHistoryRows = (StackPanel)root.FindName("PanelHistoryRows");
+            txtSelectedHistorySessionTitle = (TextBlock)root.FindName("TxtSelectedHistorySessionTitle");
 
             bannerResumeSetup = (Border)root.FindName("BannerResumeSetup");
             txtResumeBannerTitle = (TextBlock)root.FindName("TxtResumeBannerTitle");
@@ -7561,6 +7848,78 @@ namespace FleetForge
             };
 
             btnClearLogConsole.Click += delegate { txtLog.Text = ""; };
+
+            // Modal Progress Overlay Event Handlers
+            if (btnModalMinimizeToTray != null)
+            {
+                btnModalMinimizeToTray.Click += delegate
+                {
+                    this.WindowState = WindowState.Minimized;
+                    this.ShowInTaskbar = false;
+                    this.Hide();
+                    if (_trayIcon != null)
+                    {
+                        _trayIcon.Visible = true;
+                        _trayIcon.ShowBalloonTip(2500, "FleetForge Background Deployment", "Deployment is running silently. Double-click tray icon anytime to restore.", WinForms.ToolTipIcon.Info);
+                    }
+                };
+            }
+
+            if (btnModalViewTerminal != null)
+            {
+                btnModalViewTerminal.Click += delegate
+                {
+                    if (modalProgressOverlay != null) modalProgressOverlay.Visibility = Visibility.Collapsed;
+                    SwitchView("logs");
+                };
+            }
+
+            if (btnModalStopInstall != null)
+            {
+                btnModalStopInstall.Click += delegate
+                {
+                    RequestStopInstallation();
+                };
+            }
+
+            if (btnModalFinishClose != null)
+            {
+                btnModalFinishClose.Click += delegate
+                {
+                    if (modalProgressOverlay != null) modalProgressOverlay.Visibility = Visibility.Collapsed;
+                    SwitchView("logs");
+                };
+            }
+
+            // Installation History Table Event Handlers
+            if (btnRefreshHistory != null)
+            {
+                btnRefreshHistory.Click += delegate
+                {
+                    LoadInstallationHistory();
+                };
+            }
+
+            if (btnClearAllHistory != null)
+            {
+                btnClearAllHistory.Click += delegate
+                {
+                    MessageBoxResult res = MessageBox.Show(
+                        "Are you sure you want to clear all recorded installation history sessions?\nThis will remove past session audit records.",
+                        "Clear Install History",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Question);
+
+                    if (res == MessageBoxResult.Yes)
+                    {
+                        if (installationHistoryList != null) installationHistoryList.Clear();
+                        SaveInstallationHistory();
+                        RenderInstallationHistoryTable();
+                        if (txtLog != null) txtLog.Text = "";
+                        if (txtSelectedHistorySessionTitle != null) txtSelectedHistorySessionTitle.Text = "(History Cleared)";
+                    }
+                };
+            }
 
             if (btnViewReport != null)
             {
@@ -8650,6 +9009,32 @@ namespace FleetForge
             if (txtLogsBigHeading != null) txtLogsBigHeading.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#FFFFFF");
             if (txtLogsBigSubtitle != null) txtLogsBigSubtitle.Foreground = isLight ? HexBrush("#64748B") : HexBrush("#A0A0A0");
 
+            if (txtHistorySessionsHeading != null) txtHistorySessionsHeading.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#FFFFFF");
+            if (borderHistorySessionsPill != null) borderHistorySessionsPill.Background = isLight ? HexBrush("#E2E8F0") : HexBrush("#1E293B");
+            if (txtHistorySessionsCount != null) txtHistorySessionsCount.Foreground = isLight ? HexBrush("#475569") : HexBrush("#94A3B8");
+            if (borderHistoryTableCard != null)
+            {
+                borderHistoryTableCard.Background = isLight ? HexBrush("#FFFFFF") : HexBrush("#0F172A");
+                borderHistoryTableCard.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
+            }
+            if (borderHistoryTableColHeader != null)
+            {
+                borderHistoryTableColHeader.Background = isLight ? HexBrush("#F1F5F9") : HexBrush("#1E293B");
+                borderHistoryTableColHeader.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
+            }
+            if (txtLogsHeader != null) txtLogsHeader.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#FFFFFF");
+            if (btnRefreshHistory != null)
+            {
+                btnRefreshHistory.Background = isLight ? HexBrush("#FFFFFF") : HexBrush("#1E293B");
+                btnRefreshHistory.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#E2E8F0");
+                btnRefreshHistory.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
+            }
+            if (btnClearAllHistory != null)
+            {
+                btnClearAllHistory.Background = isLight ? HexBrush("#FFFFFF") : HexBrush("#1E293B");
+                btnClearAllHistory.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
+            }
+
             // Windows 11 Hero Status Card
             if (borderHeroStatusCard != null)
             {
@@ -9646,6 +10031,7 @@ namespace FleetForge
                 else if (viewName == "logs")
                 {
                     viewLogs.Visibility = Visibility.Visible;
+                    LoadInstallationHistory();
                     if (txtPageTitle != null) txtPageTitle.Text = "Install history & logs";
                     if (txtPageSubtitle != null) txtPageSubtitle.Text = "Watch live installation progress and see the status of all your apps.";
                 }
@@ -15932,6 +16318,486 @@ namespace FleetForge
             StartInstallation(true);
         }
 
+        
+        // =========================================================================
+        // INSTALLATION HISTORY METHODS (TABLE, LOAD, SAVE, LOGS)
+        // =========================================================================
+        private void LoadInstallationHistory()
+        {
+            try
+            {
+                if (jsonSerializer == null)
+                {
+                    jsonSerializer = new JavaScriptSerializer();
+                    jsonSerializer.MaxJsonLength = int.MaxValue;
+                }
+
+                if (string.IsNullOrEmpty(installHistoryPath) || !File.Exists(installHistoryPath))
+                {
+                    string localPath = Path.Combine(appDir ?? AppDomain.CurrentDomain.BaseDirectory, "data", "install_history.json");
+                    if (File.Exists(localPath))
+                    {
+                        installHistoryPath = localPath;
+                    }
+                    else
+                    {
+                        string appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                        string appDataPath = Path.Combine(Path.Combine(appData, "FleetForge"), "data", "install_history.json");
+                        if (File.Exists(appDataPath))
+                        {
+                            installHistoryPath = appDataPath;
+                        }
+                        else
+                        {
+                            installHistoryPath = localPath;
+                        }
+                    }
+                }
+
+                if (File.Exists(installHistoryPath))
+                {
+                    string json = File.ReadAllText(installHistoryPath, Encoding.UTF8);
+                    if (!string.IsNullOrEmpty(json))
+                    {
+                        installationHistoryList = jsonSerializer.Deserialize<List<InstallationHistoryItem>>(json);
+                    }
+                }
+                if (installationHistoryList == null)
+                {
+                    installationHistoryList = new List<InstallationHistoryItem>();
+                }
+            }
+            catch (Exception ex)
+            {
+                AppendLog("Notice: Could not load installation history: " + ex.Message);
+                if (installationHistoryList == null) installationHistoryList = new List<InstallationHistoryItem>();
+            }
+
+            RenderInstallationHistoryTable();
+        }
+
+        private void SaveInstallationHistory()
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(installHistoryPath))
+                {
+                    string localPath = Path.Combine(appDir ?? AppDomain.CurrentDomain.BaseDirectory, "data", "install_history.json");
+                    installHistoryPath = localPath;
+                }
+                string dir = Path.GetDirectoryName(installHistoryPath);
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+
+                if (jsonSerializer == null)
+                {
+                    jsonSerializer = new JavaScriptSerializer();
+                    jsonSerializer.MaxJsonLength = int.MaxValue;
+                }
+
+                if (installationHistoryList != null)
+                {
+                    string json = jsonSerializer.Serialize(installationHistoryList);
+                    File.WriteAllText(installHistoryPath, json, Encoding.UTF8);
+
+                    // Also mirror to AppData for persistent roaming
+                    try
+                    {
+                        string appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                        string appDataPath = Path.Combine(Path.Combine(appData, "FleetForge"), "data", "install_history.json");
+                        if (!string.Equals(installHistoryPath, appDataPath, StringComparison.OrdinalIgnoreCase))
+                        {
+                            string appDataDir = Path.GetDirectoryName(appDataPath);
+                            if (!Directory.Exists(appDataDir)) Directory.CreateDirectory(appDataDir);
+                            File.WriteAllText(appDataPath, json, Encoding.UTF8);
+                        }
+                    }
+                    catch { }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppendLog("Notice: Could not save installation history: " + ex.Message);
+            }
+        }
+
+        private void RenderInstallationHistoryTable()
+        {
+            if (panelHistoryRows == null) return;
+
+            Dispatcher.Invoke(new Action(delegate
+            {
+                try
+                {
+                    panelHistoryRows.Children.Clear();
+
+                    if (txtHistorySessionsCount != null)
+                    {
+                        int c = (installationHistoryList != null) ? installationHistoryList.Count : 0;
+                        txtHistorySessionsCount.Text = string.Format("{0} session{1} recorded", c, c == 1 ? "" : "s");
+                    }
+
+                    if (installationHistoryList == null || installationHistoryList.Count == 0)
+                    {
+                        Border emptyRow = new Border();
+                        emptyRow.Background = currentThemeIsLight ? HexBrush("#F8FAFC") : HexBrush("#0B132B");
+                        emptyRow.CornerRadius = new CornerRadius(6);
+                        emptyRow.Padding = new Thickness(16, 16, 16, 16);
+                        emptyRow.Margin = new Thickness(0, 4, 0, 4);
+
+                        TextBlock emptyTxt = new TextBlock();
+                        emptyTxt.Text = "No previous installation sessions recorded yet. Run a deployment to see logs and history here.";
+                        emptyTxt.Foreground = currentThemeIsLight ? HexBrush("#64748B") : HexBrush("#94A3B8");
+                        emptyTxt.FontSize = 12;
+                        emptyTxt.HorizontalAlignment = HorizontalAlignment.Center;
+                        emptyRow.Child = emptyTxt;
+
+                        panelHistoryRows.Children.Add(emptyRow);
+                        return;
+                    }
+
+                    for (int i = 0; i < installationHistoryList.Count; i++)
+                    {
+                        InstallationHistoryItem item = installationHistoryList[i];
+                        if (item == null) continue;
+
+                        Border rowBorder = new Border();
+                        if (currentThemeIsLight)
+                        {
+                            rowBorder.Background = HexBrush(i % 2 == 0 ? "#FFFFFF" : "#F8FAFC");
+                            rowBorder.BorderBrush = HexBrush("#E2E8F0");
+                        }
+                        else
+                        {
+                            rowBorder.Background = HexBrush(i % 2 == 0 ? "#111827" : "#0F172A");
+                            rowBorder.BorderBrush = HexBrush("#1E293B");
+                        }
+                        rowBorder.BorderThickness = new Thickness(0, 0, 0, 1);
+                        rowBorder.Padding = new Thickness(12, 7, 12, 7);
+
+                        Grid rowGrid = new Grid();
+                        rowGrid.VerticalAlignment = VerticalAlignment.Center;
+                        rowGrid.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(150) });
+                        rowGrid.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(1, GridUnitType.Star) });
+                        rowGrid.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(75) });
+                        rowGrid.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(85) });
+                        rowGrid.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(75) });
+                        rowGrid.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(105) });
+                        rowGrid.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(105) });
+
+                        // Col 0: Date & Time
+                        TextBlock tbDate = new TextBlock();
+                        tbDate.Text = string.IsNullOrEmpty(item.dateTime) ? "N/A" : item.dateTime;
+                        tbDate.FontSize = 11;
+                        tbDate.Foreground = currentThemeIsLight ? HexBrush("#334155") : HexBrush("#CBD5E1");
+                        tbDate.VerticalAlignment = VerticalAlignment.Center;
+                        Grid.SetColumn(tbDate, 0);
+                        rowGrid.Children.Add(tbDate);
+
+                        // Col 1: App Pack / Custom Name
+                        StackPanel spPack = new StackPanel();
+                        spPack.Orientation = Orientation.Horizontal;
+                        spPack.VerticalAlignment = VerticalAlignment.Center;
+
+                        TextBlock tbIcon = new TextBlock();
+                        tbIcon.Text = "📦 ";
+                        tbIcon.FontSize = 11;
+                        tbIcon.VerticalAlignment = VerticalAlignment.Center;
+                        spPack.Children.Add(tbIcon);
+
+                        TextBlock tbPack = new TextBlock();
+                        tbPack.Text = string.IsNullOrEmpty(item.packName) ? "Custom Workstation" : item.packName;
+                        tbPack.FontSize = 11.5;
+                        tbPack.FontWeight = FontWeights.SemiBold;
+                        tbPack.Foreground = currentThemeIsLight ? HexBrush("#0F172A") : HexBrush("#F8FAFC");
+                        tbPack.VerticalAlignment = VerticalAlignment.Center;
+                        tbPack.TextTrimming = TextTrimming.CharacterEllipsis;
+                        spPack.Children.Add(tbPack);
+
+                        Grid.SetColumn(spPack, 1);
+                        rowGrid.Children.Add(spPack);
+
+                        // Col 2: Selected Count
+                        TextBlock tbSelected = new TextBlock();
+                        tbSelected.Text = item.selectedCount.ToString();
+                        tbSelected.FontSize = 11.5;
+                        tbSelected.FontWeight = FontWeights.SemiBold;
+                        tbSelected.Foreground = currentThemeIsLight ? HexBrush("#475569") : HexBrush("#94A3B8");
+                        tbSelected.TextAlignment = TextAlignment.Center;
+                        tbSelected.VerticalAlignment = VerticalAlignment.Center;
+                        Grid.SetColumn(tbSelected, 2);
+                        rowGrid.Children.Add(tbSelected);
+
+                        // Col 3: Downloaded Count
+                        TextBlock tbDownloaded = new TextBlock();
+                        tbDownloaded.Text = item.downloadCount.ToString();
+                        tbDownloaded.FontSize = 11.5;
+                        tbDownloaded.FontWeight = FontWeights.SemiBold;
+                        tbDownloaded.Foreground = HexBrush("#0284C7");
+                        tbDownloaded.TextAlignment = TextAlignment.Center;
+                        tbDownloaded.VerticalAlignment = VerticalAlignment.Center;
+                        Grid.SetColumn(tbDownloaded, 3);
+                        rowGrid.Children.Add(tbDownloaded);
+
+                        // Col 4: Installed Count
+                        TextBlock tbInstalled = new TextBlock();
+                        tbInstalled.Text = item.installCount.ToString();
+                        tbInstalled.FontSize = 11.5;
+                        tbInstalled.FontWeight = FontWeights.SemiBold;
+                        tbInstalled.Foreground = HexBrush("#16A34A");
+                        tbInstalled.TextAlignment = TextAlignment.Center;
+                        tbInstalled.VerticalAlignment = VerticalAlignment.Center;
+                        Grid.SetColumn(tbInstalled, 4);
+                        rowGrid.Children.Add(tbInstalled);
+
+                        // Col 5: Status Badge
+                        Border badgeStatus = new Border();
+                        badgeStatus.CornerRadius = new CornerRadius(10);
+                        badgeStatus.Padding = new Thickness(8, 2, 8, 2);
+                        badgeStatus.HorizontalAlignment = HorizontalAlignment.Center;
+                        badgeStatus.VerticalAlignment = VerticalAlignment.Center;
+
+                        TextBlock tbStatus = new TextBlock();
+                        tbStatus.FontSize = 10;
+                        tbStatus.FontWeight = FontWeights.Bold;
+
+                        string st = item.status ?? "Completed";
+                        if (st.IndexOf("Progress", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            badgeStatus.Background = HexBrush("#0369A1");
+                            tbStatus.Foreground = HexBrush("#E0F2FE");
+                            tbStatus.Text = "IN PROGRESS";
+                        }
+                        else if (st.IndexOf("Stopped", StringComparison.OrdinalIgnoreCase) >= 0 || st.IndexOf("Interrupted", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            badgeStatus.Background = currentThemeIsLight ? HexBrush("#CBD5E1") : HexBrush("#475569");
+                            tbStatus.Foreground = currentThemeIsLight ? HexBrush("#334155") : HexBrush("#F1F5F9");
+                            tbStatus.Text = "STOPPED";
+                        }
+                        else if (st.IndexOf("Partial", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            badgeStatus.Background = HexBrush("#D97706");
+                            tbStatus.Foreground = HexBrush("#FEF3C7");
+                            tbStatus.Text = "PARTIAL";
+                        }
+                        else if (st.IndexOf("Fail", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            badgeStatus.Background = HexBrush("#DC2626");
+                            tbStatus.Foreground = HexBrush("#FEE2E2");
+                            tbStatus.Text = "FAILED";
+                        }
+                        else
+                        {
+                            badgeStatus.Background = HexBrush("#059669");
+                            tbStatus.Foreground = HexBrush("#D1FAE5");
+                            tbStatus.Text = "COMPLETED";
+                        }
+                        badgeStatus.Child = tbStatus;
+                        Grid.SetColumn(badgeStatus, 5);
+                        rowGrid.Children.Add(badgeStatus);
+
+                        // Col 6: Logs Action Button
+                        Button btnViewRowLog = new Button();
+                        btnViewRowLog.Content = "📄 View Logs";
+                        btnViewRowLog.Background = currentThemeIsLight ? HexBrush("#F1F5F9") : HexBrush("#1E293B");
+                        btnViewRowLog.Foreground = currentThemeIsLight ? HexBrush("#0284C7") : HexBrush("#38BDF8");
+                        btnViewRowLog.BorderBrush = currentThemeIsLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
+                        btnViewRowLog.BorderThickness = new Thickness(1);
+                        btnViewRowLog.Padding = new Thickness(10, 3, 10, 3);
+                        btnViewRowLog.FontSize = 10.5;
+                        btnViewRowLog.FontWeight = FontWeights.SemiBold;
+                        btnViewRowLog.Cursor = Cursors.Hand;
+                        btnViewRowLog.HorizontalAlignment = HorizontalAlignment.Right;
+                        btnViewRowLog.VerticalAlignment = VerticalAlignment.Center;
+
+                        InstallationHistoryItem capturedItem = item;
+                        btnViewRowLog.Click += delegate
+                        {
+                            ShowSessionLogsInTerminal(capturedItem);
+                        };
+
+                        Grid.SetColumn(btnViewRowLog, 6);
+                        rowGrid.Children.Add(btnViewRowLog);
+
+                        rowBorder.Child = rowGrid;
+                        panelHistoryRows.Children.Add(rowBorder);
+                    }
+                }
+                catch { }
+            }));
+        }
+
+
+        private void ShowSessionLogsInTerminal(InstallationHistoryItem item)
+        {
+            if (item == null) return;
+            try
+            {
+                string logs = item.logText;
+                if (string.IsNullOrEmpty(logs) && !string.IsNullOrEmpty(item.logFilePath) && File.Exists(item.logFilePath))
+                {
+                    logs = File.ReadAllText(item.logFilePath, Encoding.UTF8);
+                }
+
+                if (string.IsNullOrEmpty(logs))
+                {
+                    logs = string.Format("==========================================================\nSession: {0} ({1})\nSelected: {2} | Downloaded: {3} | Installed: {4} | Status: {5}\nNo verbose output recorded.\n==========================================================",
+                        item.packName, item.dateTime, item.selectedCount, item.downloadCount, item.installCount, item.status);
+                }
+
+                if (txtLog != null)
+                {
+                    txtLog.Text = logs;
+                }
+
+                if (txtSelectedHistorySessionTitle != null)
+                {
+                    txtSelectedHistorySessionTitle.Text = string.Format("(Session: {0} - {1})", item.packName, item.dateTime);
+                }
+
+                if (logScrollViewer != null)
+                {
+                    logScrollViewer.ScrollToBottom();
+                }
+            }
+            catch { }
+        }
+
+        // =========================================================================
+        // DUAL-MODE DEPLOYMENT PROGRESS (TRAY & FOREGROUND POPUP)
+        // =========================================================================
+        private void UpdateDeploymentProgress(int totalSelected, int downloadCount, int installCount, int failedCount, string activeAppName, string statusDetail, string downloadPath, int percent, bool isComplete, bool isStopped)
+        {
+            Dispatcher.Invoke(new Action(delegate
+            {
+                try
+                {
+                    currentProcessingPercent = percent;
+                    currentProcessingAppName = activeAppName ?? "";
+                    currentProcessingAppStatus = statusDetail ?? "";
+
+                    // Calculate Estimated Time Left (ETA)
+                    string etaText = "Calculating...";
+                    if (installQueueStartTime != DateTime.MinValue && (downloadCount + installCount > 0) && !isComplete && !isStopped)
+                    {
+                        TimeSpan elapsed = DateTime.Now - installQueueStartTime;
+                        int finishedWork = Math.Max(installCount, downloadCount);
+                        if (finishedWork > 0 && totalSelected > finishedWork)
+                        {
+                            double avgSeconds = elapsed.TotalSeconds / finishedWork;
+                            int remaining = totalSelected - finishedWork;
+                            int etaSecs = (int)(remaining * avgSeconds);
+                            if (etaSecs < 60)
+                            {
+                                etaText = string.Format("~{0}s left", Math.Max(5, etaSecs));
+                            }
+                            else
+                            {
+                                int mins = etaSecs / 60;
+                                int secs = etaSecs % 60;
+                                etaText = string.Format("~{0}m {1}s left", mins, secs);
+                            }
+                        }
+                        else if (finishedWork >= totalSelected)
+                        {
+                            etaText = "Finishing...";
+                        }
+                    }
+                    else if (isComplete)
+                    {
+                        etaText = "0s (Complete)";
+                    }
+                    else if (isStopped)
+                    {
+                        etaText = "Stopped";
+                    }
+
+                    // Always keep Tray Icon and Context Menu up-to-date
+                    if (_trayIcon != null)
+                    {
+                        string trayTip = string.Format("FleetForge: {0}% | Sel:{1} DL:{2} Inst:{3} | {4}", percent, totalSelected, downloadCount, installCount, etaText);
+                        if (trayTip.Length > 63) trayTip = trayTip.Substring(0, 63);
+                        _trayIcon.Text = trayTip;
+
+                        if (_trayStatusMenuItem != null)
+                        {
+                            _trayStatusMenuItem.Text = string.Format("Progress: {0}% (DL:{1}/{2}, Inst:{3}/{4})", percent, downloadCount, totalSelected, installCount, totalSelected);
+                        }
+                    }
+
+                    // Condition 1: When in system tray / minimized -> Windows 11 Toast
+                    if (this.WindowState == WindowState.Minimized || this.Visibility != Visibility.Visible)
+                    {
+                        string toastTitle = isComplete ? "✅ FleetForge Setup Complete" :
+                                            isStopped ? "⏹️ FleetForge Setup Stopped" :
+                                            string.Format("[{0}/{1}] {2} ({3}%)", (installCount + 1), totalSelected, activeAppName, percent);
+
+                        string toastDetail = string.Format("Selected: {0} | Downloaded: {1} | Installed: {2} | ETA: {3}",
+                            totalSelected, downloadCount, installCount, etaText);
+
+                        UpdateToastProgress(toastTitle, toastDetail, percent, isComplete, isComplete ? "Completed" : (isStopped ? "Stopped" : "Installing"));
+                    }
+                    // Condition 2: When in front of user (Window is Normal / Visible) -> Popup Progress Modal
+                    else
+                    {
+                        if (modalProgressOverlay != null)
+                        {
+                            if (modalProgressOverlay.Visibility != Visibility.Visible)
+                            {
+                                modalProgressOverlay.Visibility = Visibility.Visible;
+                            }
+                        }
+
+                        if (txtProgressSelectedCount != null) txtProgressSelectedCount.Text = totalSelected.ToString();
+                        if (txtProgressDownloadCount != null) txtProgressDownloadCount.Text = downloadCount.ToString();
+                        if (txtProgressInstallCount != null) txtProgressInstallCount.Text = installCount.ToString();
+                        if (txtProgressTimeLeft != null) txtProgressTimeLeft.Text = etaText;
+                        if (txtProgressActiveApp != null) txtProgressActiveApp.Text = string.IsNullOrEmpty(activeAppName) ? "Ready" : activeAppName;
+                        if (txtProgressPercent != null) txtProgressPercent.Text = string.Format("{0}%", percent);
+                        if (progressBarProgressModal != null) progressBarProgressModal.Value = percent;
+                        if (txtProgressStatus != null) txtProgressStatus.Text = string.IsNullOrEmpty(statusDetail) ? "Processing..." : statusDetail;
+
+                        // Explicit downloading path display
+                        if (txtProgressDownloadPath != null)
+                        {
+                            txtProgressDownloadPath.Text = string.IsNullOrEmpty(downloadPath) ? "FleetForge Delivery Engine" : downloadPath;
+                        }
+
+                        if (isComplete)
+                        {
+                            if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Installation Completed Successfully";
+                            if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Text = string.Format("All {0} package(s) processed. Your workstation is ready.", totalSelected);
+                            if (txtProgressModalIcon != null) txtProgressModalIcon.Text = "✅";
+                            if (badgeProgressModalStatus != null) badgeProgressModalStatus.Background = HexBrush("#059669");
+                            if (txtProgressModalStatusBadge != null) txtProgressModalStatusBadge.Text = "COMPLETED";
+                            if (btnModalStopInstall != null) btnModalStopInstall.Visibility = Visibility.Collapsed;
+                            if (btnModalFinishClose != null) btnModalFinishClose.Visibility = Visibility.Visible;
+                        }
+                        else if (isStopped)
+                        {
+                            if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Installation Interrupted";
+                            if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Text = string.Format("Queue stopped by user. {0} installed, {1} downloaded.", installCount, downloadCount);
+                            if (txtProgressModalIcon != null) txtProgressModalIcon.Text = "⏹️";
+                            if (badgeProgressModalStatus != null) badgeProgressModalStatus.Background = HexBrush("#DC2626");
+                            if (txtProgressModalStatusBadge != null) txtProgressModalStatusBadge.Text = "STOPPED";
+                            if (btnModalStopInstall != null) btnModalStopInstall.Visibility = Visibility.Collapsed;
+                            if (btnModalFinishClose != null) btnModalFinishClose.Visibility = Visibility.Visible;
+                        }
+                        else
+                        {
+                            if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Installing Software Packages";
+                            if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Text = "Live background download and deployment in progress...";
+                            if (txtProgressModalIcon != null) txtProgressModalIcon.Text = "📥";
+                            if (badgeProgressModalStatus != null) badgeProgressModalStatus.Background = HexBrush("#0369A1");
+                            if (txtProgressModalStatusBadge != null) txtProgressModalStatusBadge.Text = "IN PROGRESS";
+                            if (btnModalStopInstall != null) btnModalStopInstall.Visibility = Visibility.Visible;
+                            if (btnModalFinishClose != null) btnModalFinishClose.Visibility = Visibility.Collapsed;
+                        }
+                    }
+                }
+                catch { }
+            }));
+        }
+
         private void StartInstallation()
         {
             StartInstallation(false, null, null, null);
@@ -16020,6 +16886,28 @@ namespace FleetForge
             currentProcessingAppTotal = selectedApps.Count;
             currentProcessingAppIndex = 0;
             currentProcessingPercent = 0;
+            installQueueStartTime = DateTime.Now;
+            string sessionPackName = !string.IsNullOrEmpty(overrideRoleName) ? overrideRoleName :
+                ((activeRoleId != null && config != null && config.groups != null) ?
+                 (config.groups.Find(delegate(GroupModel g) { return g.id == activeRoleId; }) != null ?
+                  config.groups.Find(delegate(GroupModel g) { return g.id == activeRoleId; }).name : activeRoleId) : "Custom Workstation");
+
+            currentActiveHistoryItem = new InstallationHistoryItem();
+            currentActiveHistoryItem.packName = sessionPackName;
+            currentActiveHistoryItem.selectedCount = selectedApps.Count;
+            currentActiveHistoryItem.downloadCount = 0;
+            currentActiveHistoryItem.installCount = 0;
+            currentActiveHistoryItem.failedCount = 0;
+            currentActiveHistoryItem.status = "In Progress";
+            currentActiveHistoryItem.dateTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            currentActiveHistoryItem.logFilePath = logFilePath;
+
+            if (installationHistoryList == null) installationHistoryList = new List<InstallationHistoryItem>();
+            installationHistoryList.Insert(0, currentActiveHistoryItem);
+            SaveInstallationHistory();
+            RenderInstallationHistoryTable();
+
+            UpdateDeploymentProgress(selectedApps.Count, 0, 0, 0, "Initializing queue...", "Starting background deployment engine...", "Preparing...", 0, false, false);
             UpdateToastProgress("Starting Installation", string.Format("0 of {0} apps completed", selectedApps.Count), 0);
 
             btnInstall.Visibility = Visibility.Collapsed;
@@ -16097,6 +16985,7 @@ namespace FleetForge
                     int appStartPercent = (int)(((double)i / selectedApps.Count) * 100);
                     currentProcessingPercent = appStartPercent;
                     currentProcessingAppStatus = "Preparing installer...";
+                    UpdateDeploymentProgress(selectedApps.Count, downloadCount, success, failed, app.name, "Preparing installer...", currentDownloadingPath, appStartPercent, false, false);
                     UpdateToastProgress(
                         string.Format("[{0}/{1}] Installing {2}", i + 1, selectedApps.Count, app.name),
                         "Preparing installer...",
@@ -16144,17 +17033,20 @@ namespace FleetForge
                     bool installed = false;
                     if (!isCancelled && rec.status != "Timeout" && !string.IsNullOrEmpty(app.downloadUrl))
                     {
-                        AppendLog("Downloading setup package for: " + app.name + "...");
-                        UpdateToastProgress(
-                            string.Format("[{0}/{1}] Downloading {2}", i + 1, selectedApps.Count, app.name),
-                            "Downloading setup package from Cloud Delivery...",
-                            appStartPercent);
                         rec.installMethod = "Direct Cloud Delivery";
                         string targetExeName = Regex.Replace(app.name, @"[^\w]", "_") + (app.downloadUrl.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) ? ".msi" : ".exe");
 
                         string downloadDir = Path.Combine(Path.GetTempPath(), "FleetForgeDownloads");
                         try { if (!Directory.Exists(downloadDir)) Directory.CreateDirectory(downloadDir); } catch { }
                         string downloadTarget = Path.Combine(downloadDir, targetExeName);
+
+                        AppendLog("Downloading setup package for: " + app.name + "...");
+                        currentDownloadingPath = downloadTarget;
+                        UpdateDeploymentProgress(selectedApps.Count, downloadCount, success, failed, app.name, "Downloading setup package from Cloud Delivery...", downloadTarget, appStartPercent, false, false);
+                        UpdateToastProgress(
+                            string.Format("[{0}/{1}] Downloading {2}", i + 1, selectedApps.Count, app.name),
+                            "Downloading setup package from Cloud Delivery...",
+                            appStartPercent);
 
                         try
                         {
@@ -16171,6 +17063,7 @@ namespace FleetForge
                                 downloadCount++;
                                 long kb = new FileInfo(downloadTarget).Length / 1024;
                                 AppendLog(string.Format("Downloaded {0} ({1:N0} KB). Starting silent background installation...", app.name, kb));
+                                UpdateDeploymentProgress(selectedApps.Count, downloadCount, success, failed, app.name, "Running silent background installer...", downloadTarget, appStartPercent, false, false);
                                 UpdateToastProgress(
                                     string.Format("[{0}/{1}] Installing {2}", i + 1, selectedApps.Count, app.name),
                                     "Running silent background installer...",
@@ -16271,6 +17164,8 @@ namespace FleetForge
                         else
                         {
                             AppendLog("Deploying package: " + app.name + " (" + app.id + ")...");
+                            currentDownloadingPath = "FleetForge Delivery Engine Cache";
+                            UpdateDeploymentProgress(selectedApps.Count, downloadCount, success, failed, app.name, "Deploying via Package Delivery Engine...", currentDownloadingPath, appStartPercent, false, false);
                             UpdateToastProgress(
                                 string.Format("[{0}/{1}] Installing {2}", i + 1, selectedApps.Count, app.name),
                                 "Deploying via Package Delivery Engine...",
@@ -16403,6 +17298,15 @@ namespace FleetForge
 
                     int appDonePercent = (int)(((double)(i + 1) / selectedApps.Count) * 100);
                     currentProcessingPercent = appDonePercent;
+                    if (currentActiveHistoryItem != null)
+                    {
+                        currentActiveHistoryItem.downloadCount = downloadCount;
+                        currentActiveHistoryItem.installCount = success;
+                        currentActiveHistoryItem.failedCount = failed;
+                    }
+                    SaveInstallationHistory();
+                    RenderInstallationHistoryTable();
+                    UpdateDeploymentProgress(selectedApps.Count, downloadCount, success, failed, app.name, installed ? "Successfully installed." : "Setup finished.", currentDownloadingPath, appDonePercent, false, false);
                     UpdateToastProgress(
                         string.Format("[{0}/{1}] {2}", i + 1, selectedApps.Count, app.name),
                         installed ? "Successfully installed." : "Setup finished.",
@@ -16457,6 +17361,27 @@ namespace FleetForge
                     completionStatus, selectedApps.Count, success, downloadCount, failed));
                 AppendLog("Log file saved to: " + logFilePath);
                 AppendLog("==========================================================");
+
+                if (currentActiveHistoryItem != null)
+                {
+                    currentActiveHistoryItem.downloadCount = downloadCount;
+                    currentActiveHistoryItem.installCount = success;
+                    currentActiveHistoryItem.failedCount = failed;
+                    currentActiveHistoryItem.status = isCancelled ? "Stopped" : (failed == 0 ? "Completed" : (success > 0 ? "Partial" : "Failed"));
+                    currentActiveHistoryItem.logFilePath = logFilePath;
+                    try
+                    {
+                        currentActiveHistoryItem.logText = File.Exists(logFilePath) ? File.ReadAllText(logFilePath, Encoding.UTF8) : (txtLog != null ? txtLog.Text : "");
+                    }
+                    catch { }
+                }
+                SaveInstallationHistory();
+                RenderInstallationHistoryTable();
+
+                UpdateDeploymentProgress(selectedApps.Count, downloadCount, success, failed,
+                    isCancelled ? "Setup stopped" : "Deployment finished",
+                    isCancelled ? "Setup cancelled by user." : "All selected packages processed.",
+                    "", 100, !isCancelled, isCancelled);
 
                 Dispatcher.Invoke(new Action(delegate
                 {
