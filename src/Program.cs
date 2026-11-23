@@ -3814,6 +3814,7 @@ public class DeploymentSessionState
         private TextBlock txtHistorySessionsCount;
         private Button btnRefreshHistory;
         private Button btnClearAllHistory;
+        private Button btnDeleteHistory;
         private StackPanel panelHistoryRows;
         private TextBlock txtSelectedHistorySessionTitle;
         private bool isInstallRunning = false;
@@ -5523,10 +5524,8 @@ public class DeploymentSessionState
                         </Border>
                     </StackPanel>
                     <StackPanel Orientation=""Horizontal"" HorizontalAlignment=""Right"">
-                        <Button x:Name=""BtnRefreshHistory"" Content=""🔄 Refresh"" Background=""#1E293B"" Foreground=""#E2E8F0""
-                                FontWeight=""SemiBold"" Padding=""12,4"" Margin=""0,0,6,0"" Cursor=""Hand"" BorderThickness=""1"" BorderBrush=""#334155"" FontSize=""11""/>
-                        <Button x:Name=""BtnClearAllHistory"" Content=""🗑️ Clear History"" Background=""#1E293B"" Foreground=""#F87171""
-                                FontWeight=""SemiBold"" Padding=""12,4"" Cursor=""Hand"" BorderThickness=""1"" BorderBrush=""#334155"" FontSize=""11""/>
+                        <Button x:Name=""BtnDeleteHistory"" Content=""🗑️ Delete History"" Background=""#1E293B"" Foreground=""#F87171""
+                                FontWeight=""SemiBold"" Padding=""14,4"" Cursor=""Hand"" BorderThickness=""1"" BorderBrush=""#334155"" FontSize=""11""/>
                     </StackPanel>
                 </Grid>
 
@@ -6856,6 +6855,8 @@ public class DeploymentSessionState
             txtHistorySessionsCount = (TextBlock)root.FindName("TxtHistorySessionsCount");
             btnRefreshHistory = (Button)root.FindName("BtnRefreshHistory");
             btnClearAllHistory = (Button)root.FindName("BtnClearAllHistory");
+            btnDeleteHistory = (Button)root.FindName("BtnDeleteHistory");
+            if (btnDeleteHistory != null && btnClearAllHistory == null) btnClearAllHistory = btnDeleteHistory;
             panelHistoryRows = (StackPanel)root.FindName("PanelHistoryRows");
             txtSelectedHistorySessionTitle = (TextBlock)root.FindName("TxtSelectedHistorySessionTitle");
 
@@ -7910,13 +7911,13 @@ public class DeploymentSessionState
                 };
             }
 
-            if (btnClearAllHistory != null)
+            if (btnDeleteHistory != null)
             {
-                btnClearAllHistory.Click += delegate
+                btnDeleteHistory.Click += delegate
                 {
                     MessageBoxResult res = MessageBox.Show(
-                        "Are you sure you want to clear all recorded installation history sessions?\nThis will remove past session audit records.",
-                        "Clear Install History",
+                        "Are you sure you want to delete all recorded installation history sessions?\nThis will permanently remove past session audit records.",
+                        "Delete Install History",
                         MessageBoxButton.YesNo,
                         MessageBoxImage.Question);
 
@@ -7926,7 +7927,27 @@ public class DeploymentSessionState
                         SaveInstallationHistory();
                         RenderInstallationHistoryTable();
                         if (txtLog != null) txtLog.Text = "";
-                        if (txtSelectedHistorySessionTitle != null) txtSelectedHistorySessionTitle.Text = "(History Cleared)";
+                        if (txtSelectedHistorySessionTitle != null) txtSelectedHistorySessionTitle.Text = "(History Deleted)";
+                    }
+                };
+            }
+            else if (btnClearAllHistory != null)
+            {
+                btnClearAllHistory.Click += delegate
+                {
+                    MessageBoxResult res = MessageBox.Show(
+                        "Are you sure you want to delete all recorded installation history sessions?\nThis will permanently remove past session audit records.",
+                        "Delete Install History",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Question);
+
+                    if (res == MessageBoxResult.Yes)
+                    {
+                        if (installationHistoryList != null) installationHistoryList.Clear();
+                        SaveInstallationHistory();
+                        RenderInstallationHistoryTable();
+                        if (txtLog != null) txtLog.Text = "";
+                        if (txtSelectedHistorySessionTitle != null) txtSelectedHistorySessionTitle.Text = "(History Deleted)";
                     }
                 };
             }
@@ -9038,6 +9059,11 @@ public class DeploymentSessionState
                 btnRefreshHistory.Background = isLight ? HexBrush("#FFFFFF") : HexBrush("#1E293B");
                 btnRefreshHistory.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#E2E8F0");
                 btnRefreshHistory.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
+            }
+            if (btnDeleteHistory != null)
+            {
+                btnDeleteHistory.Background = isLight ? HexBrush("#FFFFFF") : HexBrush("#1E293B");
+                btnDeleteHistory.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
             }
             if (btnClearAllHistory != null)
             {
