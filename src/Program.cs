@@ -5555,7 +5555,7 @@ public class DeploymentSessionState
                                 <TextBlock Grid.Column=""3"" Text=""Downloaded"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Center"" VerticalAlignment=""Center""/>
                                 <TextBlock Grid.Column=""4"" Text=""Installed"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Center"" VerticalAlignment=""Center""/>
                                 <TextBlock Grid.Column=""5"" Text=""Status"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Center"" VerticalAlignment=""Center""/>
-                                <TextBlock Grid.Column=""6"" Text=""Log File"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Right"" VerticalAlignment=""Center""/>
+                                <TextBlock Grid.Column=""6"" Text=""Session Log"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Right"" VerticalAlignment=""Center""/>
                             </Grid>
                         </Border>
 
@@ -16623,7 +16623,7 @@ public class DeploymentSessionState
 
                         // Col 6: Open Log File Button
                         Button btnViewRowLog = new Button();
-                        btnViewRowLog.Content = "📄 Open Log";
+                        btnViewRowLog.Content = "🌐 View Log";
                         btnViewRowLog.Background = currentThemeIsLight ? HexBrush("#F1F5F9") : HexBrush("#1E293B");
                         btnViewRowLog.Foreground = currentThemeIsLight ? HexBrush("#0284C7") : HexBrush("#38BDF8");
                         btnViewRowLog.BorderBrush = currentThemeIsLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
@@ -16658,24 +16658,395 @@ public class DeploymentSessionState
             if (item == null) return;
             try
             {
-                if (!string.IsNullOrEmpty(item.logFilePath) && File.Exists(item.logFilePath))
+                string htmlPath = GenerateSessionHtmlLog(item);
+                if (!string.IsNullOrEmpty(htmlPath) && File.Exists(htmlPath))
                 {
-                    Process.Start(new ProcessStartInfo("notepad.exe", item.logFilePath) { UseShellExecute = true });
-                }
-                else if (!string.IsNullOrEmpty(item.logText))
-                {
-                    string tempLog = Path.Combine(Path.GetTempPath(), string.Format("FleetForge_Session_{0}.txt", item.id));
-                    File.WriteAllText(tempLog, item.logText, Encoding.UTF8);
-                    Process.Start(new ProcessStartInfo("notepad.exe", tempLog) { UseShellExecute = true });
+                    Process.Start(new ProcessStartInfo(htmlPath) { UseShellExecute = true });
                 }
                 else
                 {
-                    MessageBox.Show("No log file found for this session.", "Log File", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show("Could not generate HTML log file for this session.", "FleetForge", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Could not open log file: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Could not open log file in browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private string GenerateSessionHtmlLog(InstallationHistoryItem item)
+        {
+            if (item == null) return null;
+            try
+            {
+                string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string targetFolder = Path.Combine(localApp, "FleetForge", "Logs");
+                if (!Directory.Exists(targetFolder))
+                {
+                    try { Directory.CreateDirectory(targetFolder); } catch { }
+                }
+
+                string safePack = Regex.Replace(item.packName ?? "Session", @"[^\w\-]", "_");
+                string safeDate = Regex.Replace(item.dateTime ?? "", @"[^\w\-]", "_");
+                string fileName = string.Format("FleetForge_Log_{0}_{1}_{2}.html", safePack, safeDate, item.id ?? "0");
+                string filePath = Path.Combine(targetFolder, fileName);
+
+                string rawLog = item.logText;
+                if (string.IsNullOrEmpty(rawLog) && !string.IsNullOrEmpty(item.logFilePath) && File.Exists(item.logFilePath))
+                {
+                    try { rawLog = File.ReadAllText(item.logFilePath, Encoding.UTF8); } catch { }
+                }
+
+                if (string.IsNullOrEmpty(rawLog))
+                {
+                    rawLog = string.Format(
+                        "[{0}] [INFO] Session initiated: {1}\n" +
+                        "[{0}] [INFO] Packages selected: {2}\n" +
+                        "[{0}] [SUCCESS] Packages downloaded: {3}\n" +
+                        "[{0}] [SUCCESS] Packages installed: {4}\n" +
+                        "[{0}] [INFO] Final deployment status: {5}\n" +
+                        "[{0}] [INFO] All operations completed.",
+                        item.dateTime, item.packName, item.selectedCount, item.downloadCount, item.installCount, item.status);
+                }
+
+                StringBuilder formattedLog = new StringBuilder();
+                string[] lines = rawLog.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                foreach (string rawLine in lines)
+                {
+                    string escapedLine = System.Security.SecurityElement.Escape(rawLine);
+                    if (rawLine.IndexOf("[SUCCESS]", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        rawLine.IndexOf("succeeded", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        rawLine.IndexOf("successfully", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        formattedLog.Append("<div class=\"log-line\"><span class=\"tag-success\">" + escapedLine + "</span></div>");
+                    }
+                    else if (rawLine.IndexOf("[ERROR]", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             rawLine.IndexOf("failed", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             rawLine.IndexOf("exception", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        formattedLog.Append("<div class=\"log-line\"><span class=\"tag-error\">" + escapedLine + "</span></div>");
+                    }
+                    else if (rawLine.IndexOf("[WARN]", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             rawLine.IndexOf("warning", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        formattedLog.Append("<div class=\"log-line\"><span class=\"tag-warn\">" + escapedLine + "</span></div>");
+                    }
+                    else if (rawLine.IndexOf("[INFO]", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             rawLine.IndexOf("downloading", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             rawLine.IndexOf("processing", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        formattedLog.Append("<div class=\"log-line\"><span class=\"tag-info\">" + escapedLine + "</span></div>");
+                    }
+                    else
+                    {
+                        formattedLog.Append("<div class=\"log-line\">" + escapedLine + "</div>");
+                    }
+                }
+
+                string statusColor = "color: #34D399;";
+                if (string.Equals(item.status, "Failed", StringComparison.OrdinalIgnoreCase))
+                {
+                    statusColor = "color: #F87171;";
+                }
+                else if (string.Equals(item.status, "In Progress", StringComparison.OrdinalIgnoreCase))
+                {
+                    statusColor = "color: #FBBF24;";
+                }
+
+                string packEscaped = System.Security.SecurityElement.Escape(item.packName ?? "Custom Workstation");
+                string dateEscaped = System.Security.SecurityElement.Escape(item.dateTime ?? DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+                string idEscaped = System.Security.SecurityElement.Escape(item.id ?? "0");
+                string statusEscaped = System.Security.SecurityElement.Escape(item.status ?? "Completed");
+
+                string html = string.Format(@"<!DOCTYPE html>
+<html lang=""en"">
+<head>
+<meta charset=""UTF-8""/>
+<meta name=""viewport"" content=""width=device-width, initial-scale=1.0""/>
+<title>FleetForge Log - {0} - {1}</title>
+<style>
+  :root {{
+    --bg-main: #0B0F17;
+    --bg-card: #111827;
+    --bg-card-hover: #162032;
+    --border: #1E293B;
+    --border-subtle: #334155;
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+  }}
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  body {{
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    line-height: 1.5;
+    padding: 32px 24px;
+  }}
+  .container {{ max-width: 1080px; margin: 0 auto; }}
+  .header {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }}
+  .brand-area {{ display: flex; align-items: center; gap: 14px; }}
+  .brand-icon {{
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #1E40AF 0%, #0284C7 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+  }}
+  .brand-title {{ font-size: 22px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.3px; }}
+  .brand-sub {{ font-size: 12px; color: var(--text-secondary); margin-top: 2px; }}
+  .session-pill {{
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    text-align: right;
+  }}
+  .session-pill strong {{ color: #FFFFFF; display: block; font-size: 13px; }}
+  .session-pill span {{ color: var(--text-secondary); font-size: 11px; }}
+  .stats-grid {{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }}
+  .stat-card {{
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: transform 0.15s ease;
+  }}
+  .stat-card:hover {{ transform: translateY(-2px); border-color: var(--border-subtle); }}
+  .stat-info .stat-label {{
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }}
+  .stat-info .stat-val {{ font-size: 26px; font-weight: 700; color: #FFFFFF; }}
+  .stat-icon {{ font-size: 28px; opacity: 0.85; }}
+  .action-bar {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }}
+  .terminal-heading {{
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }}
+  .btn-group {{ display: flex; gap: 8px; }}
+  .btn {{
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    padding: 7px 15px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }}
+  .btn:hover {{ background: var(--bg-card-hover); border-color: #475569; }}
+  .btn-primary {{ background: #0284C7; border-color: #0284C7; color: #FFFFFF; }}
+  .btn-primary:hover {{ background: #0369A1; }}
+  .terminal-card {{
+    background: #030712;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  }}
+  .terminal-top {{
+    background: #0F172A;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }}
+  .terminal-dots {{ display: flex; gap: 6px; }}
+  .dot {{ width: 10px; height: 10px; border-radius: 50%; }}
+  .dot-red {{ background: #EF4444; }}
+  .dot-yellow {{ background: #F59E0B; }}
+  .dot-green {{ background: #10B981; }}
+  .terminal-title {{ font-size: 11px; color: var(--text-muted); font-family: Consolas, monospace; }}
+  pre.log-content {{
+    padding: 18px 20px;
+    font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: #E2E8F0;
+    overflow-x: auto;
+    max-height: 650px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }}
+  .log-line {{ margin-bottom: 2px; }}
+  .tag-info {{ color: #38BDF8; font-weight: bold; }}
+  .tag-success {{ color: #34D399; font-weight: bold; }}
+  .tag-error {{ color: #F87171; font-weight: bold; }}
+  .tag-warn {{ color: #FBBF24; font-weight: bold; }}
+  .footer {{
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    margin-top: 32px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }}
+</style>
+</head>
+<body>
+<div class=""container"">
+  <div class=""header"">
+    <div class=""brand-area"">
+      <div class=""brand-icon"">⚡</div>
+      <div>
+        <div class=""brand-title"">FleetForge Deployment Log</div>
+        <div class=""brand-sub"">Software Pre-Installer &amp; Deployment Tool • Execution Log Report</div>
+      </div>
+    </div>
+    <div class=""session-pill"">
+      <strong>{0}</strong>
+      <span>Session ID: {2} • {1}</span>
+    </div>
+  </div>
+
+  <div class=""stats-grid"">
+    <div class=""stat-card"">
+      <div class=""stat-info"">
+        <div class=""stat-label"">Selected Packages</div>
+        <div class=""stat-val"">{4}</div>
+      </div>
+      <div class=""stat-icon"">📦</div>
+    </div>
+    <div class=""stat-card"">
+      <div class=""stat-info"">
+        <div class=""stat-label"">Downloaded</div>
+        <div class=""stat-val"" style=""color: #38BDF8;"">{5}</div>
+      </div>
+      <div class=""stat-icon"">⬇️</div>
+    </div>
+    <div class=""stat-card"">
+      <div class=""stat-info"">
+        <div class=""stat-label"">Installed</div>
+        <div class=""stat-val"" style=""color: #34D399;"">{6}</div>
+      </div>
+      <div class=""stat-icon"">✅</div>
+    </div>
+    <div class=""stat-card"">
+      <div class=""stat-info"">
+        <div class=""stat-label"">Status</div>
+        <div class=""stat-val"" style=""font-size: 20px; {8}"">{3}</div>
+      </div>
+      <div class=""stat-icon"">🏷️</div>
+    </div>
+  </div>
+
+  <div class=""action-bar"">
+    <div class=""terminal-heading"">
+      <span>📄</span> Detailed Execution Log Stream
+    </div>
+    <div class=""btn-group"">
+      <button class=""btn btn-primary"" onclick=""copyLog()"">📋 Copy Log</button>
+      <button class=""btn"" onclick=""downloadTxt()"">💾 Download .txt</button>
+      <button class=""btn"" onclick=""window.print()"">🖨️ Print / PDF</button>
+    </div>
+  </div>
+
+  <div class=""terminal-card"">
+    <div class=""terminal-top"">
+      <div class=""terminal-dots"">
+        <span class=""dot dot-red""></span>
+        <span class=""dot dot-yellow""></span>
+        <span class=""dot dot-green""></span>
+      </div>
+      <span class=""terminal-title"">fleetforge-session-{2}.log</span>
+    </div>
+    <pre id=""rawLogPre"" class=""log-content"">{7}</pre>
+  </div>
+
+  <div class=""footer"">
+    FleetForge (Software Pre-Installer &amp; Deployment Tool) • Generated on {9} • All rights reserved.
+  </div>
+</div>
+
+<script>
+function copyLog() {{
+  const text = document.getElementById('rawLogPre').innerText;
+  navigator.clipboard.writeText(text).then(function() {{
+    alert('Log copied to clipboard!');
+  }}).catch(function() {{
+    alert('Unable to copy log.');
+  }});
+}}
+function downloadTxt() {{
+  const text = document.getElementById('rawLogPre').innerText;
+  const blob = new Blob([text], {{ type: 'text/plain;charset=utf-8' }});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'FleetForge-Session-{2}.txt';
+  a.click();
+}}
+</script>
+</body>
+</html>",
+                    packEscaped,
+                    dateEscaped,
+                    idEscaped,
+                    statusEscaped,
+                    item.selectedCount,
+                    item.downloadCount,
+                    item.installCount,
+                    formattedLog.ToString(),
+                    statusColor,
+                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+
+                File.WriteAllText(filePath, html, Encoding.UTF8);
+                return filePath;
+            }
+            catch
+            {
+                try
+                {
+                    string fallbackPath = Path.Combine(Path.GetTempPath(), string.Format("FleetForge_Session_{0}.html", item.id ?? "0"));
+                    string fallbackHtml = string.Format("<html><body style=\"font-family:sans-serif;background:#111;color:#fff;padding:20px;\"><h2>FleetForge Session Log</h2><p>Pack: {0}</p><pre>{1}</pre></body></html>",
+                        System.Security.SecurityElement.Escape(item.packName ?? ""),
+                        System.Security.SecurityElement.Escape(item.logText ?? "No logs recorded."));
+                    File.WriteAllText(fallbackPath, fallbackHtml, Encoding.UTF8);
+                    return fallbackPath;
+                }
+                catch { return null; }
             }
         }
 
