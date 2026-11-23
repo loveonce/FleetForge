@@ -5497,26 +5497,25 @@ public class DeploymentSessionState
         <Grid x:Name=""ViewLogs"" Grid.Row=""1"" Visibility=""Collapsed"" Margin=""28,14,28,14"">
             <Grid.RowDefinitions>
                 <RowDefinition Height=""Auto""/>
-                <RowDefinition Height=""230""/>
                 <RowDefinition Height=""*""/>
             </Grid.RowDefinitions>
 
             <!-- BIG HEADING -->
-            <StackPanel Grid.Row=""0"" Margin=""0,0,0,10"">
+            <StackPanel Grid.Row=""0"" Margin=""0,0,0,12"">
                 <TextBlock x:Name=""TxtLogsBigHeading"" Text=""Install History"" FontSize=""26"" FontWeight=""Bold"" Foreground=""#FFFFFF"" Margin=""0,0,0,3""/>
-                <TextBlock x:Name=""TxtLogsBigSubtitle"" Text=""Audit history of previous software deployments, package counts, and execution logs.""
+                <TextBlock x:Name=""TxtLogsBigSubtitle"" Text=""Audit history of previous software deployments, package counts, and dates.""
                            FontSize=""12"" Foreground=""#94A3B8""/>
             </StackPanel>
 
-            <!-- ROW 1: DEPLOYMENT SESSIONS TABLE -->
-            <Grid Grid.Row=""1"" Margin=""0,0,0,10"">
+            <!-- DEPLOYMENT SESSIONS TABLE (FULL HEIGHT) -->
+            <Grid Grid.Row=""1"">
                 <Grid.RowDefinitions>
                     <RowDefinition Height=""Auto""/>
                     <RowDefinition Height=""*""/>
                 </Grid.RowDefinitions>
 
                 <!-- Sessions Table Header Bar -->
-                <Grid Grid.Row=""0"" Margin=""0,0,0,6"">
+                <Grid Grid.Row=""0"" Margin=""0,0,0,8"">
                     <StackPanel Orientation=""Horizontal"" VerticalAlignment=""Center"">
                         <TextBlock x:Name=""TxtHistorySessionsHeading"" Text=""📋  Deployment Sessions"" FontSize=""13"" FontWeight=""SemiBold"" Foreground=""#FFFFFF"" VerticalAlignment=""Center""/>
                         <Border x:Name=""BorderHistorySessionsPill"" Background=""#1E293B"" CornerRadius=""10"" Padding=""8,2"" Margin=""10,0,0,0"" VerticalAlignment=""Center"">
@@ -5535,21 +5534,21 @@ public class DeploymentSessionState
                 <Border x:Name=""BorderHistoryTableCard"" Grid.Row=""1"" Background=""#0F172A"" CornerRadius=""8"" BorderBrush=""#334155"" BorderThickness=""1"">
                     <Grid>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height=""32""/>
+                            <RowDefinition Height=""34""/>
                             <RowDefinition Height=""*""/>
                         </Grid.RowDefinitions>
 
                         <!-- Columns Header Row -->
-                        <Border x:Name=""BorderHistoryTableColHeader"" Grid.Row=""0"" Background=""#1E293B"" BorderBrush=""#334155"" BorderThickness=""0,0,0,1"" Padding=""12,0"">
+                        <Border x:Name=""BorderHistoryTableColHeader"" Grid.Row=""0"" Background=""#1E293B"" BorderBrush=""#334155"" BorderThickness=""0,0,0,1"" Padding=""14,0"">
                             <Grid VerticalAlignment=""Center"">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width=""150""/>
+                                    <ColumnDefinition Width=""160""/>
                                     <ColumnDefinition Width=""*""/>
-                                    <ColumnDefinition Width=""75""/>
                                     <ColumnDefinition Width=""85""/>
-                                    <ColumnDefinition Width=""75""/>
-                                    <ColumnDefinition Width=""105""/>
-                                    <ColumnDefinition Width=""105""/>
+                                    <ColumnDefinition Width=""95""/>
+                                    <ColumnDefinition Width=""85""/>
+                                    <ColumnDefinition Width=""120""/>
+                                    <ColumnDefinition Width=""110""/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column=""0"" Text=""Date &amp; Time"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" VerticalAlignment=""Center""/>
                                 <TextBlock Grid.Column=""1"" Text=""App Pack / Custom Name"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" VerticalAlignment=""Center""/>
@@ -5557,7 +5556,7 @@ public class DeploymentSessionState
                                 <TextBlock Grid.Column=""3"" Text=""Downloaded"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Center"" VerticalAlignment=""Center""/>
                                 <TextBlock Grid.Column=""4"" Text=""Installed"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Center"" VerticalAlignment=""Center""/>
                                 <TextBlock Grid.Column=""5"" Text=""Status"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Center"" VerticalAlignment=""Center""/>
-                                <TextBlock Grid.Column=""6"" Text=""Logs Action"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Right"" VerticalAlignment=""Center""/>
+                                <TextBlock Grid.Column=""6"" Text=""Log File"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#94A3B8"" TextAlignment=""Right"" VerticalAlignment=""Center""/>
                             </Grid>
                         </Border>
 
@@ -5566,36 +5565,6 @@ public class DeploymentSessionState
                             <StackPanel x:Name=""PanelHistoryRows""/>
                         </ScrollViewer>
                     </Grid>
-                </Border>
-            </Grid>
-
-            <!-- ROW 2: DETAILED SESSION EXECUTION LOGS -->
-            <Grid Grid.Row=""2"">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height=""Auto""/>
-                    <RowDefinition Height=""*""/>
-                </Grid.RowDefinitions>
-
-                <Grid Grid.Row=""0"" Margin=""0,0,0,6"">
-                    <StackPanel Orientation=""Horizontal"" VerticalAlignment=""Center"">
-                        <TextBlock x:Name=""TxtLogsHeader"" Text=""Session Execution Logs"" FontSize=""13"" FontWeight=""SemiBold"" Foreground=""#FFFFFF"" VerticalAlignment=""Center""/>
-                        <TextBlock x:Name=""TxtSelectedHistorySessionTitle"" Text=""(Active Session)"" FontSize=""11.5"" Foreground=""#38BDF8"" Margin=""10,0,0,0"" VerticalAlignment=""Center"" FontWeight=""SemiBold""/>
-                    </StackPanel>
-                    <StackPanel Orientation=""Horizontal"" HorizontalAlignment=""Right"">
-                        <Button x:Name=""BtnViewReport"" Content=""Summary Report"" Background=""#0066FF"" Foreground=""#FFFFFF""
-                                FontWeight=""SemiBold"" Padding=""14,5"" Margin=""0,0,6,0"" Cursor=""Hand"" BorderThickness=""0"" FontSize=""11"" Visibility=""Collapsed""/>
-                        <Button x:Name=""BtnOpenLogFile"" Content=""Open Log File"" Background=""#FFFFFF"" Foreground=""#0F172A""
-                                FontWeight=""SemiBold"" Padding=""14,5"" Margin=""0,0,6,0"" Cursor=""Hand"" BorderThickness=""1"" BorderBrush=""#CBD5E1"" FontSize=""11""/>
-                        <Button x:Name=""BtnClearLogConsole"" Content=""Clear Screen"" Background=""#FFFFFF"" Foreground=""#0F172A""
-                                FontWeight=""SemiBold"" Padding=""14,5"" Cursor=""Hand"" BorderThickness=""1"" BorderBrush=""#CBD5E1"" FontSize=""11""/>
-                    </StackPanel>
-                </Grid>
-
-                <Border x:Name=""BorderLogTerminal"" Grid.Row=""1"" Background=""#0C0E14"" CornerRadius=""8"" Padding=""12"" BorderBrush=""#2D2D2D"" BorderThickness=""1"">
-                    <ScrollViewer x:Name=""LogScrollViewer"" VerticalScrollBarVisibility=""Auto"">
-                        <TextBox x:Name=""TxtLog"" Background=""Transparent"" Foreground=""#6EE7B7"" BorderThickness=""0""
-                                 FontFamily=""Consolas, Lucida Console"" FontSize=""11"" IsReadOnly=""True"" TextWrapping=""Wrap""/>
-                    </ScrollViewer>
                 </Border>
             </Grid>
         </Grid>
@@ -6617,6 +6586,14 @@ public class DeploymentSessionState
                         <TextBlock x:Name=""TxtProgressDownloadPath"" Grid.Column=""1"" Text=""Pending setup download..."" FontSize=""11""
                                    FontFamily=""Consolas, Lucida Console"" Foreground=""#CBD5E1"" TextTrimming=""CharacterEllipsis"" VerticalAlignment=""Center""/>
                     </Grid>
+                </Border>
+
+                <!-- Live Session Execution Logs Terminal (Integrated inside Modal) -->
+                <Border x:Name=""BorderLogTerminal"" Height=""150"" Background=""#090E17"" CornerRadius=""8"" Padding=""10"" BorderBrush=""#1E293B"" BorderThickness=""1"" Margin=""0,0,0,16"" Visibility=""Collapsed"">
+                    <ScrollViewer x:Name=""LogScrollViewer"" VerticalScrollBarVisibility=""Auto"">
+                        <TextBox x:Name=""TxtLog"" Background=""Transparent"" Foreground=""#6EE7B7"" BorderThickness=""0""
+                                 FontFamily=""Consolas, Lucida Console"" FontSize=""11"" IsReadOnly=""True"" TextWrapping=""Wrap""/>
+                    </ScrollViewer>
                 </Border>
 
                 <!-- Action Buttons Footer -->
@@ -7856,14 +7833,19 @@ public class DeploymentSessionState
             }
 
             // Log events
-
-            btnOpenLogFile.Click += delegate
+            if (btnOpenLogFile != null)
             {
-                if (!File.Exists(logFilePath)) File.WriteAllText(logFilePath, "");
-                Process.Start("notepad.exe", logFilePath);
-            };
+                btnOpenLogFile.Click += delegate
+                {
+                    if (!File.Exists(logFilePath)) File.WriteAllText(logFilePath, "");
+                    Process.Start("notepad.exe", logFilePath);
+                };
+            }
 
-            btnClearLogConsole.Click += delegate { txtLog.Text = ""; };
+            if (btnClearLogConsole != null)
+            {
+                btnClearLogConsole.Click += delegate { if (txtLog != null) txtLog.Text = ""; };
+            }
 
             // Modal Progress Overlay Event Handlers
             if (btnModalMinimizeToTray != null)
@@ -7885,8 +7867,20 @@ public class DeploymentSessionState
             {
                 btnModalViewTerminal.Click += delegate
                 {
-                    if (modalProgressOverlay != null) modalProgressOverlay.Visibility = Visibility.Collapsed;
-                    SwitchView("logs");
+                    if (borderLogTerminal != null)
+                    {
+                        if (borderLogTerminal.Visibility == Visibility.Visible)
+                        {
+                            borderLogTerminal.Visibility = Visibility.Collapsed;
+                            btnModalViewTerminal.Content = "📄 View Live Logs";
+                        }
+                        else
+                        {
+                            borderLogTerminal.Visibility = Visibility.Visible;
+                            btnModalViewTerminal.Content = "📄 Hide Live Logs";
+                            if (logScrollViewer != null) logScrollViewer.ScrollToBottom();
+                        }
+                    }
                 };
             }
 
@@ -16601,9 +16595,9 @@ public class DeploymentSessionState
                         Grid.SetColumn(badgeStatus, 5);
                         rowGrid.Children.Add(badgeStatus);
 
-                        // Col 6: Logs Action Button
+                        // Col 6: Open Log File Button
                         Button btnViewRowLog = new Button();
-                        btnViewRowLog.Content = "📄 View Logs";
+                        btnViewRowLog.Content = "📄 Open Log";
                         btnViewRowLog.Background = currentThemeIsLight ? HexBrush("#F1F5F9") : HexBrush("#1E293B");
                         btnViewRowLog.Foreground = currentThemeIsLight ? HexBrush("#0284C7") : HexBrush("#38BDF8");
                         btnViewRowLog.BorderBrush = currentThemeIsLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
@@ -16618,7 +16612,7 @@ public class DeploymentSessionState
                         InstallationHistoryItem capturedItem = item;
                         btnViewRowLog.Click += delegate
                         {
-                            ShowSessionLogsInTerminal(capturedItem);
+                            OpenSessionLogFile(capturedItem);
                         };
 
                         Grid.SetColumn(btnViewRowLog, 6);
@@ -16632,6 +16626,32 @@ public class DeploymentSessionState
             }));
         }
 
+
+        private void OpenSessionLogFile(InstallationHistoryItem item)
+        {
+            if (item == null) return;
+            try
+            {
+                if (!string.IsNullOrEmpty(item.logFilePath) && File.Exists(item.logFilePath))
+                {
+                    Process.Start(new ProcessStartInfo("notepad.exe", item.logFilePath) { UseShellExecute = true });
+                }
+                else if (!string.IsNullOrEmpty(item.logText))
+                {
+                    string tempLog = Path.Combine(Path.GetTempPath(), string.Format("FleetForge_Session_{0}.txt", item.id));
+                    File.WriteAllText(tempLog, item.logText, Encoding.UTF8);
+                    Process.Start(new ProcessStartInfo("notepad.exe", tempLog) { UseShellExecute = true });
+                }
+                else
+                {
+                    MessageBox.Show("No log file found for this session.", "Log File", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not open log file: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
 
         private void ShowSessionLogsInTerminal(InstallationHistoryItem item)
         {
