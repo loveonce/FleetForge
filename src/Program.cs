@@ -1730,6 +1730,8 @@ namespace FleetForge
         public Border StatusBadge { get; set; }
         public TextBlock StatusIcon { get; set; }
         public TextBlock StatusText { get; set; }
+        public Border AlreadyInstalledBadge { get; set; }
+        public bool IsAlreadyInstalled { get; set; }
     }
 
     public class RoleCardView
@@ -9097,7 +9099,23 @@ public class DeploymentSessionState
             }
 
             // Windows 11 Hero Status Card
-                        if (borderProgressModalCard != null)
+                                    if (appRows != null)
+            {
+                foreach (AppRowView row in appRows)
+                {
+                    if (row != null && row.AlreadyInstalledBadge != null)
+                    {
+                        row.AlreadyInstalledBadge.Background = isLight ? HexBrush("#E0F2FE") : HexBrush("#0C2438");
+                        row.AlreadyInstalledBadge.BorderBrush = isLight ? HexBrush("#7DD3FC") : HexBrush("#0284C7");
+                        TextBlock tb = row.AlreadyInstalledBadge.Child as TextBlock;
+                        if (tb != null)
+                        {
+                            tb.Foreground = isLight ? HexBrush("#0284C7") : HexBrush("#38BDF8");
+                        }
+                    }
+                }
+            }
+            if (borderProgressModalCard != null)
             {
                 borderProgressModalCard.Background = isLight ? HexBrush("#FFFFFF") : HexBrush("#0F172A");
                 borderProgressModalCard.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
@@ -13800,6 +13818,126 @@ public class DeploymentSessionState
             return "\uE74C"; // Package Box
         }
 
+        private static HashSet<string> cachedInstalledAppNames = null;
+        private static HashSet<string> cachedInstalledSubKeys = null;
+
+        private void InitializeInstalledAppsCache()
+        {
+            if (cachedInstalledAppNames != null) return;
+            cachedInstalledAppNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            cachedInstalledSubKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            try
+            {
+                string[] regPaths = new string[]
+                {
+                    @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
+                    @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"
+                };
+
+                foreach (string regPath in regPaths)
+                {
+                    using (RegistryKey baseKey = Registry.LocalMachine.OpenSubKey(regPath))
+                    {
+                        if (baseKey != null)
+                        {
+                            foreach (string subName in baseKey.GetSubKeyNames())
+                            {
+                                cachedInstalledSubKeys.Add(NormalizeAppName(subName));
+                                using (RegistryKey subKey = baseKey.OpenSubKey(subName))
+                                {
+                                    if (subKey != null)
+                                    {
+                                        object dn = subKey.GetValue("DisplayName");
+                                        if (dn != null && !string.IsNullOrWhiteSpace(dn.ToString()))
+                                        {
+                                            cachedInstalledAppNames.Add(NormalizeAppName(dn.ToString()));
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Check CurrentUser Uninstall Registry
+                using (RegistryKey hkcuKey = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"))
+                {
+                    if (hkcuKey != null)
+                    {
+                        foreach (string subName in hkcuKey.GetSubKeyNames())
+                        {
+                            cachedInstalledSubKeys.Add(NormalizeAppName(subName));
+                            using (RegistryKey subKey = hkcuKey.OpenSubKey(subName))
+                            {
+                                if (subKey != null)
+                                {
+                                    object dn = subKey.GetValue("DisplayName");
+                                    if (dn != null && !string.IsNullOrWhiteSpace(dn.ToString()))
+                                    {
+                                        cachedInstalledAppNames.Add(NormalizeAppName(dn.ToString()));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+
+        private static string NormalizeAppName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return "";
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < name.Length; i++)
+            {
+                char c = name[i];
+                if (char.IsLetterOrDigit(c)) sb.Append(char.ToLowerInvariant(c));
+            }
+            return sb.ToString();
+        }
+
+        private bool IsAppAlreadyInstalled(AppModel app)
+        {
+            if (app == null) return false;
+            InitializeInstalledAppsCache();
+
+            string normName = NormalizeAppName(app.name);
+            string normId = NormalizeAppName(app.id);
+
+            if (cachedInstalledAppNames.Contains(normName) || cachedInstalledSubKeys.Contains(normId) || cachedInstalledSubKeys.Contains(normName))
+            {
+                return true;
+            }
+
+            // Check if ID suffix (e.g. "BitDriverUpdater" from "BitGuardian.BitDriverUpdater") matches
+            if (!string.IsNullOrEmpty(app.id) && app.id.Contains("."))
+            {
+                string[] parts = app.id.Split('.');
+                string suffix = NormalizeAppName(parts[parts.Length - 1]);
+                if (suffix.Length >= 5 && (cachedInstalledAppNames.Contains(suffix) || cachedInstalledSubKeys.Contains(suffix)))
+                {
+                    return true;
+                }
+            }
+
+            // Check common Program Files directory existence as fallback
+            try
+            {
+                if (!string.IsNullOrEmpty(app.name))
+                {
+                    string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+                    string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+                    if (!string.IsNullOrEmpty(pf) && Directory.Exists(Path.Combine(pf, app.name))) return true;
+                    if (!string.IsNullOrEmpty(pf86) && Directory.Exists(Path.Combine(pf86, app.name))) return true;
+                }
+            }
+            catch { }
+
+            return false;
+        }
+
         private Border CreateAppCard(AppModel curApp)
         {
             Border card = new Border()
@@ -14020,6 +14158,32 @@ public class DeploymentSessionState
                 Foreground = HexBrush("#16A34A"),
                 VerticalAlignment = VerticalAlignment.Center
             };
+            Border alreadyInstalledBadge = null;
+            bool isAlreadyInstalled = IsAppAlreadyInstalled(curApp);
+            if (isAlreadyInstalled)
+            {
+                alreadyInstalledBadge = new Border()
+                {
+                    Background = currentThemeIsLight ? HexBrush("#E0F2FE") : HexBrush("#0C2438"),
+                    BorderBrush = currentThemeIsLight ? HexBrush("#7DD3FC") : HexBrush("#0284C7"),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(5),
+                    Margin = new Thickness(0, 0, 8, 0),
+                    Padding = new Thickness(8, 2, 8, 2),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                TextBlock txtAlready = new TextBlock()
+                {
+                    Text = "Already Installed",
+                    FontSize = 10.5,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = currentThemeIsLight ? HexBrush("#0284C7") : HexBrush("#38BDF8"),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                alreadyInstalledBadge.Child = txtAlready;
+                statusStack.Children.Add(alreadyInstalledBadge);
+            }
+
             statusStack.Children.Add(statusBadge);
             statusStack.Children.Add(statusText);
             Grid.SetColumn(statusStack, 3);
@@ -14034,7 +14198,9 @@ public class DeploymentSessionState
                 CheckBox = cb,
                 StatusBadge = statusBadge,
                 StatusIcon = statusIcon,
-                StatusText = statusText
+                StatusText = statusText,
+                AlreadyInstalledBadge = alreadyInstalledBadge,
+                IsAlreadyInstalled = isAlreadyInstalled
             });
 
             return card;
