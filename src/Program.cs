@@ -4930,30 +4930,25 @@ namespace FleetForge
         {
             this.Title = "FleetForge — Zero-Touch Machine Setup & Enterprise Software Deployment";
 
-            // Dynamic WorkArea & Resolution Adaptation
+            // Dynamic Desktop Resolution Adaptation
             Rect wa = SystemParameters.WorkArea;
-            const double desiredW = 1180;
-            const double desiredH = 850;
 
-            // Safe constraint against available work area (leaving margin for taskbar and borders)
-            double maxAllowedW = Math.Max(720, wa.Width - 16);
-            double maxAllowedH = Math.Max(480, wa.Height - 16);
+            // Proportional window bounds when restored (90% of desktop work area)
+            double defaultW = Math.Round(Math.Min(1600.0, Math.Max(1080.0, wa.Width * 0.90)));
+            double defaultH = Math.Round(Math.Min(1000.0, Math.Max(720.0, wa.Height * 0.90)));
 
-            this.MinWidth = Math.Min(780, Math.Max(640, wa.Width * 0.75));
-            this.MinHeight = Math.Min(500, Math.Max(440, wa.Height * 0.75));
+            this.MinWidth = Math.Min(800, Math.Max(640, wa.Width * 0.65));
+            this.MinHeight = Math.Min(540, Math.Max(440, wa.Height * 0.65));
 
-            this.Width = Math.Min(desiredW, maxAllowedW);
-            this.Height = Math.Min(desiredH, maxAllowedH);
+            this.Width = defaultW;
+            this.Height = defaultH;
 
             this.WindowStartupLocation = WindowStartupLocation.Manual;
             this.Left = wa.Left + Math.Max(0.0, (wa.Width - this.Width) / 2.0);
             this.Top = wa.Top + Math.Max(0.0, (wa.Height - this.Height) / 2.0);
 
-            // On compact screens (1366x768, 1280x720, or high DPI scaling), auto-maximize for full workspace
-            if (wa.Width <= 1280 || wa.Height <= 768)
-            {
-                this.WindowState = WindowState.Maximized;
-            }
+            // Set window according to desktop resolution (Maximized to seamlessly fill screen above taskbar)
+            this.WindowState = WindowState.Maximized;
             this.Background = HexBrush("#202020");
             this.Foreground = HexBrush("#FFFFFF");
             this.FontFamily = new System.Windows.Media.FontFamily("Segoe UI Variable Text, Segoe UI Variable, Segoe UI, sans-serif");
@@ -7782,11 +7777,18 @@ namespace FleetForge
             {
                 if (uiScaleTransform == null || rootGrid == null) return;
 
-                // Dynamically adjust Quick Setup Role Cards column layout on narrow widths
+                double currentActualW = this.ActualWidth > 0 ? this.ActualWidth : this.Width;
+                double currentActualH = this.ActualHeight > 0 ? this.ActualHeight : this.Height;
+
+                // Dynamically adjust Quick Setup Role Cards column layout according to desktop resolution
                 if (roleCardsGrid != null)
                 {
-                    double currentActualW = this.ActualWidth > 0 ? this.ActualWidth : this.Width;
-                    roleCardsGrid.Columns = currentActualW < 840 ? 1 : 2;
+                    if (currentActualW >= 1440)
+                        roleCardsGrid.Columns = 3;
+                    else if (currentActualW >= 920)
+                        roleCardsGrid.Columns = 2;
+                    else
+                        roleCardsGrid.Columns = 1;
                 }
 
                 if (displayScaleSetting == "100%")
@@ -7811,26 +7813,39 @@ namespace FleetForge
                     return;
                 }
 
-                // Auto Mode: dynamically calculate optimal layout scale based on window / screen bounds
-                double w = this.ActualWidth > 0 ? this.ActualWidth : this.Width;
-                double h = this.ActualHeight > 0 ? this.ActualHeight : this.Height;
+                // Auto Mode: dynamically calculate optimal layout scale based on active desktop / window resolution
+                if (currentActualW <= 0 || currentActualH <= 0) return;
 
-                if (w <= 0 || h <= 0) return;
+                double targetScale = 1.0;
 
-                const double refW = 1180.0;
-                const double refH = 850.0;
-
-                double scaleW = w / refW;
-                double scaleH = h / refH;
-
-                // Scale uniformly based on the most constrained dimension (typically vertical height on laptops)
-                double targetScale = Math.Min(scaleW, scaleH);
-
-                // Cap max scale to 1.0 on large displays (keep crisp 100% standard layout)
-                if (targetScale > 1.0) targetScale = 1.0;
-
-                // Minimum safe scale 0.72 so text remains easily readable even in small viewports
-                if (targetScale < 0.72) targetScale = 0.72;
+                if (currentActualW >= 2560 || currentActualH >= 1440)
+                {
+                    // 2K / 4K Ultra-wide / High Resolution Desktop Displays
+                    targetScale = 1.25;
+                }
+                else if (currentActualW >= 1800 || currentActualH >= 980)
+                {
+                    // 1080p Full HD Desktop Resolution (1920x1080)
+                    targetScale = 1.10;
+                }
+                else if (currentActualW >= 1400)
+                {
+                    // 900p / 1600x900 Desktop Displays
+                    targetScale = 1.05;
+                }
+                else if (currentActualW <= 1280 || currentActualH <= 768)
+                {
+                    // Compact laptops and small screens (1366x768, 1280x720, 1024x768)
+                    double scaleH = currentActualH / 840.0;
+                    double scaleW = currentActualW / 1200.0;
+                    targetScale = Math.Min(scaleH, scaleW);
+                    if (targetScale < 0.75) targetScale = 0.75;
+                    if (targetScale > 0.95) targetScale = 0.95;
+                }
+                else
+                {
+                    targetScale = 1.0;
+                }
 
                 uiScaleTransform.ScaleX = targetScale;
                 uiScaleTransform.ScaleY = targetScale;
