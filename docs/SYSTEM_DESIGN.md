@@ -1,9 +1,11 @@
-# 📐 FleetForge — System Architecture & Design Specification
+# 📐 FleetForge (Software Pre-Installer & Deployment Tool) — System Architecture & Design Specification
 
 **Publisher:** Love Malhotra  
-**Product:** FleetForge Enterprise  
-**Version:** 2.6.1 (Enterprise IT Edition)  
-**Target Platform:** Windows 10 / Windows 11 (x64)
+**Product:** FleetForge (Software Pre-Installer & Deployment Tool)  
+**Version:** 2.7.1 (Enterprise IT Edition)  
+**Target Platform:** Windows 10 / Windows 11 (x64 / x86)  
+**Technology Stack:** C# (C# 5.0) • WPF (Windows Presentation Foundation) • XAML • .NET Framework 4.8  
+**Output Architecture:** Standalone Single Binary Executable (`FleetForge.exe`)
 
 ---
 
@@ -13,30 +15,35 @@ FleetForge is an enterprise workstation provisioning and silent deployment engin
 
 ```
 +-------------------------------------------------------------------------+
-|                         FleetForge Desktop Client                        |
+|                FleetForge Desktop Client (C# / WPF / XAML)              |
 +-------------------------------------------------------------------------+
 |  [Presentation Layer]                                                   |
 |    - WPF Hardware-Accelerated UI (Fluent Design Palette)                |
-|    - Dynamic Dark / Light Theme Sync Engine (HwndSource Hook)           |
+|    - Live Dark / Light Theme Sync Engine (HwndSource Hook)              |
 |    - Virtual Batch Rendering Engine (High-Performance App Catalog)      |
+|    - Installation History Audit Table & Live Execution Log Terminal     |
+|    - Foreground Live Progress Modal Popup (Explicit Download Path & KPIs)|
+|    - Multilingual Zero-Restart Localization Dropdown with Country Flags |
 |    - Interactive Modal Overlays (Settings, Updates, Role Builder, About)|
 +-------------------------------------------------------------------------+
 |  [Application Logic Layer]                                              |
 |    - Role Configuration Manager & Preset Profile Loader                 |
-|    - Asynchronous Catalog Query & Filter Subsystem                     |
-|    - Auto-Update Dispatcher & GitHub Release Client                     |
-|    - Cloud Configuration Synchronizer (GitHub Raw / GDrive API)         |
+|    - Asynchronous Catalog Query & Filter Subsystem                      |
+|    - Dual-Mode Progress Supervisor (System Tray + Foreground Modal)     |
+|    - Session State & History Persistence Engine                         |
+|    - Auto-Update Dispatcher & Multi-Source CDN Invalidation Client      |
 +-------------------------------------------------------------------------+
 |  [Execution & Orchestration Layer]                                      |
 |    - FleetForge Native Silent Process Orchestrator                      |
-|    - Silent Switch Injector (--silent --disable-interactivity)          |
+|    - Direct Cloud Delivery Downloader (Local Temp File Cache)           |
+|    - Whitelabel Package Engine Delivery Pipeline                        |
 |    - Process-Tree Monitor & Cancellation Watchdog (taskkill /T /F)      |
-|    - Local Offline Installer Cache Interceptor                          |
 +-------------------------------------------------------------------------+
 |  [Data & Storage Layer]                                                 |
 |    - data/apps.json (16,349 Index Packages)                            |
-|    - config/settings.json (User Preferences & Engine Options)           |
-|    - logs/install-log.txt (Audit Trail & Installation Telemetry)        |
+|    - data/install_history.json (Persistent Deployment Sessions Audit)   |
+|    - config/settings.json (User Preferences & Display Scaling)          |
+|    - %LOCALAPPDATA%\FleetForge\install-log.txt (Root Telemetry Log)     |
 +-------------------------------------------------------------------------+
 ```
 

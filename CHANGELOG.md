@@ -4,10 +4,21 @@ All notable changes to the FleetForge enterprise workstation deployment suite ar
 
 ---
 
-## [2.7.1] — 2026-11-17
+## [2.7.1] — 2026-11-23
 
 ### Added & Certified
-- **Multi-Language Enterprise Platform:** Converted FleetForge into a full dynamic multilingual platform with zero-restart live translation across 16 global languages:
+- **Platform Clarification:** FleetForge (Software Pre-Installer & Deployment Tool) — native Windows C# WPF XAML architecture with .NET Framework 4.8.
+- **Installation History Audit Table:** Replaced the static log terminal in `ViewLogs` with an interactive, persistent Deployment Sessions Audit Table:
+  - Columns: Date & Time, App Pack / Custom Name, Selected Count, Downloaded Count, Installed Count, Status Badge (`COMPLETED`, `PARTIAL`, `FAILED`, `STOPPED`, `IN PROGRESS`), and one-click `[ 📄 View Logs ]` action button.
+  - Clicking any session row instantly loads its complete verbose stdout/stderr execution log into the lower split terminal and highlights the session.
+  - Persistent JSON storage in `data/install_history.json` with live recorded sessions counter, refresh, and clear history actions.
+- **Dual-Mode Live Deployment & Download Progress:**
+  - **Minimized / Tray Mode:** Continuously updates the System Tray tooltip, context menu, and Windows 11 Toaster notifications with Selected count, Download count, Install count, %, and calculated ETA (`~Xm Ys left`).
+  - **Foreground Active Window Mode:** Shows a dedicated interactive popup modal (`ModalProgressOverlay`) centered in front of the user featuring 4 KPI counters, active package progress bar, explicit downloading file path (`📁 Download Path: ...`), and quick actions (`Minimize to Tray`, `View Live Logs`, `Stop Install`, `Finish & Close`).
+- **Decoupled Catalog & Quick Action Selection:** Decoupled role pack preset selections from the All Applications catalog, ensuring independent selection state without unintended carryover.
+- **100% Whitelabel Delivery Engine:** Eliminated all external third-party references and engine branding from package descriptions, catalogs, and logs for a clean enterprise presentation.
+- **Desktop Resolution Scaling & DPI Adaptation:** Auto-scales the entire UI proportionally across desktop resolutions (1080p, 1366x768, 720p, 4K) to prevent control clipping or taskbar overflow.
+- **Multi-Language Enterprise Platform:** Converted FleetForge into a full dynamic multilingual platform with zero-restart live translation across 16 global languages with official country flag graphics.
   - English (United States), Hindi (हिन्दी), Spanish (Español), French (Français), German (Deutsch), Russian (Русский), Chinese (简体中文), Japanese (日本語), Portuguese (Português - Brasil), Arabic (العربية), Italian (Italiano), Korean (한국어), Turkish (Türkçe), Dutch (Nederlands), Polish (Polski), and Vietnamese (Tiếng Việt).
 - **Zero-Restart Live UI Switching:** Language changes take effect instantly across all active views (Quick Setup cards, pack action buttons, All Applications catalog, category filter chips, search box placeholders, ready status badges, package counter status, Settings modal, About dialog, and update views) without requiring an application restart.
 - **Automatic System Language Detection:** Automatically detects the host Windows OS display language on initial launch (CultureInfo.CurrentUICulture) and activates the corresponding native language dictionary seamlessly.
