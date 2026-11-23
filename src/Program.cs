@@ -3790,6 +3790,16 @@ public class DeploymentSessionState
         private Grid modalProgressOverlay;
         private Border borderProgressModalCard;
         private Border borderProgressModalIcon;
+        private Border borderProgressStat1;
+        private Border borderProgressStat2;
+        private Border borderProgressStat3;
+        private Border borderProgressStat4;
+        private TextBlock txtProgressStat1Label;
+        private TextBlock txtProgressStat2Label;
+        private TextBlock txtProgressStat3Label;
+        private TextBlock txtProgressStat4Label;
+        private Border borderProgressActiveCard;
+        private TextBlock txtProgressDownloadPathLabel;
         private TextBlock txtProgressModalIcon;
         private TextBlock txtProgressModalTitle;
         private TextBlock txtProgressModalSubtitle;
@@ -6548,33 +6558,33 @@ public class DeploymentSessionState
                     </Grid.ColumnDefinitions>
 
                     <!-- Metric 1: Selected Count -->
-                    <Border Grid.Column=""0"" Background=""#1E293B"" CornerRadius=""8"" Padding=""12,9"" Margin=""0,0,5,0"" BorderBrush=""#334155"" BorderThickness=""1"">
+                    <Border x:Name=""BorderProgressStat1"" Grid.Column=""0"" Background=""#1E293B"" CornerRadius=""8"" Padding=""12,9"" Margin=""0,0,5,0"" BorderBrush=""#334155"" BorderThickness=""1"">
                         <StackPanel>
-                            <TextBlock Text=""SELECTED APPS"" FontSize=""9"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,3""/>
+                            <TextBlock x:Name=""TxtProgressStat1Label"" Text=""SELECTED APPS"" FontSize=""9"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,3""/>
                             <TextBlock x:Name=""TxtProgressSelectedCount"" Text=""0"" FontSize=""19"" FontWeight=""Bold"" Foreground=""#FFFFFF""/>
                         </StackPanel>
                     </Border>
 
                     <!-- Metric 2: Download Count -->
-                    <Border Grid.Column=""1"" Background=""#1E293B"" CornerRadius=""8"" Padding=""12,9"" Margin=""3,0,3,0"" BorderBrush=""#334155"" BorderThickness=""1"">
+                    <Border x:Name=""BorderProgressStat2"" Grid.Column=""1"" Background=""#1E293B"" CornerRadius=""8"" Padding=""12,9"" Margin=""3,0,3,0"" BorderBrush=""#334155"" BorderThickness=""1"">
                         <StackPanel>
-                            <TextBlock Text=""DOWNLOADED"" FontSize=""9"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,3""/>
+                            <TextBlock x:Name=""TxtProgressStat2Label"" Text=""DOWNLOADED"" FontSize=""9"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,3""/>
                             <TextBlock x:Name=""TxtProgressDownloadCount"" Text=""0"" FontSize=""19"" FontWeight=""Bold"" Foreground=""#38BDF8""/>
                         </StackPanel>
                     </Border>
 
                     <!-- Metric 3: Install Count -->
-                    <Border Grid.Column=""2"" Background=""#1E293B"" CornerRadius=""8"" Padding=""12,9"" Margin=""3,0,3,0"" BorderBrush=""#334155"" BorderThickness=""1"">
+                    <Border x:Name=""BorderProgressStat3"" Grid.Column=""2"" Background=""#1E293B"" CornerRadius=""8"" Padding=""12,9"" Margin=""3,0,3,0"" BorderBrush=""#334155"" BorderThickness=""1"">
                         <StackPanel>
-                            <TextBlock Text=""INSTALLED"" FontSize=""9"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,3""/>
+                            <TextBlock x:Name=""TxtProgressStat3Label"" Text=""INSTALLED"" FontSize=""9"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,3""/>
                             <TextBlock x:Name=""TxtProgressInstallCount"" Text=""0"" FontSize=""19"" FontWeight=""Bold"" Foreground=""#34D399""/>
                         </StackPanel>
                     </Border>
 
                     <!-- Metric 4: ETA / Time Left -->
-                    <Border Grid.Column=""3"" Background=""#1E293B"" CornerRadius=""8"" Padding=""12,9"" Margin=""5,0,0,0"" BorderBrush=""#334155"" BorderThickness=""1"">
+                    <Border x:Name=""BorderProgressStat4"" Grid.Column=""3"" Background=""#1E293B"" CornerRadius=""8"" Padding=""12,9"" Margin=""5,0,0,0"" BorderBrush=""#334155"" BorderThickness=""1"">
                         <StackPanel>
-                            <TextBlock Text=""TIME REMAINING"" FontSize=""9"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,3""/>
+                            <TextBlock x:Name=""TxtProgressStat4Label"" Text=""TIME REMAINING"" FontSize=""9"" FontWeight=""Bold"" Foreground=""#94A3B8"" Margin=""0,0,0,3""/>
                             <TextBlock x:Name=""TxtProgressTimeLeft"" Text=""Calculating..."" FontSize=""14"" FontWeight=""Bold""
                                        Foreground=""#FBBF24"" Margin=""0,3,0,0"" TextTrimming=""CharacterEllipsis""/>
                         </StackPanel>
@@ -6582,7 +6592,7 @@ public class DeploymentSessionState
                 </Grid>
 
                 <!-- Active App Info Card -->
-                <Border Background=""#1E293B"" CornerRadius=""8"" Padding=""14,11"" Margin=""0,0,0,12"" BorderBrush=""#334155"" BorderThickness=""1"">
+                <Border x:Name=""BorderProgressActiveCard"" Background=""#1E293B"" CornerRadius=""8"" Padding=""14,11"" Margin=""0,0,0,12"" BorderBrush=""#334155"" BorderThickness=""1"">
                     <StackPanel>
                         <Grid Margin=""0,0,0,4"">
                             <TextBlock x:Name=""TxtProgressActiveApp"" Text=""Preparing package queue..."" FontSize=""13"" FontWeight=""Bold"" Foreground=""#FFFFFF""
@@ -6601,7 +6611,7 @@ public class DeploymentSessionState
                             <ColumnDefinition Width=""Auto""/>
                             <ColumnDefinition Width=""*""/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text=""📁 Download Path:"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#38BDF8"" Margin=""0,0,8,0"" VerticalAlignment=""Center""/>
+                        <TextBlock x:Name=""TxtProgressDownloadPathLabel"" Text=""📁 Download Path:"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#38BDF8"" Margin=""0,0,8,0"" VerticalAlignment=""Center""/>
                         <TextBlock x:Name=""TxtProgressDownloadPath"" Grid.Column=""1"" Text=""Pending setup download..."" FontSize=""11""
                                    FontFamily=""Consolas, Lucida Console"" Foreground=""#CBD5E1"" TextTrimming=""CharacterEllipsis"" VerticalAlignment=""Center""/>
                     </Grid>
@@ -6854,6 +6864,16 @@ public class DeploymentSessionState
             modalProgressOverlay = (Grid)root.FindName("ModalProgressOverlay");
             borderProgressModalCard = (Border)root.FindName("BorderProgressModalCard");
             borderProgressModalIcon = (Border)root.FindName("BorderProgressModalIcon");
+            borderProgressStat1 = (Border)root.FindName("BorderProgressStat1");
+            borderProgressStat2 = (Border)root.FindName("BorderProgressStat2");
+            borderProgressStat3 = (Border)root.FindName("BorderProgressStat3");
+            borderProgressStat4 = (Border)root.FindName("BorderProgressStat4");
+            txtProgressStat1Label = (TextBlock)root.FindName("TxtProgressStat1Label");
+            txtProgressStat2Label = (TextBlock)root.FindName("TxtProgressStat2Label");
+            txtProgressStat3Label = (TextBlock)root.FindName("TxtProgressStat3Label");
+            txtProgressStat4Label = (TextBlock)root.FindName("TxtProgressStat4Label");
+            borderProgressActiveCard = (Border)root.FindName("BorderProgressActiveCard");
+            txtProgressDownloadPathLabel = (TextBlock)root.FindName("TxtProgressDownloadPathLabel");
             txtProgressModalIcon = (TextBlock)root.FindName("TxtProgressModalIcon");
             txtProgressModalTitle = (TextBlock)root.FindName("TxtProgressModalTitle");
             txtProgressModalSubtitle = (TextBlock)root.FindName("TxtProgressModalSubtitle");
@@ -8987,6 +9007,129 @@ public class DeploymentSessionState
             }
         }
 
+        private void ApplyModalTheme(bool isLight)
+        {
+            if (borderProgressModalCard != null)
+            {
+                borderProgressModalCard.Background = isLight ? HexBrush("#FFFFFF") : HexBrush("#0F172A");
+                borderProgressModalCard.BorderBrush = isLight ? HexBrush("#E2E8F0") : HexBrush("#334155");
+            }
+            if (txtProgressModalTitle != null)
+            {
+                txtProgressModalTitle.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#FFFFFF");
+            }
+            if (txtProgressModalSubtitle != null)
+            {
+                txtProgressModalSubtitle.Foreground = isLight ? HexBrush("#64748B") : HexBrush("#94A3B8");
+            }
+
+            // Stat Cards
+            Border[] statBorders = new Border[] { borderProgressStat1, borderProgressStat2, borderProgressStat3, borderProgressStat4 };
+            foreach (Border b in statBorders)
+            {
+                if (b != null)
+                {
+                    b.Background = isLight ? HexBrush("#F8FAFC") : HexBrush("#1E293B");
+                    b.BorderBrush = isLight ? HexBrush("#E2E8F0") : HexBrush("#334155");
+                }
+            }
+
+            TextBlock[] statLabels = new TextBlock[] { txtProgressStat1Label, txtProgressStat2Label, txtProgressStat3Label, txtProgressStat4Label };
+            foreach (TextBlock l in statLabels)
+            {
+                if (l != null)
+                {
+                    l.Foreground = isLight ? HexBrush("#64748B") : HexBrush("#94A3B8");
+                }
+            }
+
+            if (txtProgressSelectedCount != null)
+            {
+                txtProgressSelectedCount.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#FFFFFF");
+            }
+            if (txtProgressDownloadCount != null)
+            {
+                txtProgressDownloadCount.Foreground = isLight ? HexBrush("#0066FF") : HexBrush("#38BDF8");
+            }
+            if (txtProgressInstallCount != null)
+            {
+                txtProgressInstallCount.Foreground = isLight ? HexBrush("#16A34A") : HexBrush("#34D399");
+            }
+            if (txtProgressTimeLeft != null)
+            {
+                txtProgressTimeLeft.Foreground = isLight ? HexBrush("#D97706") : HexBrush("#FBBF24");
+            }
+
+            // Active App Card
+            if (borderProgressActiveCard != null)
+            {
+                borderProgressActiveCard.Background = isLight ? HexBrush("#F8FAFC") : HexBrush("#1E293B");
+                borderProgressActiveCard.BorderBrush = isLight ? HexBrush("#E2E8F0") : HexBrush("#334155");
+            }
+            if (txtProgressActiveApp != null)
+            {
+                txtProgressActiveApp.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#FFFFFF");
+            }
+            if (txtProgressPercent != null)
+            {
+                txtProgressPercent.Foreground = isLight ? HexBrush("#0066FF") : HexBrush("#38BDF8");
+            }
+            if (progressBarProgressModal != null)
+            {
+                progressBarProgressModal.Background = isLight ? HexBrush("#E2E8F0") : HexBrush("#0F172A");
+                progressBarProgressModal.Foreground = isLight ? HexBrush("#0066FF") : HexBrush("#0284C7");
+            }
+            if (txtProgressStatus != null)
+            {
+                txtProgressStatus.Foreground = isLight ? HexBrush("#64748B") : HexBrush("#94A3B8");
+            }
+
+            // Download Path Card
+            if (borderProgressDownloadPathCard != null)
+            {
+                borderProgressDownloadPathCard.Background = isLight ? HexBrush("#F1F5F9") : HexBrush("#0B0F19");
+                borderProgressDownloadPathCard.BorderBrush = isLight ? HexBrush("#E2E8F0") : HexBrush("#1E293B");
+            }
+            if (txtProgressDownloadPathLabel != null)
+            {
+                txtProgressDownloadPathLabel.Foreground = isLight ? HexBrush("#0066FF") : HexBrush("#38BDF8");
+            }
+            if (txtProgressDownloadPath != null)
+            {
+                txtProgressDownloadPath.Foreground = isLight ? HexBrush("#334155") : HexBrush("#CBD5E1");
+            }
+
+            // Terminal
+            if (borderLogTerminal != null)
+            {
+                borderLogTerminal.Background = isLight ? HexBrush("#F8FAFC") : HexBrush("#030712");
+                borderLogTerminal.BorderBrush = isLight ? HexBrush("#E2E8F0") : HexBrush("#1E293B");
+            }
+            if (txtLog != null)
+            {
+                txtLog.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#6EE7B7");
+            }
+
+            // Buttons
+            if (btnModalMinimizeToTray != null)
+            {
+                btnModalMinimizeToTray.Background = isLight ? HexBrush("#FFFFFF") : HexBrush("#1E293B");
+                btnModalMinimizeToTray.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#E2E8F0");
+                btnModalMinimizeToTray.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
+            }
+            if (btnModalViewTerminal != null)
+            {
+                btnModalViewTerminal.Background = isLight ? HexBrush("#FFFFFF") : HexBrush("#1E293B");
+                btnModalViewTerminal.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#E2E8F0");
+                btnModalViewTerminal.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
+            }
+            if (btnModalFinishClose != null)
+            {
+                btnModalFinishClose.Background = HexBrush("#0066FF");
+                btnModalFinishClose.Foreground = HexBrush("#FFFFFF");
+            }
+        }
+
         private void ApplyTheme(bool isLight)
         {
             currentThemeIsLight = isLight;
@@ -9115,25 +9258,7 @@ public class DeploymentSessionState
                     }
                 }
             }
-            if (borderProgressModalCard != null)
-            {
-                borderProgressModalCard.Background = isLight ? HexBrush("#FFFFFF") : HexBrush("#0F172A");
-                borderProgressModalCard.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
-            }
-            if (txtProgressModalTitle != null) txtProgressModalTitle.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#FFFFFF");
-            if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Foreground = isLight ? HexBrush("#64748B") : HexBrush("#94A3B8");
-            if (btnModalMinimizeToTray != null)
-            {
-                btnModalMinimizeToTray.Background = isLight ? HexBrush("#F1F5F9") : HexBrush("#1E293B");
-                btnModalMinimizeToTray.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#E2E8F0");
-                btnModalMinimizeToTray.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
-            }
-            if (btnModalViewTerminal != null)
-            {
-                btnModalViewTerminal.Background = isLight ? HexBrush("#F1F5F9") : HexBrush("#1E293B");
-                btnModalViewTerminal.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#E2E8F0");
-                btnModalViewTerminal.BorderBrush = isLight ? HexBrush("#CBD5E1") : HexBrush("#334155");
-            }
+            ApplyModalTheme(isLight);
 
             if (borderHeroStatusCard != null)
             {
@@ -17396,14 +17521,30 @@ function downloadTxt() {{
                             txtProgressDownloadPath.Text = string.IsNullOrEmpty(downloadPath) ? "FleetForge Delivery Engine" : downloadPath;
                         }
 
+                        ApplyModalTheme(currentThemeIsLight);
+
                         if (isComplete)
                         {
                             if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Installation Completed";
                             if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Text = string.Format("All {0} package(s) processed. Workstation ready.", totalSelected);
-                            if (txtProgressModalIcon != null) txtProgressModalIcon.Text = "✔";
-                            if (borderProgressModalIcon != null) borderProgressModalIcon.Background = HexBrush("#10B981");
-                            if (badgeProgressModalStatus != null) badgeProgressModalStatus.Background = HexBrush("#059669");
-                            if (txtProgressModalStatusBadge != null) txtProgressModalStatusBadge.Text = "COMPLETED";
+                            if (txtProgressModalIcon != null)
+                            {
+                                txtProgressModalIcon.Text = "✔";
+                                txtProgressModalIcon.Foreground = currentThemeIsLight ? HexBrush("#16A34A") : HexBrush("#FFFFFF");
+                            }
+                            if (borderProgressModalIcon != null)
+                            {
+                                borderProgressModalIcon.Background = currentThemeIsLight ? HexBrush("#DCFCE7") : HexBrush("#10B981");
+                            }
+                            if (badgeProgressModalStatus != null)
+                            {
+                                badgeProgressModalStatus.Background = currentThemeIsLight ? HexBrush("#DCFCE7") : HexBrush("#059669");
+                            }
+                            if (txtProgressModalStatusBadge != null)
+                            {
+                                txtProgressModalStatusBadge.Text = "COMPLETED";
+                                txtProgressModalStatusBadge.Foreground = currentThemeIsLight ? HexBrush("#16A34A") : HexBrush("#ECFDF5");
+                            }
                             if (btnModalStopInstall != null) btnModalStopInstall.Visibility = Visibility.Collapsed;
                             if (btnModalFinishClose != null) btnModalFinishClose.Visibility = Visibility.Visible;
                         }
@@ -17411,10 +17552,24 @@ function downloadTxt() {{
                         {
                             if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Installation Stopped";
                             if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Text = string.Format("Queue stopped by user. {0} installed, {1} downloaded.", installCount, downloadCount);
-                            if (txtProgressModalIcon != null) txtProgressModalIcon.Text = "⏹";
-                            if (borderProgressModalIcon != null) borderProgressModalIcon.Background = HexBrush("#EF4444");
-                            if (badgeProgressModalStatus != null) badgeProgressModalStatus.Background = HexBrush("#DC2626");
-                            if (txtProgressModalStatusBadge != null) txtProgressModalStatusBadge.Text = "STOPPED";
+                            if (txtProgressModalIcon != null)
+                            {
+                                txtProgressModalIcon.Text = "⏹";
+                                txtProgressModalIcon.Foreground = currentThemeIsLight ? HexBrush("#DC2626") : HexBrush("#FFFFFF");
+                            }
+                            if (borderProgressModalIcon != null)
+                            {
+                                borderProgressModalIcon.Background = currentThemeIsLight ? HexBrush("#FEE2E2") : HexBrush("#EF4444");
+                            }
+                            if (badgeProgressModalStatus != null)
+                            {
+                                badgeProgressModalStatus.Background = currentThemeIsLight ? HexBrush("#FEE2E2") : HexBrush("#DC2626");
+                            }
+                            if (txtProgressModalStatusBadge != null)
+                            {
+                                txtProgressModalStatusBadge.Text = "STOPPED";
+                                txtProgressModalStatusBadge.Foreground = currentThemeIsLight ? HexBrush("#DC2626") : HexBrush("#FEF2F2");
+                            }
                             if (btnModalStopInstall != null) btnModalStopInstall.Visibility = Visibility.Collapsed;
                             if (btnModalFinishClose != null) btnModalFinishClose.Visibility = Visibility.Visible;
                         }
@@ -17422,10 +17577,24 @@ function downloadTxt() {{
                         {
                             if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Installing Software Packages";
                             if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Text = "Live background download and deployment in progress...";
-                            if (txtProgressModalIcon != null) txtProgressModalIcon.Text = "⚡";
-                            if (borderProgressModalIcon != null) borderProgressModalIcon.Background = HexBrush("#0284C7");
-                            if (badgeProgressModalStatus != null) badgeProgressModalStatus.Background = HexBrush("#0369A1");
-                            if (txtProgressModalStatusBadge != null) txtProgressModalStatusBadge.Text = "IN PROGRESS";
+                            if (txtProgressModalIcon != null)
+                            {
+                                txtProgressModalIcon.Text = "⚡";
+                                txtProgressModalIcon.Foreground = currentThemeIsLight ? HexBrush("#0066FF") : HexBrush("#FFFFFF");
+                            }
+                            if (borderProgressModalIcon != null)
+                            {
+                                borderProgressModalIcon.Background = currentThemeIsLight ? HexBrush("#EFF6FF") : HexBrush("#0284C7");
+                            }
+                            if (badgeProgressModalStatus != null)
+                            {
+                                badgeProgressModalStatus.Background = currentThemeIsLight ? HexBrush("#EFF6FF") : HexBrush("#0369A1");
+                            }
+                            if (txtProgressModalStatusBadge != null)
+                            {
+                                txtProgressModalStatusBadge.Text = "IN PROGRESS";
+                                txtProgressModalStatusBadge.Foreground = currentThemeIsLight ? HexBrush("#0066FF") : HexBrush("#E0F2FE");
+                            }
                             if (btnModalStopInstall != null) btnModalStopInstall.Visibility = Visibility.Visible;
                             if (btnModalFinishClose != null) btnModalFinishClose.Visibility = Visibility.Collapsed;
                         }
