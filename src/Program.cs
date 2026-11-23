@@ -188,7 +188,8 @@ namespace FleetForge
 
             // Language: en
             Dictionary<string, string> dict_en = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_en["btn_select_pack"] = "Select Pack";
+            dict_en["btn_select_pack"] = "Install Pack";
+            dict_en["btn_install_pack"] = "Install Pack";
             dict_en["btn_customize_pack"] = "Customize Apps";
             dict_en["btn_export_pack"] = "Export Pack";
             dict_en["nav_quick_setup"] = "Quick Setup";
@@ -269,7 +270,8 @@ namespace FleetForge
 
             // Language: hi
             Dictionary<string, string> dict_hi = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_hi["btn_select_pack"] = "\u092A\u0948\u0915 \u091A\u0941\u0928\u0947\u0902";
+            dict_hi["btn_select_pack"] = "\u092A\u0948\u0915 \u0907\u0902\u0938\u094D\u091F\u094C\u0932 \u0915\u0930\u0947\u0902";
+            dict_hi["btn_install_pack"] = "\u092A\u0948\u0915 \u0907\u0902\u0938\u094D\u091F\u094C\u0932 \u0915\u0930\u0947\u0902";
             dict_hi["btn_customize_pack"] = "\u0910\u092A\u094D\u0938 \u0915\u0938\u094D\u091F\u092E\u093E\u0907\u091C\u093C \u0915\u0930\u0947\u0902";
             dict_hi["btn_export_pack"] = "\u092A\u0948\u0915 \u0928\u093F\u0930\u094D\u092F\u093E\u0924 \u0915\u0930\u0947\u0902";
             dict_hi["nav_quick_setup"] = "\u0924\u094D\u0935\u0930\u093F\u0924 \u0938\u0947\u091F\u0905\u092A";
@@ -350,7 +352,8 @@ namespace FleetForge
 
             // Language: es
             Dictionary<string, string> dict_es = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_es["btn_select_pack"] = "Seleccionar pack";
+            dict_es["btn_select_pack"] = "Instalar pack";
+            dict_es["btn_install_pack"] = "Instalar pack";
             dict_es["btn_customize_pack"] = "Personalizar apps";
             dict_es["btn_export_pack"] = "Exportar pack";
             dict_es["nav_quick_setup"] = "Configuraci\u00F3n r\u00E1pida";
@@ -431,7 +434,8 @@ namespace FleetForge
 
             // Language: fr
             Dictionary<string, string> dict_fr = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_fr["btn_select_pack"] = "S\u00E9lectionner";
+            dict_fr["btn_select_pack"] = "Installer le pack";
+            dict_fr["btn_install_pack"] = "Installer le pack";
             dict_fr["btn_customize_pack"] = "Personnaliser";
             dict_fr["btn_export_pack"] = "Exporter";
             dict_fr["nav_quick_setup"] = "Configuration rapide";
@@ -512,7 +516,8 @@ namespace FleetForge
 
             // Language: de
             Dictionary<string, string> dict_de = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_de["btn_select_pack"] = "Paket w\u00E4hlen";
+            dict_de["btn_select_pack"] = "Paket installieren";
+            dict_de["btn_install_pack"] = "Paket installieren";
             dict_de["btn_customize_pack"] = "Anpassen";
             dict_de["btn_export_pack"] = "Exportieren";
             dict_de["nav_quick_setup"] = "Schnelleinrichtung";
@@ -593,7 +598,8 @@ namespace FleetForge
 
             // Language: ru
             Dictionary<string, string> dict_ru = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_ru["btn_select_pack"] = "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u043F\u0430\u043A\u0435\u0442";
+            dict_ru["btn_select_pack"] = "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0430\u043A\u0435\u0442";
+            dict_ru["btn_install_pack"] = "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0430\u043A\u0435\u0442";
             dict_ru["btn_customize_pack"] = "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C";
             dict_ru["btn_export_pack"] = "\u042D\u043A\u0441\u043F\u043E\u0440\u0442";
             dict_ru["nav_quick_setup"] = "\u0411\u044B\u0441\u0442\u0440\u0430\u044F \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430";
@@ -674,7 +680,8 @@ namespace FleetForge
 
             // Language: zh
             Dictionary<string, string> dict_zh = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_zh["btn_select_pack"] = "\u9009\u62E9\u8F6F\u4EF6\u5305";
+            dict_zh["btn_select_pack"] = "\u5B89\u88C5\u8F6F\u4EF6\u5305";
+            dict_zh["btn_install_pack"] = "\u5B89\u88C5\u8F6F\u4EF6\u5305";
             dict_zh["btn_customize_pack"] = "\u81EA\u5B9A\u4E49\u5E94\u7528";
             dict_zh["btn_export_pack"] = "\u5BFC\u51FA\u8F6F\u4EF6\u5305";
             dict_zh["nav_quick_setup"] = "\u5FEB\u901F\u8BBE\u7F6E";
@@ -755,7 +762,8 @@ namespace FleetForge
 
             // Language: ja
             Dictionary<string, string> dict_ja = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_ja["btn_select_pack"] = "\u30D1\u30C3\u30AF\u3092\u9078\u629E";
+            dict_ja["btn_select_pack"] = "\u30D1\u30C3\u30AF\u3092\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB";
+            dict_ja["btn_install_pack"] = "\u30D1\u30C3\u30AF\u3092\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB";
             dict_ja["btn_customize_pack"] = "\u30A2\u30D7\u30EA\u3092\u30AB\u30B9\u30BF\u30DE\u30A4\u30BA";
             dict_ja["btn_export_pack"] = "\u30A8\u30AF\u30B9\u30DD\u30FC\u30C8";
             dict_ja["nav_quick_setup"] = "\u30AF\u30A4\u30C3\u30AF\u30BB\u30C3\u30C8\u30A2\u30C3\u30D7";
@@ -836,7 +844,8 @@ namespace FleetForge
 
             // Language: pt
             Dictionary<string, string> dict_pt = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_pt["btn_select_pack"] = "Selecionar pacote";
+            dict_pt["btn_select_pack"] = "Instalar pacote";
+            dict_pt["btn_install_pack"] = "Instalar pacote";
             dict_pt["btn_customize_pack"] = "Personalizar";
             dict_pt["btn_export_pack"] = "Exportar";
             dict_pt["nav_quick_setup"] = "Configura\u00E7\u00E3o r\u00E1pida";
@@ -917,7 +926,8 @@ namespace FleetForge
 
             // Language: ar
             Dictionary<string, string> dict_ar = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_ar["btn_select_pack"] = "\u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u062D\u0632\u0645\u0629";
+            dict_ar["btn_select_pack"] = "\u062A\u062B\u0628\u064A\u062A \u0627\u0644\u062D\u0632\u0645\u0629";
+            dict_ar["btn_install_pack"] = "\u062A\u062B\u0628\u064A\u062A \u0627\u0644\u062D\u0632\u0645\u0629";
             dict_ar["btn_customize_pack"] = "\u062A\u062E\u0635\u064A\u0635 \u0627\u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A";
             dict_ar["btn_export_pack"] = "\u062A\u0635\u062F\u064A\u0631 \u0627\u0644\u062D\u0632\u0645\u0629";
             dict_ar["nav_quick_setup"] = "\u0625\u0639\u062F\u0627\u062F \u0633\u0631\u064A\u0639";
@@ -998,7 +1008,8 @@ namespace FleetForge
 
             // Language: it
             Dictionary<string, string> dict_it = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_it["btn_select_pack"] = "Seleziona pacchetto";
+            dict_it["btn_select_pack"] = "Installa pacchetto";
+            dict_it["btn_install_pack"] = "Installa pacchetto";
             dict_it["btn_customize_pack"] = "Personalizza";
             dict_it["btn_export_pack"] = "Esporta";
             dict_it["nav_quick_setup"] = "Configurazione rapida";
@@ -1079,7 +1090,8 @@ namespace FleetForge
 
             // Language: ko
             Dictionary<string, string> dict_ko = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_ko["btn_select_pack"] = "\uD328\uD0A4\uC9C0 \uC120\uD0DD";
+            dict_ko["btn_select_pack"] = "\uD328\uD0A4\uC9C0 \uC124\uCE58";
+            dict_ko["btn_install_pack"] = "\uD328\uD0A4\uC9C0 \uC124\uCE58";
             dict_ko["btn_customize_pack"] = "\uC0AC\uC6A9\uC790 \uC815\uC758";
             dict_ko["btn_export_pack"] = "\uB0B4\uBCF4\uB0B4\uAE30";
             dict_ko["nav_quick_setup"] = "\uBE60\uB978 \uC124\uC815";
@@ -1160,7 +1172,8 @@ namespace FleetForge
 
             // Language: tr
             Dictionary<string, string> dict_tr = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_tr["btn_select_pack"] = "Paket Se\u00E7";
+            dict_tr["btn_select_pack"] = "Paketi Y\u00FCkle";
+            dict_tr["btn_install_pack"] = "Paketi Y\u00FCkle";
             dict_tr["btn_customize_pack"] = "\u00D6zelle\u015Ftir";
             dict_tr["btn_export_pack"] = "D\u0131\u015Fa Aktar";
             dict_tr["nav_quick_setup"] = "H\u0131zl\u0131 Kurulum";
@@ -1241,7 +1254,8 @@ namespace FleetForge
 
             // Language: nl
             Dictionary<string, string> dict_nl = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_nl["btn_select_pack"] = "Pakket selecteren";
+            dict_nl["btn_select_pack"] = "Pakket installeren";
+            dict_nl["btn_install_pack"] = "Pakket installeren";
             dict_nl["btn_customize_pack"] = "Aanpassen";
             dict_nl["btn_export_pack"] = "Exporteren";
             dict_nl["nav_quick_setup"] = "Snelle installatie";
@@ -1322,7 +1336,8 @@ namespace FleetForge
 
             // Language: pl
             Dictionary<string, string> dict_pl = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_pl["btn_select_pack"] = "Wybierz pakiet";
+            dict_pl["btn_select_pack"] = "Zainstaluj pakiet";
+            dict_pl["btn_install_pack"] = "Zainstaluj pakiet";
             dict_pl["btn_customize_pack"] = "Dostosuj";
             dict_pl["btn_export_pack"] = "Eksportuj";
             dict_pl["nav_quick_setup"] = "Szybka konfiguracja";
@@ -1403,7 +1418,8 @@ namespace FleetForge
 
             // Language: vi
             Dictionary<string, string> dict_vi = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            dict_vi["btn_select_pack"] = "Ch\u1ECDn g\u00F3i";
+            dict_vi["btn_select_pack"] = "C\u00E0i \u0111\u1EB7t g\u00F3i";
+            dict_vi["btn_install_pack"] = "C\u00E0i \u0111\u1EB7t g\u00F3i";
             dict_vi["btn_customize_pack"] = "T\u00F9y ch\u1EC9nh";
             dict_vi["btn_export_pack"] = "Xu\u1EA5t g\u00F3i";
             dict_vi["nav_quick_setup"] = "Thi\u1EBFt l\u1EADp nhanh";
@@ -10090,7 +10106,8 @@ public class DeploymentSessionState
 
             if (btnInstall != null)
             {
-                btnInstall.Visibility = (isLogsView || isCloudView || isInstalling) ? Visibility.Collapsed : Visibility.Visible;
+                // Quick setup tab me bottom button nahi aayega; All Apps Catalog me aayega
+                btnInstall.Visibility = (isCatalogView && !isInstalling) ? Visibility.Visible : Visibility.Collapsed;
             }
 
             if (borderBottomBar != null)
@@ -11865,18 +11882,19 @@ public class DeploymentSessionState
                 Button selectBtn = new Button()
                 {
                     Content = Localization.T("btn_select_pack"),
-                    Background = isSelected ? HexBrush("#0066FF") : (currentThemeIsLight ? HexBrush("#FFFFFF") : HexBrush("#2A3547")),
-                    Foreground = isSelected ? HexBrush("#FFFFFF") : (currentThemeIsLight ? HexBrush("#0F172A") : HexBrush("#F8FAFC")),
-                    FontWeight = isSelected ? FontWeights.Bold : FontWeights.SemiBold,
+                    Background = HexBrush("#0066FF"),
+                    Foreground = HexBrush("#FFFFFF"),
+                    FontWeight = FontWeights.Bold,
                     FontSize = 12,
                     Padding = new Thickness(18, 6.5, 18, 6.5),
-                    BorderThickness = isSelected ? new Thickness(0) : new Thickness(1),
-                    BorderBrush = currentThemeIsLight ? HexBrush("#E2E8F0") : HexBrush("#475569"),
-                    Cursor = Cursors.Hand
+                    BorderThickness = new Thickness(0),
+                    Cursor = Cursors.Hand,
+                    ToolTip = "Install this app pack directly on your machine"
                 };
                 selectBtn.Click += delegate
                 {
                     SelectRole(currentGrp.id);
+                    StartInstallation(false, currentGrp.apps, currentGrp.id, currentGrp.name);
                 };
                 btnStack.Children.Add(selectBtn);
 
@@ -11999,11 +12017,10 @@ public class DeploymentSessionState
                     rc.Card.BorderThickness = new Thickness(1);
                     rc.Card.Background = currentThemeIsLight ? HexBrush("#FFFFFF") : HexBrush("#1E293B");
                     rc.SelectButton.Content = Localization.T("btn_select_pack");
-                    rc.SelectButton.Background = currentThemeIsLight ? HexBrush("#FFFFFF") : HexBrush("#2A3547");
-                    rc.SelectButton.Foreground = currentThemeIsLight ? HexBrush("#0F172A") : HexBrush("#F8FAFC");
-                    rc.SelectButton.FontWeight = FontWeights.SemiBold;
-                    rc.SelectButton.BorderBrush = currentThemeIsLight ? HexBrush("#E2E8F0") : HexBrush("#475569");
-                    rc.SelectButton.BorderThickness = new Thickness(1);
+                    rc.SelectButton.Background = HexBrush("#0066FF");
+                    rc.SelectButton.Foreground = HexBrush("#FFFFFF");
+                    rc.SelectButton.FontWeight = FontWeights.Bold;
+                    rc.SelectButton.BorderThickness = new Thickness(0);
                 }
             }
 
@@ -16087,24 +16104,8 @@ public class DeploymentSessionState
             if (txtCount != null) txtCount.Text = string.Format("Selected: {0:N0} of {1:N0} apps", selectedAppIds.Count, config.apps.Count);
             if (btnInstall != null)
             {
-                bool isSetupView = (currentView == "setup" || currentView == "roles");
-                if (isSetupView)
-                {
-                    GroupModel activeGrp = (config != null && config.groups != null && !string.IsNullOrEmpty(activeRoleId))
-                        ? config.groups.Find(delegate(GroupModel g) { return g != null && g.id == activeRoleId; })
-                        : null;
-                    if (activeGrp == null && config != null && config.groups != null && config.groups.Count > 0)
-                    {
-                        activeGrp = config.groups[0];
-                    }
-                    int packAppCount = (activeGrp != null && activeGrp.apps != null) ? activeGrp.apps.Count : 0;
-                    btnInstall.Content = Localization.T("btn_install", packAppCount);
-                    btnInstall.IsEnabled = packAppCount > 0;
-                    btnInstall.Opacity = packAppCount > 0 ? 1.0 : 0.65;
-                    btnInstall.Background = HexBrush("#0066FF");
-                    btnInstall.Foreground = HexBrush("#FFFFFF");
-                }
-                else
+                bool isCatalogView = (currentView == "catalog");
+                if (isCatalogView)
                 {
                     if (selectedAppIds.Count > 0)
                     {
@@ -16120,6 +16121,11 @@ public class DeploymentSessionState
                     }
                     btnInstall.Background = HexBrush("#0066FF");
                     btnInstall.Foreground = HexBrush("#FFFFFF");
+                    btnInstall.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    btnInstall.Visibility = Visibility.Collapsed;
                 }
             }
             if (btnHeroInstall != null)
