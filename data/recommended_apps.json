@@ -20,7 +20,7 @@
       "category": "security",
       "description": "iSecure VPN protects your connection so you can browse, stream, and work without worry.",
       "downloadUrl": "https://cdn.isecurevpn.com/isecurevpn/v1005/isecurevpnsetup.exe",
-      "silentArgs": "/S",
+      "silentArgs": "/SILENT",
       "offlineInstaller": "isecurevpnsetup.exe"
     },
     {
@@ -29,7 +29,7 @@
       "category": "utilities",
       "description": "Ultimate Windows Security and Performance Tool.",
       "downloadUrl": "https://cdn.winriser.com/winriser/app/build/1031001/wrsetup.exe",
-      "silentArgs": "/S",
+      "silentArgs": "/SILENT",
       "offlineInstaller": "wrsetup.exe"
     },
     {
@@ -38,7 +38,7 @@
       "category": "utilities",
       "description": "Up-to-date drivers can improve performance, stability & security of your computer.",
       "downloadUrl": "https://webcf.bitdriverupdater.com/bitdrvupdt/instlr/build/10040/bitdurtsetup.exe",
-      "silentArgs": "/S",
+      "silentArgs": "/SILENT",
       "offlineInstaller": "bitdurtsetup.exe"
     }
   ]
