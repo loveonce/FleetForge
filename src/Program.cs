@@ -6542,10 +6542,15 @@ public class DeploymentSessionState
                         </StackPanel>
                     </Grid>
 
-                    <Border x:Name=""BadgeProgressModalStatus"" Grid.Column=""1"" Background=""#0369A1"" CornerRadius=""12"" Padding=""12,5""
-                            VerticalAlignment=""Center"">
-                        <TextBlock x:Name=""TxtProgressModalStatusBadge"" Text=""IN PROGRESS"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#E0F2FE""/>
-                    </Border>
+                    <StackPanel Grid.Column=""1"" Orientation=""Horizontal"" VerticalAlignment=""Center"">
+                        <Border x:Name=""BadgeProgressModalStatus"" Background=""#0369A1"" CornerRadius=""12"" Padding=""12,5""
+                                VerticalAlignment=""Center"" Margin=""0,0,8,0"">
+                            <TextBlock x:Name=""TxtProgressModalStatusBadge"" Text=""IN PROGRESS"" FontSize=""11"" FontWeight=""Bold"" Foreground=""#E0F2FE""/>
+                        </Border>
+                        <Button x:Name=""BtnModalMinimizeToTray"" Content=""─"" Width=""30"" Height=""30"" Background=""#1E293B"" Foreground=""#E2E8F0""
+                                FontWeight=""Bold"" FontSize=""13"" Padding=""0"" Cursor=""Hand"" BorderBrush=""#334155"" BorderThickness=""1""
+                                ToolTip=""Minimize to Tray"" VerticalAlignment=""Center""/>
+                    </StackPanel>
                 </Grid>
 
                 <!-- 4 Metrics Row (KPIs) -->
@@ -6633,8 +6638,6 @@ public class DeploymentSessionState
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column=""0"" Orientation=""Horizontal"" VerticalAlignment=""Center"">
-                        <Button x:Name=""BtnModalMinimizeToTray"" Content=""Minimize to Tray"" Background=""#1E293B"" Foreground=""#E2E8F0""
-                                FontWeight=""SemiBold"" FontSize=""11.5"" Padding=""14,7"" Cursor=""Hand"" BorderBrush=""#334155"" BorderThickness=""1"" Margin=""0,0,8,0""/>
                         <Button x:Name=""BtnModalViewTerminal"" Content=""View Live Logs"" Background=""#1E293B"" Foreground=""#E2E8F0""
                                 FontWeight=""SemiBold"" FontSize=""11.5"" Padding=""14,7"" Cursor=""Hand"" BorderBrush=""#334155"" BorderThickness=""1""/>
                     </StackPanel>
