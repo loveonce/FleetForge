@@ -2,7 +2,7 @@
 
 **Publisher:** Love Malhotra  
 **Product:** FleetForge (Software Pre-Installer & Deployment Tool)  
-**Version:** 2.7.1 (Enterprise IT Edition)  
+**Version:** 2.7.2 (Enterprise IT Edition)  
 **Target Platform:** Windows 10 / Windows 11 (x64 / x86)  
 **Technology Stack:** C# (C# 5.0) • WPF (Windows Presentation Foundation) • XAML • .NET Framework 4.8  
 **Output Architecture:** Standalone Single Binary Executable (`FleetForge.exe`)

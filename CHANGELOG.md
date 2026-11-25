@@ -4,6 +4,31 @@ All notable changes to the FleetForge enterprise workstation deployment suite ar
 
 ---
 
+## [2.7.2] — 2026-11-25
+
+### Added & Certified
+- **Top-Right Minimize to System Tray (`[ ─ ]`):**
+  - Moved the minimize button from the bottom action bar to a sleek icon button (`[ ─ ]`) in the top-right header of `ModalProgressOverlay`, situated right next to the status badge.
+  - Hover tooltip indicates `Minimize to Tray`, allowing one-click background deployment with real-time system tray tooltips and Windows notification updates.
+- **Uncluttered Progress Modal Action Footer:**
+  - Removed the bulky `Minimize to Tray` button from the bottom footer, completely eliminating button collision and overlap between `View Live Logs` and `Finish & Close` / `Stop Install`.
+  - Clean two-column layout preserves full visibility and accessibility of action buttons across all display zoom levels and compact resolutions.
+- **Dynamic Application Theme Styling for Progress Modal:**
+  - Full bidirectional color and styling synchronization with Light and Dark application themes.
+  - Metrics cards, active package banner, download path bar, progress bars, and modal background seamlessly inherit the application theme palette (Midnight Slate in Dark Mode, Clean White / Soft Slate in Light Mode).
+- **Workstation Pre-Installed Application Detection:**
+  - Integrated fast local registry scan (HKLM/HKCU `Uninstall` registry keys and standard Program Files paths) to detect applications already installed on the host workstation.
+  - Renders an `[ Already Installed ]` light-blue badge pill immediately before the `✔ Ready` status badge in the All Applications catalog table for detected software (e.g., Bit Driver Updater, Google Chrome).
+- **Direct Pack Installation from Cards:**
+  - Replaced `Select Pack` button on Quick Setup cards with a direct `Install Pack` action.
+  - Removed the redundant bottom `Install Selected Apps` button in Quick Setup, allowing one-click deployment directly from the pack card.
+- **Interactive HTML Session Audit Reports:**
+  - Clicking `View Log` in the Installation History table now generates and launches an interactive HTML audit report directly in the default web browser, complete with execution timestamps, summary statistics, and color-coded package logs.
+  - Removed the inline execution terminal from the Install History tab to keep the history audit table expansive, uncluttered, and readable.
+- **Streamlined History Management:**
+  - Replaced separate `Refresh` and `Clear History` buttons with a single unified `Delete History` action featuring confirmation dialog and instant UI update.
+- **Version Lock:** Official release locked to **v2.7.2** across all binaries, manifests, setup wizard, uninstaller, documentation, and metadata.
+
 ## [2.7.1] — 2026-11-23
 
 ### Added & Certified

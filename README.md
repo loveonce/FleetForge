@@ -2,7 +2,7 @@
 
 > **Zero-Touch Machine Setup & Enterprise Software Deployment Platform**  
 > An enterprise-grade Windows desktop application and standalone deployment tool designed with modern Fluent UI aesthetics, live Windows theme sync, curated role packs, offline indexing, and dual-mode silent package installation.  
-> **Author & Publisher:** Love Malhotra • [GitHub Repository](https://github.com/loveonce/FleetForge) • **Version 2.7.1**
+> **Author & Publisher:** Love Malhotra • [GitHub Repository](https://github.com/loveonce/FleetForge) • **Version 2.7.2**
 
 ---
 
