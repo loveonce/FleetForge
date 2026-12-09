@@ -25,18 +25,6 @@ using Microsoft.Win32.SafeHandles;
 using WinForms = System.Windows.Forms;
 using WinDrawing = System.Drawing;
 
-[assembly: AssemblyTitle("FleetForge")]
-[assembly: AssemblyDescription("FleetForge - Zero-Touch Machine Setup & Enterprise Software Deployment")]
-[assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Love Malhotra")]
-[assembly: AssemblyProduct("FleetForge")]
-[assembly: AssemblyCopyright("Copyright © 2026 Love Malhotra. All rights reserved.")]
-[assembly: AssemblyTrademark("FleetForge™")]
-[assembly: AssemblyCulture("")]
-[assembly: AssemblyVersion("2.7.2.0")]
-[assembly: AssemblyFileVersion("2.7.2.0")]
-[assembly: AssemblyInformationalVersion("2.7.2")]
-
 namespace FleetForge
 {
     // =========================================================================
@@ -1551,6 +1539,11 @@ namespace FleetForge
                 }
             }
 
+            if (!string.IsNullOrEmpty(val) && val.IndexOf("FleetForge", StringComparison.Ordinal) >= 0)
+            {
+                val = val.Replace("FleetForge", BrandConfig.Current.appName);
+            }
+
             if (args != null && args.Length > 0)
             {
                 try
@@ -1713,7 +1706,9 @@ namespace FleetForge
             autoSyncOnLaunch = true;
             lastSyncTime = "Never";
             lastSyncStatus = "Local Cache";
-            theme = "system";
+            theme = (BrandConfig.Theme != null && !string.IsNullOrEmpty(BrandConfig.Theme.defaultTheme))
+                ? BrandConfig.Theme.defaultTheme
+                : "system";
             silent = true;
             accept_agreements = true;
             tutorialCompleted = false;
@@ -1765,11 +1760,11 @@ namespace FleetForge
 
         public UpdateInfo()
         {
-            version = "2.7.2";
-            versionCode = 272;
+            version = "2.7.3";
+            versionCode = 273;
             buildDate = "2026-11-17";
-            title = "FleetForge v2.7.2 Enterprise IT Edition";
-            company = "Love Malhotra";
+            title = BrandConfig.Current.appName + " v" + BrandConfig.GetAppVersion() + " " + BrandConfig.Current.editionLabel;
+            company = BrandConfig.Current.companyName;
             downloadUrl = AppUrls.UpdateDownloadUrl;
             changelog = new List<string>();
         }
@@ -1790,7 +1785,7 @@ namespace FleetForge
         public AppDeploymentRecord()
         {
             status = "Pending";
-            installMethod = "FleetForge Engine";
+            installMethod = BrandConfig.Current.engineName;
             timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
         }
     }
@@ -1845,7 +1840,7 @@ public class DeploymentSessionState
             try
             {
                 string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                string targetFolder = Path.Combine(localApp, "FleetForge");
+                string targetFolder = Path.Combine(localApp, BrandConfig.Current.installFolderName);
                 if (!Directory.Exists(targetFolder))
                 {
                     try { Directory.CreateDirectory(targetFolder); } catch { }
@@ -1882,7 +1877,7 @@ public class DeploymentSessionState
                     rows.Append(string.Format("<td><strong>{0}</strong></td>", System.Security.SecurityElement.Escape(r.appName ?? r.appId ?? "")));
                     rows.Append(string.Format("<td style=\"font-family:Consolas,monospace;font-size:12px;color:#94A3B8;\">{0}</td>", System.Security.SecurityElement.Escape(r.appId ?? "")));
                     rows.Append(string.Format("<td><span style=\"background:{0};color:{1};padding:3px 8px;border-radius:4px;font-weight:bold;font-size:11px;\">{2}</span></td>", badgeBg, badgeFg, statusText));
-                    rows.Append(string.Format("<td>{0}</td>", System.Security.SecurityElement.Escape(r.installMethod ?? "FleetForge Cloud")));
+                    rows.Append(string.Format("<td>{0}</td>", System.Security.SecurityElement.Escape(r.installMethod ?? (BrandConfig.Current.appName + " Cloud"))));
                     rows.Append(string.Format("<td style=\"font-family:Consolas,monospace;\">{0}</td>", r.exitCode));
                     rows.Append(string.Format("<td>{0:F1}s</td>", r.durationSeconds));
                     rows.Append(string.Format("<td style=\"color:#94A3B8;font-size:11px;\">{0}</td>", System.Security.SecurityElement.Escape(r.timestamp ?? "")));
@@ -1896,7 +1891,7 @@ public class DeploymentSessionState
 <head>
 <meta charset=""UTF-8""/>
 <meta name=""viewport"" content=""width=device-width, initial-scale=1.0""/>
-<title>FleetForge Deployment Report - {0}</title>
+<title>{10} Deployment Report - {0}</title>
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', Roboto, sans-serif; background: #12141A; color: #E2E8F0; padding: 32px 24px; line-height: 1.5; }}
@@ -1918,7 +1913,7 @@ public class DeploymentSessionState
   td {{ padding: 10px 14px; border-bottom: 1px solid #212836; vertical-align: middle; }}
   tr:last-child td {{ border-bottom: none; }}
   tr:hover td {{ background: #1F2532; }}
-  .btn {{ background: #0078D4; color: #FFFFFF; border: none; padding: 8px 16px; border-radius: 4px; font-weight: 600; font-size: 12px; cursor: pointer; text-decoration: none; }}
+  .btn {{ background: {14}; color: #FFFFFF; border: none; padding: 8px 16px; border-radius: 4px; font-weight: 600; font-size: 12px; cursor: pointer; text-decoration: none; }}
   .footer {{ text-align: center; color: #64748B; font-size: 11px; margin-top: 32px; padding-top: 16px; border-top: 1px solid #232938; }}
 </style>
 </head>
@@ -1926,12 +1921,12 @@ public class DeploymentSessionState
 <div class=""container"">
   <div class=""header"">
     <div>
-      <div class=""brand-title"">⚡ FleetForge Machine Deployment Report</div>
+      <div class=""brand-title"">⚡ {10} Machine Deployment Report</div>
       <div class=""brand-sub"">Enterprise Workstation Zero-Touch Provisioning Audit Trail</div>
     </div>
     <div class=""badge-org"">
-      <div style=""color:#5f6d84;font-weight:bold;"">LOVE MALHOTRA</div>
-      <div style=""color:#94A3B8;font-weight:normal;font-size:10px;"">FleetForge v2.7.2 Engine</div>
+      <div style=""color:#5f6d84;font-weight:bold;"">{11}</div>
+      <div style=""color:#94A3B8;font-weight:normal;font-size:10px;"">{10} v{12} Engine</div>
     </div>
   </div>
 
@@ -1949,7 +1944,7 @@ public class DeploymentSessionState
       <div class=""stat-lbl"">Failed / Stopped</div>
     </div>
     <div class=""stat-card"">
-      <div class=""stat-val"" style=""color:#38BDF8;"">{4:F0}%</div>
+      <div class=""stat-val"" style=""color:{15};"">{4:F0}%</div>
       <div class=""stat-lbl"">Compliance Rate</div>
     </div>
   </div>
@@ -1994,7 +1989,7 @@ public class DeploymentSessionState
   </div>
 
   <div class=""footer"">
-    FleetForge Enterprise Deployment Platform • Love Malhotra • All rights reserved.
+    {10} Enterprise Deployment Platform • {13} • All rights reserved.
   </div>
 </div>
 </body>
@@ -2008,7 +2003,13 @@ public class DeploymentSessionState
                     Environment.UserName,
                     Environment.OSVersion.VersionString,
                     session.startTime,
-                    rows.ToString());
+                    rows.ToString(),
+                    System.Security.SecurityElement.Escape(BrandConfig.Current.appName),
+                    System.Security.SecurityElement.Escape(BrandConfig.Current.companyUpper),
+                    System.Security.SecurityElement.Escape(BrandConfig.GetAppVersion()),
+                    System.Security.SecurityElement.Escape(BrandConfig.Current.companyName),
+                    BrandConfig.SetupAccentHex,
+                    BrandConfig.AccentVividHex);
 
                 File.WriteAllText(filePath, html, Encoding.UTF8);
                 return filePath;
@@ -2024,7 +2025,7 @@ public class DeploymentSessionState
             try
             {
                 string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                string targetFolder = Path.Combine(localApp, "FleetForge");
+                string targetFolder = Path.Combine(localApp, BrandConfig.Current.installFolderName);
                 if (!Directory.Exists(targetFolder))
                 {
                     try { Directory.CreateDirectory(targetFolder); } catch { }
@@ -2092,10 +2093,28 @@ public class DeploymentSessionState
             };
 
             bool isLight = MainWindow.IsWindowsLightTheme();
+            if (BrandConfig.Theme != null)
+            {
+                if (string.Equals(BrandConfig.Theme.defaultTheme, "light", StringComparison.OrdinalIgnoreCase)) isLight = true;
+                else if (string.Equals(BrandConfig.Theme.defaultTheme, "dark", StringComparison.OrdinalIgnoreCase)) isLight = false;
+            }
             Color accentColor = MainWindow.GetWindowsAccentColor();
             SolidColorBrush accentBrush = new SolidColorBrush(accentColor);
             SolidColorBrush accentVividBrush;
-            if (isLight)
+            if (!string.Equals(BrandConfig.PrimaryHex, "#0066FF", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    accentColor = (Color)ColorConverter.ConvertFromString(BrandConfig.PrimaryHex);
+                    accentBrush = new SolidColorBrush(accentColor);
+                    accentVividBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(BrandConfig.AccentVividHex));
+                }
+                catch
+                {
+                    accentVividBrush = accentBrush;
+                }
+            }
+            else if (isLight)
             {
                 accentVividBrush = accentBrush;
             }
@@ -2258,26 +2277,29 @@ public class DeploymentSessionState
             logoBorder.Child = logoGrid;
             brandStack.Children.Add(logoBorder);
 
-            // Title Line: FLEET + FORGE + v2.7.2
+            // Title Line: FLEET + FORGE + v2.7.3
             StackPanel titleLine = new StackPanel();
             titleLine.Orientation = Orientation.Horizontal;
             titleLine.HorizontalAlignment = HorizontalAlignment.Center;
 
             TextBlock txtFleet = new TextBlock();
-            txtFleet.Text = "FLEET";
+            txtFleet.Text = BrandConfig.Current.appNamePart1 ?? BrandConfig.Current.appName.ToUpperInvariant();
             txtFleet.FontSize = 23;
             txtFleet.FontWeight = FontWeights.Bold;
             txtFleet.FontFamily = new FontFamily("Segoe UI Variable Display, Segoe UI Variable, Segoe UI");
             txtFleet.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(isLight ? "#0F172A" : "#FFFFFF"));
             titleLine.Children.Add(txtFleet);
 
-            TextBlock txtForge = new TextBlock();
-            txtForge.Text = "FORGE";
-            txtForge.FontSize = 23;
-            txtForge.FontWeight = FontWeights.Bold;
-            txtForge.FontFamily = new FontFamily("Segoe UI Variable Display, Segoe UI Variable, Segoe UI");
-            txtForge.Foreground = accentVividBrush;
-            titleLine.Children.Add(txtForge);
+            if (!string.IsNullOrEmpty(BrandConfig.Current.appNamePart2))
+            {
+                TextBlock txtForge = new TextBlock();
+                txtForge.Text = BrandConfig.Current.appNamePart2;
+                txtForge.FontSize = 23;
+                txtForge.FontWeight = FontWeights.Bold;
+                txtForge.FontFamily = new FontFamily("Segoe UI Variable Display, Segoe UI Variable, Segoe UI");
+                txtForge.Foreground = accentVividBrush;
+                titleLine.Children.Add(txtForge);
+            }
 
             Border verBadge = new Border();
             verBadge.BorderThickness = new Thickness(1);
@@ -2289,7 +2311,7 @@ public class DeploymentSessionState
             verBadge.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(isLight ? "#CBD5E1" : "#3E3E46"));
 
             TextBlock txtVer = new TextBlock();
-            txtVer.Text = "v2.7.2";
+            txtVer.Text = "v" + BrandConfig.GetAppVersion();
             txtVer.FontSize = 10;
             txtVer.FontWeight = FontWeights.Bold;
             txtVer.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(isLight ? "#475569" : "#A1A1AA"));
@@ -2302,6 +2324,10 @@ public class DeploymentSessionState
             desLine.Orientation = Orientation.Horizontal;
             desLine.HorizontalAlignment = HorizontalAlignment.Center;
             desLine.Margin = new Thickness(0, 3, 0, 0);
+            if (BrandConfig.Theme.showSidebarFooterCompany.HasValue && !BrandConfig.Theme.showSidebarFooterCompany.Value)
+            {
+                desLine.Visibility = Visibility.Collapsed;
+            }
 
             TextBlock txtDes1 = new TextBlock();
             txtDes1.Text = "Designed & Developed by ";
@@ -2310,7 +2336,7 @@ public class DeploymentSessionState
             desLine.Children.Add(txtDes1);
 
             TextBlock txtDes2 = new TextBlock();
-            txtDes2.Text = "Love Malhotra";
+            txtDes2.Text = BrandConfig.Current.companyName;
             txtDes2.FontSize = 11;
             txtDes2.FontWeight = FontWeights.SemiBold;
             txtDes2.Foreground = accentVividBrush;
@@ -2328,7 +2354,7 @@ public class DeploymentSessionState
             labelGrid.Margin = new Thickness(0, 0, 0, 6);
 
             txtStatus = new TextBlock();
-            txtStatus.Text = "Initializing FleetForge runtime...";
+            txtStatus.Text = "Initializing " + BrandConfig.Current.appName + " runtime...";
             txtStatus.FontSize = 11.5;
             txtStatus.FontWeight = FontWeights.SemiBold;
             txtStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(isLight ? "#0F172A" : "#E2E8F0"));
@@ -2372,7 +2398,7 @@ public class DeploymentSessionState
 
             // 3. Footer tag
             TextBlock txtFooter = new TextBlock();
-            txtFooter.Text = "Windows 11 Edition • Fast Enterprise Deployment";
+            txtFooter.Text = BrandConfig.Current.splashFooterText;
             txtFooter.FontSize = 10;
             txtFooter.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(isLight ? "#94A3B8" : "#71717A"));
             txtFooter.HorizontalAlignment = HorizontalAlignment.Center;
@@ -2460,11 +2486,11 @@ public class DeploymentSessionState
             });
 
             string[] steps = new string[] {
-                "Initializing FleetForge runtime...",
-                "Initializing FleetForge Package Delivery Engine...",
+                "Initializing " + BrandConfig.Current.appName + " runtime...",
+                "Initializing " + BrandConfig.Current.deliveryMethodName + "...",
                 "Indexing enterprise catalog (16,349 packages)...",
                 "Synchronizing live Windows environment theme...",
-                "Ready! Launching FleetForge..."
+                "Ready! Launching " + BrandConfig.Current.appName + "..."
             };
             int[] percents = new int[] { 25, 50, 75, 90, 100 };
 
@@ -2603,11 +2629,11 @@ public class DeploymentSessionState
 
                 if (targetHwnd == IntPtr.Zero)
                 {
-                    targetHwnd = FindWindow(null, "FleetForge — Zero-Touch Machine Setup & Enterprise Software Deployment");
+                    targetHwnd = FindWindow(null, BrandConfig.Current.appName + " — " + BrandConfig.Current.appTagline);
                 }
                 if (targetHwnd == IntPtr.Zero)
                 {
-                    targetHwnd = FindWindow(null, "FleetForge");
+                    targetHwnd = FindWindow(null, BrandConfig.Current.appName);
                 }
 
                 if (targetHwnd != IntPtr.Zero)
@@ -2657,12 +2683,12 @@ public class DeploymentSessionState
         {
             Console.WriteLine();
             Console.WriteLine("================================================================================");
-            Console.WriteLine("  FleetForge — Zero-Touch Machine Setup & Enterprise Software Deployment");
-            Console.WriteLine("  Love Malhotra • Windows 11 Automated Workstation Provisioning");
+            Console.WriteLine("  " + BrandConfig.Current.appName + " — " + BrandConfig.Current.appTagline);
+            Console.WriteLine("  " + BrandConfig.Current.companyName + " • Windows 11 Automated Workstation Provisioning");
             Console.WriteLine("================================================================================");
             Console.WriteLine();
             Console.WriteLine("Usage:");
-            Console.WriteLine("  FleetForge.exe [options]");
+            Console.WriteLine("  " + BrandConfig.Current.exeName + ".exe [options]");
             Console.WriteLine();
             Console.WriteLine("Options:");
             Console.WriteLine("  --role <role_id>     Deploy all software defined in the specified role environment");
@@ -2676,10 +2702,10 @@ public class DeploymentSessionState
             Console.WriteLine("  --help, -h, /?       Show this command-line reference and exit");
             Console.WriteLine();
             Console.WriteLine("Examples:");
-            Console.WriteLine("  FleetForge.exe --role developer --silent");
-            Console.WriteLine("  FleetForge.exe --apps Google.Chrome,Git.Git,Microsoft.VisualStudioCode --silent");
-            Console.WriteLine("  FleetForge.exe --resume --silent --timeout 15");
-            Console.WriteLine("  FleetForge.exe --role enterprise --report C:\\DeployLogs\\WorkstationAudit.html");
+            Console.WriteLine("  " + BrandConfig.Current.exeName + ".exe --role developer --silent");
+            Console.WriteLine("  " + BrandConfig.Current.exeName + ".exe --apps Google.Chrome,Git.Git,Microsoft.VisualStudioCode --silent");
+            Console.WriteLine("  " + BrandConfig.Current.exeName + ".exe --resume --silent --timeout 15");
+            Console.WriteLine("  " + BrandConfig.Current.exeName + ".exe --role enterprise --report C:\\DeployLogs\\WorkstationAudit.html");
             Console.WriteLine();
         }
 
@@ -2687,8 +2713,8 @@ public class DeploymentSessionState
         {
             Console.WriteLine();
             Console.WriteLine("================================================================================");
-            Console.WriteLine("  FleetForge Enterprise CLI Provisioning Engine v2.7.2");
-            Console.WriteLine("  Love Malhotra • Windows 11 Automated Deployment");
+            Console.WriteLine("  " + BrandConfig.Current.appName + " Enterprise CLI Provisioning Engine v" + BrandConfig.GetAppVersion());
+            Console.WriteLine("  " + BrandConfig.Current.companyName + " • Windows 11 Automated Deployment");
             Console.WriteLine("================================================================================");
             Console.WriteLine();
 
@@ -2985,7 +3011,7 @@ public class DeploymentSessionState
                 {
                     Console.ForegroundColor = ConsoleColor.Yellow;
                     Console.WriteLine("[INFO] No role or application list specified. Use --role <id> or --apps <list>.");
-                    Console.WriteLine("Run 'FleetForge.exe --help' for command syntax.");
+                    Console.WriteLine("Run '" + BrandConfig.Current.exeName + ".exe --help' for command syntax.");
                     Console.ResetColor();
                     return 0;
                 }
@@ -3023,7 +3049,7 @@ public class DeploymentSessionState
             catch { }
 
             string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string appDataDir = Path.Combine(localApp, "FleetForge");
+            string appDataDir = Path.Combine(localApp, BrandConfig.Current.installFolderName);
             if (!Directory.Exists(appDataDir)) { try { Directory.CreateDirectory(appDataDir); } catch { } }
             string logFilePath = Path.Combine(appDataDir, "install-log.txt");
 
@@ -3077,7 +3103,7 @@ public class DeploymentSessionState
                     rec.installMethod = "Direct Cloud Delivery";
                     string targetExeName = Regex.Replace(app.name, @"[^\w]", "_") + (app.downloadUrl.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) ? ".msi" : ".exe");
 
-                    string downloadDir = Path.Combine(Path.GetTempPath(), "FleetForgeDownloads");
+                    string downloadDir = Path.Combine(Path.GetTempPath(), BrandConfig.Current.tempDownloadFolderName);
                     try { if (!Directory.Exists(downloadDir)) Directory.CreateDirectory(downloadDir); } catch { }
                     string downloadTarget = Path.Combine(downloadDir, targetExeName);
 
@@ -3087,7 +3113,7 @@ public class DeploymentSessionState
                         using (WebClient wc = new WebClient())
                         {
                             wc.Encoding = Encoding.UTF8;
-                            wc.Headers.Add("User-Agent", "FleetForge-Delivery-Engine/2.7.2");
+                            wc.Headers.Add("User-Agent", BrandConfig.GetUserAgentString("Delivery-Engine"));
                             wc.DownloadFile(directUrl, downloadTarget);
                         }
 
@@ -3202,7 +3228,7 @@ public class DeploymentSessionState
                                 }
 
                                 rec.durationSeconds = (DateTime.Now - startPkg).TotalSeconds;
-                                rec.installMethod = "FleetForge Engine";
+                                rec.installMethod = BrandConfig.Current.engineName;
 
                                 if (timedOut)
                                 {
@@ -3312,6 +3338,7 @@ public class DeploymentSessionState
             try
             {
                 string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+                BrandConfig.Initialize(baseDir);
                 AppUrls.Initialize(baseDir);
 
                 if (args != null && args.Length > 0)
@@ -3351,7 +3378,10 @@ public class DeploymentSessionState
 
                 // Single Instance Application Check (GUI Mode)
                 bool isFirstInstance;
-                singleInstanceMutex = new Mutex(true, "Local\\FleetForge_SingleInstance_LoveMalhotra", out isFirstInstance);
+                string safeMutex = !string.IsNullOrEmpty(BrandConfig.Current.mutexName)
+                    ? BrandConfig.Current.mutexName
+                    : "FleetForge_SingleInstance_LoveMalhotra";
+                singleInstanceMutex = new Mutex(true, "Local\\" + safeMutex, out isFirstInstance);
                 if (!isFirstInstance)
                 {
                     BringExistingInstanceToFront();
@@ -3378,7 +3408,7 @@ public class DeploymentSessionState
                         if (splash != null) splash.Close();
                         MessageBox.Show(
                             "Error during window initialization:\n\n" + ex.Message + "\n\n" + ex.StackTrace,
-                            "FleetForge Startup Error",
+                            BrandConfig.Current.appName + " Startup Error",
                             MessageBoxButton.OK,
                             MessageBoxImage.Error);
                         Application.Current.Shutdown();
@@ -3392,7 +3422,7 @@ public class DeploymentSessionState
             {
                 MessageBox.Show(
                     "Fatal Startup Error:\n\n" + ex.Message + "\n\n" + ex.StackTrace,
-                    "FleetForge Startup Error",
+                    BrandConfig.Current.appName + " Startup Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
@@ -3458,7 +3488,7 @@ public class DeploymentSessionState
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(10),
                 Cursor = Cursors.Hand,
-                ToolTip = "Click to restore FleetForge",
+                ToolTip = "Click to restore " + BrandConfig.Current.appName,
                 Effect = new DropShadowEffect
                 {
                     Color = System.Windows.Media.Colors.Black,
@@ -3496,7 +3526,7 @@ public class DeploymentSessionState
 
             TextBlock txtBrand = new TextBlock
             {
-                Text = "FleetForge",
+                Text = BrandConfig.Current.appName,
                 FontSize = 12,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = textBrush,
@@ -3689,8 +3719,8 @@ public class DeploymentSessionState
 
     public class MainWindow : Window
     {
-        public const string CurrentAppVersion = "2.7.2";
-        public const int CurrentAppVersionCode = 272;
+        public static string CurrentAppVersion { get { return BrandConfig.GetAppVersion(); } }
+        public static int CurrentAppVersionCode { get { return ParseCompactVersionCode(BrandConfig.GetAppVersion()); } }
 
         private string appDir;
         private string configPath;
@@ -3844,15 +3874,19 @@ public class DeploymentSessionState
             try
             {
                 _trayIcon = new WinForms.NotifyIcon();
-                _trayIcon.Text = "FleetForge — Ready";
+                _trayIcon.Text = BrandConfig.Current.appName + " — Ready";
 
                 WinDrawing.Icon appIco = null;
                 try
                 {
                     var asm = Assembly.GetExecutingAssembly();
-                    using (Stream s = asm.GetManifestResourceStream("appicon.ico"))
+                    string iconResName = BrandConfig.Assets.appIcon;
+                    Stream s = !string.IsNullOrEmpty(iconResName) ? asm.GetManifestResourceStream(iconResName) : null;
+                    if (s == null && !string.Equals(iconResName, "appicon.ico", StringComparison.OrdinalIgnoreCase))
+                        s = asm.GetManifestResourceStream("appicon.ico");
+                    if (s != null)
                     {
-                        if (s != null) appIco = new WinDrawing.Icon(s);
+                        using (s) { appIco = new WinDrawing.Icon(s); }
                     }
                 }
                 catch { }
@@ -3872,7 +3906,7 @@ public class DeploymentSessionState
 
                 WinForms.ContextMenu menu = new WinForms.ContextMenu();
 
-                WinForms.MenuItem openItem = new WinForms.MenuItem("Open FleetForge", delegate {
+                WinForms.MenuItem openItem = new WinForms.MenuItem("Open " + BrandConfig.Current.appName, delegate {
                     Dispatcher.Invoke(new Action(RestoreFromTray));
                 });
                 openItem.DefaultItem = true;
@@ -3886,7 +3920,7 @@ public class DeploymentSessionState
 
                 menu.MenuItems.Add(new WinForms.MenuItem("-"));
 
-                WinForms.MenuItem exitItem = new WinForms.MenuItem("Exit FleetForge", delegate {
+                WinForms.MenuItem exitItem = new WinForms.MenuItem("Exit " + BrandConfig.Current.appName, delegate {
                     Dispatcher.Invoke(new Action(ExitApplicationFromTray));
                 });
                 menu.MenuItems.Add(exitItem);
@@ -3970,8 +4004,8 @@ public class DeploymentSessionState
             {
                 RestoreFromTray();
                 MessageBoxResult mbr = MessageBox.Show(
-                    "Software installation is currently running.\n\nAre you sure you want to cancel the installation and exit FleetForge?",
-                    "Exit FleetForge",
+                    "Software installation is currently running.\n\nAre you sure you want to cancel the installation and exit " + BrandConfig.Current.appName + "?",
+                    "Exit " + BrandConfig.Current.appName,
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question);
                 if (mbr != MessageBoxResult.Yes) return;
@@ -4008,8 +4042,8 @@ public class DeploymentSessionState
             if (isInstallRunning)
             {
                 MessageBoxResult mbr = MessageBox.Show(
-                    "Software installation is currently running in background.\n\n• Click YES to minimize to the System Tray and continue setup.\n• Click NO to stop installation and exit.\n• Click CANCEL to stay in FleetForge.",
-                    "Installation in Progress — FleetForge",
+                    "Software installation is currently running in background.\n\n• Click YES to minimize to the System Tray and continue setup.\n• Click NO to stop installation and exit.\n• Click CANCEL to stay in " + BrandConfig.Current.appName + ".",
+                    "Installation in Progress — " + BrandConfig.Current.appName,
                     MessageBoxButton.YesNoCancel,
                     MessageBoxImage.Question);
 
@@ -4068,8 +4102,9 @@ public class DeploymentSessionState
 
                     if (_trayIcon != null)
                     {
-                        string shortTitle = (title != null && title.Length > 28) ? title.Substring(0, 25) + "..." : (title ?? "FleetForge");
-                        string trayTip = "FleetForge: " + shortTitle + " (" + percent + "%)";
+                        string appBrand = BrandConfig.Current.appName;
+                        string shortTitle = (title != null && title.Length > 28) ? title.Substring(0, 25) + "..." : (title ?? appBrand);
+                        string trayTip = appBrand + ": " + shortTitle + " (" + percent + "%)";
                         if (trayTip.Length > 63) trayTip = trayTip.Substring(0, 63);
                         _trayIcon.Text = trayTip;
 
@@ -4361,6 +4396,10 @@ public class DeploymentSessionState
         private Border borderGroupDesc;
         private Border borderModalSearchBox;
         private TextBox txtModalAppSearch;
+        private Border borderModalCreateFilterBar;
+        private Button btnModalCreateCatAll;
+        private Button btnModalCreateCatInstalled;
+        private Button btnModalCreateCatAvailable;
         private Button btnModalFilterTabAll;
         private Button btnModalFilterTabSelected;
         private Border borderModalTableHeader;
@@ -4590,6 +4629,9 @@ public class DeploymentSessionState
         private List<AppModel> modalUnselectedApps = new List<AppModel>();
         private int modalUnselectedRenderedCount = 0;
         private bool modalShowSelectedOnly = false;
+        private string modalCreateCategoryFilter = "all";
+        private bool isUpdatingModalSelection = false;
+        private bool isSuppressingModalSearch = false;
         private string activeCategory = "all";
         private string activeRoleId = "recommended";
         private string currentEditingGroupId = null;
@@ -4655,9 +4697,15 @@ public class DeploymentSessionState
             try
             {
                 var asm = Assembly.GetExecutingAssembly();
-                using (Stream s = asm.GetManifestResourceStream("appicon.ico"))
+                string resIcon = BrandConfig.Assets.appIcon;
+                Stream s = !string.IsNullOrEmpty(resIcon) ? asm.GetManifestResourceStream(resIcon) : null;
+                if (s == null && !string.Equals(resIcon, "appicon.ico", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (s != null)
+                    s = asm.GetManifestResourceStream("appicon.ico");
+                }
+                if (s != null)
+                {
+                    using (s)
                     {
                         var decoder = new IconBitmapDecoder(s, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
                         if (decoder.Frames.Count > 0)
@@ -4679,13 +4727,15 @@ public class DeploymentSessionState
             try
             {
                 string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+                string iconFile = !string.IsNullOrEmpty(BrandConfig.Assets.appIcon) ? BrandConfig.Assets.appIcon : "appicon.ico";
                 string[] candidates = new string[] {
+                    Path.Combine(baseDir, "assets", iconFile),
+                    Path.Combine(baseDir, iconFile),
+                    Path.Combine(baseDir, "src", "assets", iconFile),
+                    Path.Combine(baseDir, "src", iconFile),
                     Path.Combine(baseDir, "src", "assets", "appicon.ico"),
-                    Path.Combine(baseDir, "src", "appicon.ico"),
                     Path.Combine(baseDir, "assets", "appicon.ico"),
-                    Path.Combine(baseDir, "appicon.ico"),
-                    Path.Combine(baseDir, "..", "src", "assets", "appicon.ico"),
-                    Path.Combine(baseDir, "..", "src", "appicon.ico")
+                    Path.Combine(baseDir, "appicon.ico")
                 };
                 foreach (string candidate in candidates)
                 {
@@ -4749,7 +4799,7 @@ public class DeploymentSessionState
 
             // 3. AppData Local Directory for all runtime logs, error logs, and session data
             string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string appDataFolder = Path.Combine(localAppData, "FleetForge");
+            string appDataFolder = Path.Combine(localAppData, BrandConfig.Current.installFolderName);
             if (!Directory.Exists(appDataFolder))
             {
                 try { Directory.CreateDirectory(appDataFolder); } catch { }
@@ -4862,7 +4912,8 @@ public class DeploymentSessionState
                     }
                 }
 
-                string localPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "src", "assets", resourceName);
+                string localPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "assets", resourceName);
+                if (!File.Exists(localPath)) localPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "src", "assets", resourceName);
                 if (!File.Exists(localPath)) localPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, resourceName);
                 if (File.Exists(localPath))
                 {
@@ -5025,9 +5076,133 @@ public class DeploymentSessionState
             UpdateHeaderCount();
         }
 
+        private string BrandPrimary { get { return BrandConfig.PrimaryHex; } }
+        private string BrandAccentVivid { get { return BrandConfig.AccentVividHex; } }
+        private string BrandSetupAccent { get { return BrandConfig.SetupAccentHex; } }
+
+        private static string ApplyBrandXamlDefaults(string xaml)
+        {
+            if (string.IsNullOrEmpty(xaml)) return xaml;
+            BrandConfigModel b = BrandConfig.Current;
+            BrandThemeConfig t = BrandConfig.Theme;
+            string s = xaml;
+
+            if (!string.Equals(BrandConfig.PrimaryHex, "#0066FF", StringComparison.OrdinalIgnoreCase))
+            {
+                s = s.Replace("#0066FF", BrandConfig.PrimaryHex);
+            }
+            if (!string.Equals(BrandConfig.SetupAccentHex, "#0078D4", StringComparison.OrdinalIgnoreCase))
+            {
+                s = s.Replace("#0078D4", BrandConfig.SetupAccentHex);
+                s = s.Replace("#005FB8", BrandConfig.SetupAccentHex);
+                s = s.Replace("#0067C0", BrandConfig.SetupAccentHex);
+                s = s.Replace("#0284C7", BrandConfig.SetupAccentHex);
+            }
+            if (!string.Equals(BrandConfig.AccentVividHex, "#38BDF8", StringComparison.OrdinalIgnoreCase))
+            {
+                s = s.Replace("#38BDF8", BrandConfig.AccentVividHex);
+            }
+            if (!string.Equals(BrandConfig.PrimaryHoverHex, "#0052CC", StringComparison.OrdinalIgnoreCase))
+            {
+                s = s.Replace("#0052CC", BrandConfig.PrimaryHoverHex);
+            }
+            if (t != null && !string.IsNullOrEmpty(t.fontFamily) &&
+                !string.Equals(t.fontFamily, "Segoe UI Variable Text, Segoe UI Variable, Segoe UI, sans-serif", StringComparison.OrdinalIgnoreCase))
+            {
+                s = s.Replace("Segoe UI Variable Text, Segoe UI Variable, Segoe UI, sans-serif", t.fontFamily);
+            }
+            if (t != null && t.buttonCornerRadius > 0 && t.buttonCornerRadius != 8)
+            {
+                s = s.Replace("Value=\"8,8,8,8\"", "Value=\"" + t.buttonCornerRadius + "\"");
+                s = s.Replace("CornerRadius=\"8\"", "CornerRadius=\"" + t.buttonCornerRadius + "\"");
+            }
+            if (!string.IsNullOrEmpty(b.tempDownloadFolderName))
+            {
+                s = s.Replace("FleetForgeDownloads", b.tempDownloadFolderName);
+            }
+            return s;
+        }
+
+        private void ApplyBrandBranding(Grid root)
+        {
+            BrandConfigModel b = BrandConfig.Current;
+            BrandThemeConfig t = BrandConfig.Theme;
+            string ver = BrandConfig.GetAppVersion();
+
+            if (txtBrandTitle != null) txtBrandTitle.Text = b.appName;
+            if (txtSidebarFooterBy != null) txtSidebarFooterBy.Text = b.sidebarFooterPrefix;
+            if (txtSidebarFooterCompany != null) txtSidebarFooterCompany.Text = b.companyUpper;
+            if (stackSidebarFooter != null)
+            {
+                stackSidebarFooter.ToolTip = b.appName + " by " + b.companyName;
+                if (t.showSidebarFooterCompany.HasValue && !t.showSidebarFooterCompany.Value)
+                {
+                    stackSidebarFooter.Visibility = Visibility.Collapsed;
+                }
+            }
+
+            if (imgHeroMascot != null && t.showHeroMascot.HasValue && !t.showHeroMascot.Value)
+            {
+                imgHeroMascot.Visibility = Visibility.Collapsed;
+            }
+            if (t.showWizardSteps.HasValue && !t.showWizardSteps.Value)
+            {
+                if (borderWizardStep1 != null && borderWizardStep1.Parent is FrameworkElement)
+                {
+                    DependencyObject p1 = borderWizardStep1.Parent;
+                    FrameworkElement fe = p1 as FrameworkElement;
+                    if (fe != null && fe.Parent is Grid)
+                    {
+                        ((Grid)fe.Parent).Visibility = Visibility.Collapsed;
+                    }
+                }
+            }
+
+            if (txtAppVersion != null) txtAppVersion.Text = "v" + ver;
+            if (txtModalUpdatesTitle != null) txtModalUpdatesTitle.Text = b.appName + " Update Center";
+            if (txtUpdateDetail != null) txtUpdateDetail.Text = b.appName + " v" + ver + " (" + b.editionLabel + " • " + b.companyName + ") is up to date.";
+            if (txtModalSettingsTitle != null) txtModalSettingsTitle.Text = b.appName + " Settings";
+
+            if (txtModalAboutTitle != null) txtModalAboutTitle.Text = "About " + b.appName;
+            if (txtAboutFleet != null) txtAboutFleet.Text = !string.IsNullOrEmpty(b.appNamePart1) ? b.appNamePart1 : b.appName.ToUpperInvariant();
+            if (txtAboutForge != null)
+            {
+                txtAboutForge.Text = b.appNamePart2 ?? "";
+                txtAboutForge.Visibility = string.IsNullOrEmpty(txtAboutForge.Text) ? Visibility.Collapsed : Visibility.Visible;
+            }
+            if (txtAboutTagline != null) txtAboutTagline.Text = b.appShortTagline;
+            if (txtAboutCompany != null) txtAboutCompany.Text = b.companyName;
+            if (txtAboutEdition != null) txtAboutEdition.Text = "v" + ver + " • " + b.aboutEditionSuffix;
+            if (txtAboutBioText != null) txtAboutBioText.Text = b.welcomeDescription;
+            if (txtSpecOrgVal != null) txtSpecOrgVal.Text = b.companyName;
+            if (txtSpecEngVal != null) txtSpecEngVal.Text = b.engineName + " v" + ver;
+            if (txtSpecLibVal != null) txtSpecLibVal.Text = b.catalogLibraryName;
+            if (txtSpecChanVal != null) txtSpecChanVal.Text = b.updateChannelLabel;
+            if (txtSpecLicVal != null) txtSpecLicVal.Text = b.licenseLabel;
+            if (txtAboutCopyright != null) txtAboutCopyright.Text = b.copyrightText;
+
+            if (txtModalTutorialTitle != null) txtModalTutorialTitle.Text = "Welcome to " + b.appName + "!";
+            if (txtTutStep1HeroDesc != null)
+            {
+                txtTutStep1HeroDesc.Text = "No more downloading installers one by one, clicking 'Next, Next, Next', or worrying about fake download buttons. " + b.appName + " downloads and installs all your favorite programs safely in 1 click.";
+            }
+            if (txtTutStep2Box3Desc != null)
+            {
+                txtTutStep2Box3Desc.Text = "Hit the big Install button at the bottom. " + b.appName + " downloads and installs everything automatically. Grab a cup of tea!";
+            }
+
+            if (root != null)
+            {
+                TextBlock txtFallbackAbout = (TextBlock)root.FindName("TxtFallbackAbout");
+                TextBlock txtFallbackBrand = (TextBlock)root.FindName("TxtFallbackBrand");
+                if (txtFallbackAbout != null) txtFallbackAbout.Foreground = HexBrush(BrandSetupAccent);
+                if (txtFallbackBrand != null) txtFallbackBrand.Foreground = HexBrush(BrandSetupAccent);
+            }
+        }
+
         private void InitializeWindow()
         {
-            this.Title = "FleetForge — Zero-Touch Machine Setup & Enterprise Software Deployment";
+            this.Title = BrandConfig.Current.appName + " — " + BrandConfig.Current.appTagline;
 
             // Dynamic Desktop Resolution Adaptation
             Rect wa = SystemParameters.WorkArea;
@@ -5050,7 +5225,10 @@ public class DeploymentSessionState
             this.WindowState = WindowState.Maximized;
             this.Background = HexBrush("#202020");
             this.Foreground = HexBrush("#FFFFFF");
-            this.FontFamily = new System.Windows.Media.FontFamily("Segoe UI Variable Text, Segoe UI Variable, Segoe UI, sans-serif");
+            string brandFont = (BrandConfig.Theme != null && !string.IsNullOrEmpty(BrandConfig.Theme.fontFamily))
+                ? BrandConfig.Theme.fontFamily
+                : "Segoe UI Variable Text, Segoe UI Variable, Segoe UI, sans-serif";
+            this.FontFamily = new System.Windows.Media.FontFamily(brandFont);
 
             try
             {
@@ -5757,6 +5935,7 @@ public class DeploymentSessionState
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height=""Auto""/> <!-- Top Table Header Bar (like All Apps) -->
+                            <RowDefinition Height=""Auto""/> <!-- 2-Category Filter Bar (Create New Pack) -->
                             <RowDefinition Height=""*""/>    <!-- Scrollable Apps List -->
                         </Grid.RowDefinitions>
 
@@ -5776,7 +5955,19 @@ public class DeploymentSessionState
                             </Grid>
                         </Border>
 
-                        <ScrollViewer x:Name=""ModalAppsScrollViewer"" Grid.Row=""1"" VerticalScrollBarVisibility=""Auto"" HorizontalScrollBarVisibility=""Disabled"">
+                        <!-- 2-Category Filter Bar (Shown in Create New Pack Mode) -->
+                        <Border x:Name=""BorderModalCreateFilterBar"" Grid.Row=""1"" Margin=""0,0,0,8"" Padding=""2,2,2,8"" BorderThickness=""0,0,0,1"" BorderBrush=""#F1F5F9"" Visibility=""Collapsed"">
+                            <WrapPanel Orientation=""Horizontal"" VerticalAlignment=""Center"">
+                                <Button x:Name=""BtnModalCreateCatAll"" Content=""All Software (0)"" Padding=""12,5"" Margin=""0,0,8,0""
+                                        Background=""#0066FF"" Foreground=""#FFFFFF"" BorderThickness=""0"" FontWeight=""SemiBold"" FontSize=""11.5"" Cursor=""Hand""/>
+                                <Button x:Name=""BtnModalCreateCatInstalled"" Content=""💻 Already Installed on PC (0)"" Padding=""12,5"" Margin=""0,0,8,0""
+                                        Background=""#F8FAFC"" Foreground=""#334155"" BorderBrush=""#CBD5E1"" BorderThickness=""1"" FontWeight=""SemiBold"" FontSize=""11.5"" Cursor=""Hand""/>
+                                <Button x:Name=""BtnModalCreateCatAvailable"" Content=""📦 Available Software (0)"" Padding=""12,5""
+                                        Background=""#F8FAFC"" Foreground=""#334155"" BorderBrush=""#CBD5E1"" BorderThickness=""1"" FontWeight=""SemiBold"" FontSize=""11.5"" Cursor=""Hand""/>
+                            </WrapPanel>
+                        </Border>
+
+                        <ScrollViewer x:Name=""ModalAppsScrollViewer"" Grid.Row=""2"" VerticalScrollBarVisibility=""Auto"" HorizontalScrollBarVisibility=""Disabled"">
                             <StackPanel x:Name=""ModalAppsContainer""/>
                         </ScrollViewer>
                     </Grid>
@@ -5957,7 +6148,7 @@ public class DeploymentSessionState
                         </Border>
                         <StackPanel Grid.Column=""1"" VerticalAlignment=""Center"">
                             <TextBlock x:Name=""TxtUpdateTitle"" Text=""You are running the latest version!"" FontSize=""14"" FontWeight=""Bold"" Foreground=""#34D399""/>
-                            <TextBlock x:Name=""TxtUpdateDetail"" Text=""FleetForge v2.7.2 (Enterprise IT Edition • Love Malhotra) is up to date."" FontSize=""11.5"" Foreground=""#94A3B8"" Margin=""0,3,0,0""/>
+                            <TextBlock x:Name=""TxtUpdateDetail"" Text=""FleetForge v2.7.3 (Enterprise IT Edition • Love Malhotra) is up to date."" FontSize=""11.5"" Foreground=""#94A3B8"" Margin=""0,3,0,0""/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -6125,7 +6316,7 @@ public class DeploymentSessionState
                             <TextBlock x:Name=""TxtAboutCompany"" Text=""Love Malhotra"" FontSize=""10.5"" FontWeight=""Bold"" Foreground=""#5f6d84""/>
                         </Border>
                         <Border x:Name=""BadgeAboutEdition"" Background=""#1E293B"" CornerRadius=""5"" Padding=""8,3"" BorderThickness=""1"" BorderBrush=""#334155"">
-                            <TextBlock x:Name=""TxtAboutEdition"" Text=""v2.7.2 • Personal &amp; Work Edition"" FontSize=""10.5"" FontWeight=""Bold"" Foreground=""#94A3B8""/>
+                            <TextBlock x:Name=""TxtAboutEdition"" Text=""v2.7.3 • Personal &amp; Work Edition"" FontSize=""10.5"" FontWeight=""Bold"" Foreground=""#94A3B8""/>
                         </Border>
                     </StackPanel>
                 </StackPanel>
@@ -6148,7 +6339,7 @@ public class DeploymentSessionState
                             <TextBlock x:Name=""TxtSpecOrgVal"" Text=""Love Malhotra"" FontSize=""11.5"" FontWeight=""SemiBold"" Foreground=""#5f6d84"" Margin=""0,1,0,8""/>
 
                             <TextBlock x:Name=""TxtSpecEngLbl"" Text=""Deployment Engine:"" FontSize=""10.5"" Foreground=""#64748B""/>
-                            <TextBlock x:Name=""TxtSpecEngVal"" Text=""FleetForge Engine v2.7.2"" FontSize=""11.5"" FontWeight=""SemiBold"" Foreground=""#FFFFFF"" Margin=""0,1,0,8""/>
+                            <TextBlock x:Name=""TxtSpecEngVal"" Text=""FleetForge Engine v2.7.3"" FontSize=""11.5"" FontWeight=""SemiBold"" Foreground=""#FFFFFF"" Margin=""0,1,0,8""/>
 
                             <TextBlock x:Name=""TxtSpecLibLbl"" Text=""App Library:"" FontSize=""10.5"" Foreground=""#64748B""/>
                             <TextBlock x:Name=""TxtSpecLibVal"" Text=""FleetForge Enterprise Cloud Catalog"" FontSize=""11.5"" FontWeight=""SemiBold"" Foreground=""#FFFFFF""/>
@@ -6655,6 +6846,7 @@ public class DeploymentSessionState
 </Grid>
 ";
 
+            xaml = ApplyBrandXamlDefaults(xaml);
             Grid root = (Grid)XamlReader.Parse(xaml);
             this.Content = root;
             rootGrid = root;
@@ -6784,13 +6976,13 @@ public class DeploymentSessionState
 
             if (imgHeroMascot != null)
             {
-                imgHeroMascot.Source = LoadEmbeddedImage("hero_mascot.png");
+                imgHeroMascot.Source = LoadEmbeddedImage(BrandConfig.Assets.heroMascot);
             }
 
             imgCatalogHero = (Image)root.FindName("ImgCatalogHero");
             if (imgCatalogHero != null)
             {
-                imgCatalogHero.Source = LoadEmbeddedImage("hero_catalog.png");
+                imgCatalogHero.Source = LoadEmbeddedImage(BrandConfig.Assets.heroCatalog);
             }
 
             stackBottomSelectedPackInfo = (StackPanel)root.FindName("StackBottomSelectedPackInfo");
@@ -6948,6 +7140,10 @@ public class DeploymentSessionState
             txtGroupDescCharCount = (TextBlock)root.FindName("TxtGroupDescCharCount");
             borderModalSearchBox = (Border)root.FindName("BorderModalSearchBox");
             txtModalAppSearch = (TextBox)root.FindName("TxtModalAppSearch");
+            borderModalCreateFilterBar = (Border)root.FindName("BorderModalCreateFilterBar");
+            btnModalCreateCatAll = (Button)root.FindName("BtnModalCreateCatAll");
+            btnModalCreateCatInstalled = (Button)root.FindName("BtnModalCreateCatInstalled");
+            btnModalCreateCatAvailable = (Button)root.FindName("BtnModalCreateCatAvailable");
             btnModalFilterTabAll = (Button)root.FindName("BtnModalFilterTabAll");
             btnModalFilterTabSelected = (Button)root.FindName("BtnModalFilterTabSelected");
             borderModalTableHeader = (Border)root.FindName("BorderModalTableHeader");
@@ -6993,7 +7189,7 @@ public class DeploymentSessionState
             // Brand Logo & Help Menu
             imgBrandLogo = (Image)root.FindName("ImgBrandLogo");
             TextBlock txtFallbackBrand = (TextBlock)root.FindName("TxtFallbackBrand");
-            ImageSource brandCube = LoadEmbeddedImage("brand_cube.png");
+            ImageSource brandCube = LoadEmbeddedImage(BrandConfig.Assets.brandLogo);
             if (brandCube != null && imgBrandLogo != null)
             {
                 imgBrandLogo.Source = brandCube;
@@ -7242,7 +7438,7 @@ public class DeploymentSessionState
                 {
                     try
                     {
-                        string downloadDir = Path.Combine(Path.GetTempPath(), "FleetForgeDownloads");
+                        string downloadDir = Path.Combine(Path.GetTempPath(), BrandConfig.Current.tempDownloadFolderName);
                         if (Directory.Exists(downloadDir)) Directory.Delete(downloadDir, true);
                         if (txtCacheStatus != null) txtCacheStatus.Text = "Cache: Cleaned successfully";
                     }
@@ -7338,6 +7534,8 @@ public class DeploymentSessionState
             txtSpecLicVal = (TextBlock)root.FindName("TxtSpecLicVal");
 
             txtAboutCopyright = (TextBlock)root.FindName("TxtAboutCopyright");
+
+            ApplyBrandBranding(root);
 
             if (this.Icon != null && imgAboutLogo != null)
             {
@@ -7909,7 +8107,7 @@ public class DeploymentSessionState
                     if (_trayIcon != null)
                     {
                         _trayIcon.Visible = true;
-                        _trayIcon.ShowBalloonTip(2500, "FleetForge Background Deployment", "Deployment is running silently. Double-click tray icon anytime to restore.", WinForms.ToolTipIcon.Info);
+                        _trayIcon.ShowBalloonTip(2500, BrandConfig.Current.appName + " Background Deployment", "Deployment is running silently. Double-click tray icon anytime to restore.", WinForms.ToolTipIcon.Info);
                     }
                 };
             }
@@ -8087,6 +8285,36 @@ public class DeploymentSessionState
                 }
             };
 
+            if (btnModalCreateCatAll != null)
+            {
+                btnModalCreateCatAll.Click += delegate
+                {
+                    modalCreateCategoryFilter = "all";
+                    UpdateModalCreateFilterTabStyles();
+                    FilterModalApps();
+                };
+            }
+
+            if (btnModalCreateCatInstalled != null)
+            {
+                btnModalCreateCatInstalled.Click += delegate
+                {
+                    modalCreateCategoryFilter = "installed";
+                    UpdateModalCreateFilterTabStyles();
+                    FilterModalApps();
+                };
+            }
+
+            if (btnModalCreateCatAvailable != null)
+            {
+                btnModalCreateCatAvailable.Click += delegate
+                {
+                    modalCreateCategoryFilter = "available";
+                    UpdateModalCreateFilterTabStyles();
+                    FilterModalApps();
+                };
+            }
+
             if (btnModalFilterTabAll != null)
             {
                 btnModalFilterTabAll.Click += delegate
@@ -8137,9 +8365,17 @@ public class DeploymentSessionState
                             }
                         }
                     }
-                    foreach (ModalAppItemView m in modalAppRows)
+                    isUpdatingModalSelection = true;
+                    try
                     {
-                        m.CheckBox.IsChecked = shouldSelectAll;
+                        foreach (ModalAppItemView m in modalAppRows)
+                        {
+                            m.CheckBox.IsChecked = shouldSelectAll;
+                        }
+                    }
+                    finally
+                    {
+                        isUpdatingModalSelection = false;
                     }
                     UpdateModalCount();
                 };
@@ -8157,9 +8393,17 @@ public class DeploymentSessionState
                             if (a != null && a.id != null) modalSelectedAppIds.Add(a.id);
                         }
                     }
-                    foreach (ModalAppItemView m in modalAppRows)
+                    isUpdatingModalSelection = true;
+                    try
                     {
-                        m.CheckBox.IsChecked = true;
+                        foreach (ModalAppItemView m in modalAppRows)
+                        {
+                            m.CheckBox.IsChecked = true;
+                        }
+                    }
+                    finally
+                    {
+                        isUpdatingModalSelection = false;
                     }
                     UpdateModalCount();
                 };
@@ -8171,9 +8415,17 @@ public class DeploymentSessionState
                 {
                     modalSelectedAppIds.Clear();
                     if (chkModalSelectAll != null) chkModalSelectAll.IsChecked = false;
-                    foreach (ModalAppItemView m in modalAppRows)
+                    isUpdatingModalSelection = true;
+                    try
                     {
-                        m.CheckBox.IsChecked = false;
+                        foreach (ModalAppItemView m in modalAppRows)
+                        {
+                            m.CheckBox.IsChecked = false;
+                        }
+                    }
+                    finally
+                    {
+                        isUpdatingModalSelection = false;
                     }
                     UpdateModalCount();
                 };
@@ -8195,7 +8447,10 @@ public class DeploymentSessionState
                     txtModalAppSearch.Foreground = currentThemeIsLight ? HexBrush("#94A3B8") : HexBrush("#707070");
                 }
             };
-            txtModalAppSearch.TextChanged += delegate { FilterModalApps(); };
+            txtModalAppSearch.TextChanged += delegate
+            {
+                if (!isSuppressingModalSearch) FilterModalApps();
+            };
 
             BuildEmojiChips();
             BuildCloudPresets();
@@ -8356,6 +8611,16 @@ public class DeploymentSessionState
 
         private bool GetCurrentThemeIsLight()
         {
+            if (settings != null)
+            {
+                if (string.Equals(settings.theme, "light", StringComparison.OrdinalIgnoreCase)) return true;
+                if (string.Equals(settings.theme, "dark", StringComparison.OrdinalIgnoreCase)) return false;
+            }
+            if (BrandConfig.Theme != null)
+            {
+                if (string.Equals(BrandConfig.Theme.defaultTheme, "light", StringComparison.OrdinalIgnoreCase)) return true;
+                if (string.Equals(BrandConfig.Theme.defaultTheme, "dark", StringComparison.OrdinalIgnoreCase)) return false;
+            }
             return IsWindowsLightTheme();
         }
 
@@ -8404,6 +8669,21 @@ public class DeploymentSessionState
                 int minor = parts.Length > 1 ? int.Parse(parts[1]) : 0;
                 int patch = parts.Length > 2 ? int.Parse(parts[2]) : 0;
                 return major * 10000 + minor * 100 + patch;
+            }
+            catch { return 0; }
+        }
+
+        private static int ParseCompactVersionCode(string ver)
+        {
+            if (string.IsNullOrEmpty(ver)) return 0;
+            try
+            {
+                string digitsOnly = System.Text.RegularExpressions.Regex.Replace(ver, "[^0-9.]", "");
+                string[] parts = digitsOnly.Split(new char[] { '.' }, StringSplitOptions.RemoveEmptyEntries);
+                int major = parts.Length > 0 ? int.Parse(parts[0]) : 0;
+                int minor = parts.Length > 1 ? int.Parse(parts[1]) : 0;
+                int patch = parts.Length > 2 ? int.Parse(parts[2]) : 0;
+                return major * 100 + minor * 10 + patch;
             }
             catch { return 0; }
         }
@@ -8481,7 +8761,7 @@ public class DeploymentSessionState
                         }
                         if (txtUpdateDetail != null)
                         {
-                            txtUpdateDetail.Text = "FleetForge v" + info.version + " released on " + (info.buildDate ?? "today") + " is ready for installation.";
+                            txtUpdateDetail.Text = BrandConfig.Current.appName + " v" + info.version + " released on " + (info.buildDate ?? "today") + " is ready for installation.";
                         }
                         if (btnDownloadInstall != null)
                         {
@@ -8491,8 +8771,8 @@ public class DeploymentSessionState
 
                         // User prompt for update available
                         var promptRes = MessageBox.Show(
-                            string.Format("A new version of FleetForge is available!\n\nVersion: v{0}\nRelease Date: {1}\n\nWould you like to download and install this update now?", info.version, info.buildDate ?? "Today"),
-                            "Update Available — FleetForge",
+                            string.Format("A new version of " + BrandConfig.Current.appName + " is available!\n\nVersion: v{0}\nRelease Date: {1}\n\nWould you like to download and install this update now?", info.version, info.buildDate ?? "Today"),
+                            "Update Available — " + BrandConfig.Current.appName,
                             MessageBoxButton.YesNo,
                             MessageBoxImage.Information);
 
@@ -8520,7 +8800,7 @@ public class DeploymentSessionState
                         }
                         if (txtUpdateDetail != null)
                         {
-                            txtUpdateDetail.Text = "FleetForge v2.7.2 (Enterprise IT Edition • Love Malhotra) is up to date.";
+                            txtUpdateDetail.Text = BrandConfig.Current.appName + " v" + BrandConfig.GetAppVersion() + " (" + BrandConfig.Current.editionLabel + " • " + BrandConfig.Current.companyName + ") is up to date.";
                         }
                         if (btnDownloadInstall != null)
                         {
@@ -8531,8 +8811,8 @@ public class DeploymentSessionState
                         if (info != null)
                         {
                             MessageBox.Show(
-                                "You are running the latest version of FleetForge (v2.7.2).\n\nNo newer updates were found.",
-                                "No Update Found — FleetForge",
+                                "You are running the latest version of " + BrandConfig.Current.appName + " (v" + BrandConfig.GetAppVersion() + ").\n\nNo newer updates were found.",
+                                "No Update Found — " + BrandConfig.Current.appName,
                                 MessageBoxButton.OK,
                                 MessageBoxImage.Information);
                         }
@@ -8540,7 +8820,7 @@ public class DeploymentSessionState
                         {
                             MessageBox.Show(
                                 "Could not connect to the release server.\n\nPlease check your internet connection and try again.",
-                                "Update Check — FleetForge",
+                                "Update Check — " + BrandConfig.Current.appName,
                                 MessageBoxButton.OK,
                                 MessageBoxImage.Warning);
                         }
@@ -8562,23 +8842,22 @@ public class DeploymentSessionState
                 }
                 catch { }
 
-                int currentVersionNum = ParseVersionNumber(CurrentAppVersion);
+                int currentVersionNum = ParseVersionNumber(BrandConfig.GetAppVersion());
                 int highestVersionNum = currentVersionNum;
                 UpdateInfo bestCandidate = null;
 
-                // Priority 1: GitHub Raw (Direct origin, instant updates, never stale)
-                // Priority 2: Configured UpdateCheckUrl
-                // Priority 3: GitHub REST API
-                // Priority 4: CDNs as fallbacks (with cache-buster)
-                string[] remoteEndpoints = new string[]
+                List<string> endpointList = new List<string>();
+                if (!string.IsNullOrEmpty(AppUrls.UpdateCheckUrl)) endpointList.Add(AppUrls.UpdateCheckUrl);
+                if (!string.IsNullOrEmpty(AppUrls.GitHubLatestReleaseApiUrl)) endpointList.Add(AppUrls.GitHubLatestReleaseApiUrl);
+                if (AppUrls.UpdateFallbackUrls != null)
                 {
-                    "https://raw.githubusercontent.com/loveonce/FleetForge/main/data/version.json",
-                    AppUrls.UpdateCheckUrl,
-                    "https://api.github.com/repos/loveonce/FleetForge/releases/latest",
-                    "https://cdn.jsdelivr.net/gh/loveonce/FleetForge@main/data/version.json",
-                    "https://raw.githack.com/loveonce/FleetForge/main/data/version.json",
-                    "https://cdn.statically.io/gh/loveonce/FleetForge/main/data/version.json"
-                };
+                    foreach (string fu in AppUrls.UpdateFallbackUrls)
+                    {
+                        if (!string.IsNullOrEmpty(fu) && !endpointList.Contains(fu))
+                            endpointList.Add(fu);
+                    }
+                }
+                string[] remoteEndpoints = endpointList.ToArray();
 
                 var ser = new JavaScriptSerializer();
 
@@ -8590,7 +8869,7 @@ public class DeploymentSessionState
                         using (WebClient wc = new WebClient())
                         {
                             wc.Encoding = Encoding.UTF8;
-                            wc.Headers.Add("User-Agent", "FleetForge/" + CurrentAppVersion);
+                            wc.Headers.Add("User-Agent", BrandConfig.GetUserAgentString());
                             wc.Headers.Add("Cache-Control", "no-cache, no-store, must-revalidate");
                             wc.Headers.Add("Pragma", "no-cache");
                             wc.Headers.Add("Expires", "0");
@@ -8619,9 +8898,26 @@ public class DeploymentSessionState
                                         {
                                             parsed = new UpdateInfo();
                                             parsed.version = tag;
-                                            parsed.versionCode = ParseVersionNumber(tag) / 100;
-                                            parsed.title = dict.ContainsKey("name") && dict["name"] != null ? dict["name"].ToString() : ("FleetForge v" + tag);
-                                            parsed.downloadUrl = "https://raw.githubusercontent.com/loveonce/FleetForge/main/FleetForge-Setup.exe";
+                                            parsed.versionCode = ParseCompactVersionCode(tag);
+                                            parsed.title = dict.ContainsKey("name") && dict["name"] != null ? dict["name"].ToString() : (BrandConfig.Current.appName + " v" + tag);
+                                            string dlUrl = AppUrls.UpdateDownloadUrl;
+                                            if (dict.ContainsKey("assets") && dict["assets"] is System.Collections.IEnumerable)
+                                            {
+                                                string targetSetupName = BrandConfig.Current.setupExeName + ".exe";
+                                                foreach (object assetObj in (System.Collections.IEnumerable)dict["assets"])
+                                                {
+                                                    Dictionary<string, object> assetDict = assetObj as Dictionary<string, object>;
+                                                    if (assetDict == null) continue;
+                                                    string aName = assetDict.ContainsKey("name") && assetDict["name"] != null ? assetDict["name"].ToString() : "";
+                                                    string bUrl = assetDict.ContainsKey("browser_download_url") && assetDict["browser_download_url"] != null ? assetDict["browser_download_url"].ToString() : "";
+                                                    if (!string.IsNullOrEmpty(bUrl) && aName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                                                    {
+                                                        dlUrl = bUrl;
+                                                        if (string.Equals(aName, targetSetupName, StringComparison.OrdinalIgnoreCase)) break;
+                                                    }
+                                                }
+                                            }
+                                            parsed.downloadUrl = dlUrl;
                                         }
                                     }
                                 }
@@ -8635,7 +8931,9 @@ public class DeploymentSessionState
                             if (parsed != null && !string.IsNullOrEmpty(parsed.version))
                             {
                                 int candidateVerNum = ParseVersionNumber(parsed.version);
-                                if (candidateVerNum > highestVersionNum || (parsed.versionCode > 0 && parsed.versionCode > CurrentAppVersionCode))
+                                bool isNewerSemVer = (candidateVerNum > highestVersionNum);
+                                bool isNewerCode = (parsed.versionCode > 0 && parsed.versionCode > CurrentAppVersionCode && candidateVerNum >= highestVersionNum);
+                                if (isNewerSemVer || isNewerCode)
                                 {
                                     highestVersionNum = candidateVerNum;
                                     bestCandidate = parsed;
@@ -8685,11 +8983,39 @@ public class DeploymentSessionState
             });
         }
 
+        private static List<string> BuildUpdateDownloadCandidates(string primaryUrl)
+        {
+            List<string> list = new List<string>();
+            Action<string> addWithCdnMirror = delegate(string u)
+            {
+                if (string.IsNullOrWhiteSpace(u)) return;
+                u = u.Trim();
+                if (!list.Contains(u)) list.Add(u);
+                try
+                {
+                    Match m = Regex.Match(u, @"^https?://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.+)$", RegexOptions.IgnoreCase);
+                    if (m.Success)
+                    {
+                        string cdn = string.Format("https://cdn.jsdelivr.net/gh/{0}/{1}@{2}/{3}",
+                            m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value, m.Groups[4].Value);
+                        if (!list.Contains(cdn)) list.Add(cdn);
+                    }
+                }
+                catch { }
+            };
+
+            addWithCdnMirror(primaryUrl);
+            addWithCdnMirror(AppUrls.UpdateDownloadUrl);
+            return list;
+        }
+
         private void StartAutomaticUpdateDownload(string downloadUrl)
         {
-            if (string.IsNullOrEmpty(downloadUrl))
+            List<string> candidates = BuildUpdateDownloadCandidates(downloadUrl);
+            if (candidates.Count == 0)
             {
-                downloadUrl = AppUrls.UpdateDownloadUrl;
+                if (txtDownloadStatus != null) txtDownloadStatus.Text = "No update download URL configured.";
+                return;
             }
 
             if (btnDownloadInstall != null) btnDownloadInstall.IsEnabled = false;
@@ -8698,93 +9024,111 @@ public class DeploymentSessionState
             if (txtDownloadStatus != null) txtDownloadStatus.Text = "Connecting to release server...";
             if (pbUpdateDownload != null) pbUpdateDownload.Value = 5;
 
-            string tempInstaller = Path.Combine(Path.GetTempPath(), "FleetForge-Setup-Update.exe");
+            string tempInstaller = Path.Combine(Path.GetTempPath(), BrandConfig.Current.setupExeName + "-Update.exe");
+            StartDownloadAttempt(candidates, 0, tempInstaller);
+        }
 
+        private void StartDownloadAttempt(List<string> candidates, int attemptIndex, string tempInstaller)
+        {
+            string currentUrl = candidates[attemptIndex];
             ThreadPool.QueueUserWorkItem(delegate
             {
+                WebClient wc = new WebClient();
                 try
                 {
-                    using (WebClient wc = new WebClient())
+                    wc.Headers.Add("User-Agent", BrandConfig.GetUserAgentString("Updater"));
+                    wc.DownloadProgressChanged += (s, e) =>
                     {
-                        wc.Headers.Add("User-Agent", "FleetForge-Updater/2.7.2");
-                        wc.DownloadProgressChanged += (s, e) =>
+                        Dispatcher.Invoke(new Action(delegate
                         {
-                            Dispatcher.Invoke(new Action(delegate
+                            if (pbUpdateDownload != null) pbUpdateDownload.Value = e.ProgressPercentage;
+                            double mbRec = e.BytesReceived / (1024.0 * 1024.0);
+                            double mbTot = e.TotalBytesToReceive / (1024.0 * 1024.0);
+                            if (txtDownloadStatus != null)
                             {
-                                if (pbUpdateDownload != null) pbUpdateDownload.Value = e.ProgressPercentage;
-                                double mbRec = e.BytesReceived / (1024.0 * 1024.0);
-                                double mbTot = e.TotalBytesToReceive / (1024.0 * 1024.0);
-                                if (txtDownloadStatus != null)
-                                {
-                                    txtDownloadStatus.Text = string.Format("Downloading setup package: {0}% ({1:0.0} MB / {2:0.0} MB)",
-                                        e.ProgressPercentage, mbRec, mbTot > 0 ? mbTot : mbRec);
-                                }
-                            }));
-                        };
+                                txtDownloadStatus.Text = string.Format("Downloading setup package: {0}% ({1:0.0} MB / {2:0.0} MB)",
+                                    e.ProgressPercentage, mbRec, mbTot > 0 ? mbTot : mbRec);
+                            }
+                        }));
+                    };
 
-                        wc.DownloadFileCompleted += (s, e) =>
+                    wc.DownloadFileCompleted += (s, e) =>
+                    {
+                        try { wc.Dispose(); } catch { }
+                        Dispatcher.Invoke(new Action(delegate
                         {
-                            Dispatcher.Invoke(new Action(delegate
+                            if (e.Error != null)
                             {
-                                if (e.Error != null)
+                                if (attemptIndex + 1 < candidates.Count)
                                 {
-                                    if (txtDownloadStatus != null) txtDownloadStatus.Text = "Download error: " + e.Error.Message;
-                                    if (btnDownloadInstall != null) btnDownloadInstall.IsEnabled = true;
-                                    if (btnCheckUpdatesAgain != null) btnCheckUpdatesAgain.IsEnabled = true;
-
-                                    // Fallback test: if local FleetForge-Setup.exe exists, offer to launch it
-                                    string localSetup = Path.Combine(appDir, "FleetForge-Setup.exe");
-                                    if (!File.Exists(localSetup)) localSetup = Path.Combine(appDir, "..", "FleetForge-Setup.exe");
-                                    if (File.Exists(localSetup))
-                                    {
-                                        var res = MessageBox.Show("Remote GitHub release download could not complete (" + e.Error.Message + ").\n\nWould you like to test the update workflow using the local setup package?", "Auto-Updater", MessageBoxButton.YesNo, MessageBoxImage.Question);
-                                        if (res == MessageBoxResult.Yes)
-                                        {
-                                            try
-                                            {
-                                                ProcessStartInfo psi = new ProcessStartInfo(localSetup);
-                                                psi.Arguments = string.Format("/update /silent /dir \"{0}\"", appDir);
-                                                psi.UseShellExecute = true;
-                                                psi.Verb = "runas";
-                                                Process.Start(psi);
-                                                Application.Current.Shutdown();
-                                            }
-                                            catch (Exception ex)
-                                            {
-                                                MessageBox.Show("Could not launch updater: " + ex.Message, "Launch Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                                            }
-                                        }
-                                    }
+                                    if (txtDownloadStatus != null) txtDownloadStatus.Text = "Primary server failed, trying mirror CDN...";
+                                    StartDownloadAttempt(candidates, attemptIndex + 1, tempInstaller);
                                     return;
                                 }
 
-                                if (txtDownloadStatus != null) txtDownloadStatus.Text = "Download complete! Starting background update in system tray...";
-                                if (pbUpdateDownload != null) pbUpdateDownload.Value = 100;
-                                Thread.Sleep(500);
+                                if (txtDownloadStatus != null) txtDownloadStatus.Text = "Download error: " + e.Error.Message;
+                                if (btnDownloadInstall != null) btnDownloadInstall.IsEnabled = true;
+                                if (btnCheckUpdatesAgain != null) btnCheckUpdatesAgain.IsEnabled = true;
 
-                                try
+                                // Fallback test: if local Setup installer exists, offer to launch it
+                                string localSetup = Path.Combine(appDir, BrandConfig.Current.setupExeName + ".exe");
+                                if (!File.Exists(localSetup)) localSetup = Path.Combine(appDir, "..", BrandConfig.Current.setupExeName + ".exe");
+                                if (File.Exists(localSetup))
                                 {
-                                    ProcessStartInfo psi = new ProcessStartInfo(tempInstaller);
-                                    psi.Arguments = string.Format("/update /silent /dir \"{0}\"", appDir);
-                                    psi.UseShellExecute = true;
-                                    psi.Verb = "runas";
-                                    Process.Start(psi);
-                                    Application.Current.Shutdown();
+                                    var res = MessageBox.Show("Remote GitHub release download could not complete (" + e.Error.Message + ").\n\nWould you like to test the update workflow using the local setup package?", "Auto-Updater", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                                    if (res == MessageBoxResult.Yes)
+                                    {
+                                        try
+                                        {
+                                            ProcessStartInfo psi = new ProcessStartInfo(localSetup);
+                                            psi.Arguments = string.Format("/update /silent /dir \"{0}\"", appDir);
+                                            psi.UseShellExecute = true;
+                                            psi.Verb = "runas";
+                                            Process.Start(psi);
+                                            Application.Current.Shutdown();
+                                        }
+                                        catch (Exception ex)
+                                        {
+                                            MessageBox.Show("Could not launch updater: " + ex.Message, "Launch Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                                        }
+                                    }
                                 }
-                                catch (Exception ex)
-                                {
-                                    MessageBox.Show("Could not launch updater: " + ex.Message, "Launch Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                                }
-                            }));
-                        };
+                                return;
+                            }
 
-                        wc.DownloadFileAsync(new Uri(downloadUrl), tempInstaller);
-                    }
+                            if (txtDownloadStatus != null) txtDownloadStatus.Text = "Download complete! Starting background update in system tray...";
+                            if (pbUpdateDownload != null) pbUpdateDownload.Value = 100;
+                            Thread.Sleep(500);
+
+                            try
+                            {
+                                ProcessStartInfo psi = new ProcessStartInfo(tempInstaller);
+                                psi.Arguments = string.Format("/update /silent /dir \"{0}\"", appDir);
+                                psi.UseShellExecute = true;
+                                psi.Verb = "runas";
+                                Process.Start(psi);
+                                Application.Current.Shutdown();
+                            }
+                            catch (Exception ex)
+                            {
+                                MessageBox.Show("Could not launch updater: " + ex.Message, "Launch Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                            }
+                        }));
+                    };
+
+                    wc.DownloadFileAsync(new Uri(currentUrl), tempInstaller);
                 }
                 catch (Exception ex)
                 {
+                    try { wc.Dispose(); } catch { }
                     Dispatcher.Invoke(new Action(delegate
                     {
+                        if (attemptIndex + 1 < candidates.Count)
+                        {
+                            if (txtDownloadStatus != null) txtDownloadStatus.Text = "Primary server failed, trying mirror CDN...";
+                            StartDownloadAttempt(candidates, attemptIndex + 1, tempInstaller);
+                            return;
+                        }
                         if (txtDownloadStatus != null) txtDownloadStatus.Text = "Connection error: " + ex.Message;
                         if (btnDownloadInstall != null) btnDownloadInstall.IsEnabled = true;
                         if (btnCheckUpdatesAgain != null) btnCheckUpdatesAgain.IsEnabled = true;
@@ -9147,15 +9491,15 @@ public class DeploymentSessionState
             windowsAccentBorderBrush = new SolidColorBrush(Color.FromArgb((byte)(isLight ? 95 : 120), rVal, gVal, bVal));
 
             // Window base
-            this.Background = isLight ? HexBrush("#F8FAFC") : HexBrush("#0F172A");
+            this.Background = HexBrush(BrandConfig.AppBgHex(isLight));
             this.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#F8FAFC");
-            if (rootGrid != null) rootGrid.Background = isLight ? HexBrush("#F8FAFC") : HexBrush("#0F172A");
+            if (rootGrid != null) rootGrid.Background = HexBrush(BrandConfig.AppBgHex(isLight));
 
             // Sidebar
             if (borderSidebar != null)
             {
-                borderSidebar.Background = isLight ? HexBrush("#FFFFFF") : HexBrush("#1E293B");
-                borderSidebar.BorderBrush = isLight ? HexBrush("#E2E8F0") : HexBrush("#334155");
+                borderSidebar.Background = HexBrush(BrandConfig.SidebarBgHex(isLight));
+                borderSidebar.BorderBrush = HexBrush(BrandConfig.BorderHex(isLight));
             }
             if (txtBrandTitle != null) txtBrandTitle.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#FFFFFF");
             if (txtBrandSubtitle != null) txtBrandSubtitle.Foreground = isLight ? HexBrush("#64748B") : HexBrush("#94A3B8");
@@ -9313,21 +9657,22 @@ public class DeploymentSessionState
             // Unified Quick Setup Hero Card
             if (borderQuickSetupHero != null)
             {
-                borderQuickSetupHero.BorderBrush = isLight ? HexBrush("#D5E4F7") : HexBrush("#263B59");
+                BrandThemeConfig bt = BrandConfig.Theme;
+                borderQuickSetupHero.BorderBrush = isLight ? HexBrush(bt.heroBorderLight) : HexBrush(bt.heroBorderDark);
                 LinearGradientBrush grad = new LinearGradientBrush();
                 grad.StartPoint = new Point(0, 0);
                 grad.EndPoint = new Point(1, 0);
                 if (isLight)
                 {
-                    grad.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#E6F0FC"), 0.0));
-                    grad.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#EEF5FE"), 0.38));
-                    grad.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#F7FAFE"), 0.75));
-                    grad.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#FFFFFF"), 1.0));
+                    grad.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(bt.heroGradientLight1), 0.0));
+                    grad.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(bt.heroGradientLight2), 0.38));
+                    grad.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(bt.heroGradientLight3), 0.75));
+                    grad.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(bt.heroGradientLight4), 1.0));
                 }
                 else
                 {
-                    grad.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#142136"), 0.0));
-                    grad.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#1A283F"), 1.0));
+                    grad.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(bt.heroGradientDark1), 0.0));
+                    grad.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(bt.heroGradientDark2), 1.0));
                 }
                 borderQuickSetupHero.Background = grad;
             }
@@ -9526,37 +9871,37 @@ public class DeploymentSessionState
             // Bottom Bar
             if (borderBottomBar != null)
             {
-                borderBottomBar.Background = isLight ? HexBrush("#FFFFFF") : HexBrush("#1E293B");
-                borderBottomBar.BorderBrush = isLight ? HexBrush("#E2E8F0") : HexBrush("#334155");
+                borderBottomBar.Background = HexBrush(BrandConfig.CardBgHex(isLight));
+                borderBottomBar.BorderBrush = HexBrush(BrandConfig.BorderHex(isLight));
             }
             if (borderSetupTip != null)
             {
-                borderSetupTip.Background = isLight ? HexBrush("#EFF6FF") : HexBrush("#172554");
+                borderSetupTip.Background = isLight ? HexBrush(BrandConfig.SubtleTintHex(true)) : HexBrush("#172554");
                 borderSetupTip.BorderBrush = isLight ? HexBrush("#BFDBFE") : HexBrush("#1E40AF");
             }
             if (txtSetupTip != null)
             {
-                txtSetupTip.Foreground = isLight ? HexBrush("#1D4ED8") : HexBrush("#93C5FD");
+                txtSetupTip.Foreground = isLight ? HexBrush(BrandPrimary) : HexBrush("#93C5FD");
             }
             if (badgeAppVersion != null)
             {
-                badgeAppVersion.Background = isLight ? HexBrush("#EBF3FB") : HexBrush("#1E293B");
+                badgeAppVersion.Background = isLight ? HexBrush(BrandConfig.SubtleTintHex(true)) : HexBrush(BrandConfig.CardBgHex(false));
             }
             if (txtAppVersion != null)
             {
-                txtAppVersion.Foreground = isLight ? HexBrush("#005FB8") : HexBrush("#38BDF8");
+                txtAppVersion.Foreground = isLight ? HexBrush(BrandPrimary) : HexBrush(BrandAccentVivid);
             }
             if (txtStatus != null) txtStatus.Foreground = isLight ? HexBrush("#5D5D5D") : HexBrush("#A0A0A0");
-            if (txtCount != null) txtCount.Foreground = isLight ? HexBrush("#0067C0") : HexBrush("#4CC2FF");
+            if (txtCount != null) txtCount.Foreground = isLight ? HexBrush(BrandSetupAccent) : HexBrush(BrandAccentVivid);
             if (progressBar != null) progressBar.Background = isLight ? HexBrush("#E5E5E5") : HexBrush("#262626");
             if (btnInstall != null)
             {
-                btnInstall.Background = HexBrush("#0066FF");
+                btnInstall.Background = HexBrush(BrandPrimary);
                 btnInstall.Foreground = HexBrush("#FFFFFF");
             }
             if (btnCreateNewGroup != null)
             {
-                btnCreateNewGroup.Background = HexBrush("#0066FF");
+                btnCreateNewGroup.Background = HexBrush(BrandPrimary);
                 btnCreateNewGroup.Foreground = HexBrush("#FFFFFF");
             }
             if (btnImportPack != null)
@@ -9609,6 +9954,11 @@ public class DeploymentSessionState
             {
                 borderModalTableHeader.BorderBrush = isLight ? HexBrush("#F1F5F9") : HexBrush("#334155");
             }
+            if (borderModalCreateFilterBar != null)
+            {
+                borderModalCreateFilterBar.BorderBrush = isLight ? HexBrush("#F1F5F9") : HexBrush("#334155");
+            }
+            UpdateModalCreateFilterTabStyles();
             if (chkModalSelectAll != null)
             {
                 chkModalSelectAll.Foreground = isLight ? HexBrush("#0F172A") : HexBrush("#F8FAFC");
@@ -9679,7 +10029,7 @@ public class DeploymentSessionState
             }
             if (btnSaveGroup != null)
             {
-                btnSaveGroup.Background = HexBrush("#0066FF");
+                btnSaveGroup.Background = HexBrush(BrandPrimary);
                 btnSaveGroup.Foreground = HexBrush("#FFFFFF");
             }
             if (btnDeleteGroup != null)
@@ -9755,7 +10105,7 @@ public class DeploymentSessionState
             }
             if (btnDownloadInstall != null)
             {
-                btnDownloadInstall.Background = HexBrush("#0066FF");
+                btnDownloadInstall.Background = HexBrush(BrandPrimary);
                 btnDownloadInstall.Foreground = HexBrush("#FFFFFF");
             }
 
@@ -9861,7 +10211,7 @@ public class DeploymentSessionState
             }
             if (btnSaveSettings != null)
             {
-                btnSaveSettings.Background = HexBrush("#0066FF");
+                btnSaveSettings.Background = HexBrush(BrandPrimary);
                 btnSaveSettings.Foreground = HexBrush("#FFFFFF");
             }
 
@@ -9888,15 +10238,15 @@ public class DeploymentSessionState
                 borderAboutLogoBox.BorderThickness = new Thickness(0);
             }
             if (txtAboutFleet != null) txtAboutFleet.Foreground = isLight ? HexBrush("#1B1B1B") : HexBrush("#FFFFFF");
-            if (txtAboutForge != null) txtAboutForge.Foreground = isLight ? HexBrush("#0067C0") : HexBrush("#38BDF8");
+            if (txtAboutForge != null) txtAboutForge.Foreground = isLight ? HexBrush(BrandPrimary) : HexBrush(BrandAccentVivid);
             if (txtAboutTagline != null) txtAboutTagline.Foreground = isLight ? HexBrush("#5D5D5D") : HexBrush("#94A3B8");
 
             if (badgeAboutCompany != null)
             {
-                badgeAboutCompany.Background = isLight ? HexBrush("#EBF3FB") : HexBrush("#1E293B");
-                badgeAboutCompany.BorderBrush = isLight ? HexBrush("#CCE4F7") : HexBrush("#334155");
+                badgeAboutCompany.Background = isLight ? HexBrush(BrandConfig.SubtleTintHex(true)) : HexBrush(BrandConfig.CardBgHex(false));
+                badgeAboutCompany.BorderBrush = isLight ? HexBrush("#CCE4F7") : HexBrush(BrandConfig.BorderHex(false));
             }
-            if (txtAboutCompany != null) txtAboutCompany.Foreground = isLight ? HexBrush("#005FB8") : HexBrush("#38BDF8");
+            if (txtAboutCompany != null) txtAboutCompany.Foreground = isLight ? HexBrush(BrandPrimary) : HexBrush(BrandAccentVivid);
 
             if (badgeAboutEdition != null)
             {
@@ -10175,7 +10525,7 @@ public class DeploymentSessionState
             if (btn == null || btn.Visibility == Visibility.Collapsed) return;
             if (isActive)
             {
-                btn.Background = currentThemeIsLight ? HexBrush("#EDF5FF") : HexBrush("#1E3A8A");
+                btn.Background = HexBrush(BrandConfig.NavActiveBgHex(currentThemeIsLight));
                 btn.BorderBrush = Brushes.Transparent;
                 btn.BorderThickness = new Thickness(0);
                 if (ind != null)
@@ -10184,11 +10534,11 @@ public class DeploymentSessionState
                 }
                 if (icon != null)
                 {
-                    icon.Foreground = currentThemeIsLight ? HexBrush("#0066FF") : HexBrush("#60A5FA");
+                    icon.Foreground = currentThemeIsLight ? HexBrush(BrandPrimary) : HexBrush(BrandAccentVivid);
                 }
                 if (txt != null)
                 {
-                    txt.Foreground = currentThemeIsLight ? HexBrush("#0066FF") : HexBrush("#60A5FA");
+                    txt.Foreground = currentThemeIsLight ? HexBrush(BrandPrimary) : HexBrush(BrandAccentVivid);
                     txt.FontWeight = FontWeights.SemiBold;
                 }
             }
@@ -11431,7 +11781,7 @@ public class DeploymentSessionState
                         using (WebClient wc = new WebClient())
                         {
                             wc.Encoding = Encoding.UTF8;
-                            wc.Headers.Add("User-Agent", "FleetForge/2.7.2");
+                            wc.Headers.Add("User-Agent", BrandConfig.GetUserAgentString());
                             string json = wc.DownloadString(directUrl);
                             if (!string.IsNullOrEmpty(json))
                             {
@@ -11468,7 +11818,7 @@ public class DeploymentSessionState
                         using (WebClient wc = new WebClient())
                         {
                             wc.Encoding = Encoding.UTF8;
-                            wc.Headers.Add("User-Agent", "FleetForge/2.7.2");
+                            wc.Headers.Add("User-Agent", BrandConfig.GetUserAgentString());
                             string json = wc.DownloadString(directCustUrl);
                             if (!string.IsNullOrEmpty(json))
                             {
@@ -11546,7 +11896,7 @@ public class DeploymentSessionState
                         using (WebClient wc = new WebClient())
                         {
                             wc.Encoding = Encoding.UTF8;
-                            wc.Headers.Add("User-Agent", "FleetForge/2.7.2");
+                            wc.Headers.Add("User-Agent", BrandConfig.GetUserAgentString());
                             string json = wc.DownloadString(directUrl);
                             var ser = new JavaScriptSerializer();
                             ser.MaxJsonLength = int.MaxValue;
@@ -11614,7 +11964,7 @@ public class DeploymentSessionState
                     using (WebClient wc = new WebClient())
                     {
                         wc.Encoding = Encoding.UTF8;
-                        wc.Headers.Add("User-Agent", "FleetForge/2.7.2");
+                        wc.Headers.Add("User-Agent", BrandConfig.GetUserAgentString());
                         string json = wc.DownloadString(directUrl);
                         newConfig = jsonSerializer.Deserialize<ConfigModel>(json);
                         if (newConfig != null && newConfig.apps != null && newConfig.apps.Count > 0)
@@ -11694,7 +12044,7 @@ public class DeploymentSessionState
 
             List<PresetProfileItem> presets = new List<PresetProfileItem>();
             presets.Add(new PresetProfileItem("recommended", "\u2B50", "Top Choice \u2022 Curated Partner Software", "FEATURED", "Live governed affiliate and partner software, essential premium tools, and top recommendations.", AppUrls.RecommendedAppsUrl));
-            presets.Add(new PresetProfileItem("full", "\uD83C\uDF10", "Complete FleetForge Enterprise Library", "16,349 PACKAGES", "Entire official FleetForge cloud repository with 16,349 packages across all 9 categories (Utilities, Browsers, Dev, Gaming, Office, etc.).", AppUrls.CloudSyncUrl));
+            presets.Add(new PresetProfileItem("full", "\uD83C\uDF10", "Complete " + BrandConfig.Current.appName + " Enterprise Library", "16,349 PACKAGES", "Entire official " + BrandConfig.Current.appName + " cloud repository with 16,349 packages across all 9 categories (Utilities, Browsers, Dev, Gaming, Office, etc.).", AppUrls.CloudSyncUrl));
             presets.Add(new PresetProfileItem("developer", "\uD83D\uDCBB", "Software Developer & DevOps Setup", "8 DEV TOOLS", "Curated workstation setup: VS Code, Git, Docker Desktop, Node.js LTS, Python 3.12, Postman, Windows Terminal, and PowerToys.", AppUrls.CloudSyncUrl));
             presets.Add(new PresetProfileItem("office", "\uD83D\uDCBC", "Enterprise Office & Productivity Pack", "8 APPS", "Corporate environment setup: Google Chrome, Mozilla Firefox, Slack, Zoom, Microsoft Teams, Adobe Acrobat Reader 64-bit, 7-Zip, Notion.", AppUrls.CloudSyncUrl));
             presets.Add(new PresetProfileItem("creative", "\uD83C\uDFA8", "Designer & Creative Media Studio", "7 APPS", "Digital media & graphics suite: Blender 3D, Figma, DaVinci Resolve, OBS Studio, GIMP, VLC Media Player, HandBrake.", AppUrls.CloudSyncUrl));
@@ -11964,12 +12314,13 @@ public class DeploymentSessionState
                 bool isSelected = (activeRoleId == currentGrp.id);
 
                 Border card = new Border();
-                card.CornerRadius = new CornerRadius(14);
+                int cr = (BrandConfig.Theme.cardCornerRadius > 0) ? BrandConfig.Theme.cardCornerRadius + 2 : 14;
+                card.CornerRadius = new CornerRadius(cr);
                 card.Margin = new Thickness(7);
                 card.Padding = new Thickness(16, 14, 16, 14);
                 card.BorderThickness = new Thickness(isSelected ? 2 : 1);
-                card.BorderBrush = isSelected ? HexBrush("#0066FF") : (currentThemeIsLight ? HexBrush("#E2E8F0") : HexBrush("#334155"));
-                card.Background = currentThemeIsLight ? HexBrush("#FFFFFF") : HexBrush("#1E293B");
+                card.BorderBrush = isSelected ? HexBrush(BrandPrimary) : HexBrush(BrandConfig.BorderHex(currentThemeIsLight));
+                card.Background = HexBrush(BrandConfig.CardBgHex(currentThemeIsLight));
 
                 Grid g = new Grid();
                 g.RowDefinitions.Add(new RowDefinition() { Height = GridLength.Auto });
@@ -11986,12 +12337,12 @@ public class DeploymentSessionState
                 ImageSource packImg = null;
                 if (isRecGroup || gid == "recommended" || gid.Contains("topchoice") || gid.Contains("top choice") || gid.Contains("recommend"))
                 {
-                    packImg = LoadEmbeddedImage("recommended.png");
+                    packImg = LoadEmbeddedImage(BrandConfig.Assets.packRecommended);
                 }
-                else if (gid.Contains("developer") || gid.Contains("dev")) packImg = LoadEmbeddedImage("pack_dev.png");
-                else if (gid.Contains("office") || gid.Contains("productiv")) packImg = LoadEmbeddedImage("pack_office.png");
-                else if (gid.Contains("media") || gid.Contains("design") || gid.Contains("creative")) packImg = LoadEmbeddedImage("pack_design.png");
-                else if (gid.Contains("minimal") || gid.Contains("essential")) packImg = LoadEmbeddedImage("pack_minimal.png");
+                else if (gid.Contains("developer") || gid.Contains("dev")) packImg = LoadEmbeddedImage(BrandConfig.Assets.packDev);
+                else if (gid.Contains("office") || gid.Contains("productiv")) packImg = LoadEmbeddedImage(BrandConfig.Assets.packOffice);
+                else if (gid.Contains("media") || gid.Contains("design") || gid.Contains("creative")) packImg = LoadEmbeddedImage(BrandConfig.Assets.packDesign);
+                else if (gid.Contains("minimal") || gid.Contains("essential")) packImg = LoadEmbeddedImage(BrandConfig.Assets.packMinimal);
 
                 Border iconBox = new Border()
                 {
@@ -12213,22 +12564,22 @@ public class DeploymentSessionState
                 bool isSelected = (rc.Group.id == targetGrp.id);
                 if (isSelected)
                 {
-                    rc.Card.BorderBrush = HexBrush("#0066FF");
+                    rc.Card.BorderBrush = HexBrush(BrandPrimary);
                     rc.Card.BorderThickness = new Thickness(2);
-                    rc.Card.Background = currentThemeIsLight ? HexBrush("#FFFFFF") : HexBrush("#1E293B");
+                    rc.Card.Background = HexBrush(BrandConfig.CardBgHex(currentThemeIsLight));
                     rc.SelectButton.Content = Localization.T("btn_select_pack");
-                    rc.SelectButton.Background = HexBrush("#0066FF");
+                    rc.SelectButton.Background = HexBrush(BrandPrimary);
                     rc.SelectButton.Foreground = HexBrush("#FFFFFF");
                     rc.SelectButton.FontWeight = FontWeights.Bold;
                     rc.SelectButton.BorderThickness = new Thickness(0);
                 }
                 else
                 {
-                    rc.Card.BorderBrush = currentThemeIsLight ? HexBrush("#E2E8F0") : HexBrush("#334155");
+                    rc.Card.BorderBrush = HexBrush(BrandConfig.BorderHex(currentThemeIsLight));
                     rc.Card.BorderThickness = new Thickness(1);
-                    rc.Card.Background = currentThemeIsLight ? HexBrush("#FFFFFF") : HexBrush("#1E293B");
+                    rc.Card.Background = HexBrush(BrandConfig.CardBgHex(currentThemeIsLight));
                     rc.SelectButton.Content = Localization.T("btn_select_pack");
-                    rc.SelectButton.Background = HexBrush("#0066FF");
+                    rc.SelectButton.Background = HexBrush(BrandPrimary);
                     rc.SelectButton.Foreground = HexBrush("#FFFFFF");
                     rc.SelectButton.FontWeight = FontWeights.Bold;
                     rc.SelectButton.BorderThickness = new Thickness(0);
@@ -12269,27 +12620,59 @@ public class DeploymentSessionState
         private void OpenCreateGroupModal()
         {
             currentEditingGroupId = null;
+            modalCreateCategoryFilter = "all";
             txtModalTitle.Text = "Create App Pack";
             if (txtModalSubtitle != null)
             {
-                txtModalSubtitle.Text = "Create custom role profile, icon, and default software package suite.";
+                txtModalSubtitle.Text = "Create a custom pack. Installed tools on this PC are pre-checked for quick packaging.";
             }
             txtGroupNameInput.Text = "";
             txtGroupNameInput.IsReadOnly = false;
             txtGroupIconInput.Text = "🎨";
             txtGroupIconInput.IsReadOnly = false;
-            if (txtPackIconPreview != null) txtPackIconPreview.Text = "🎨";
+            if (imgPackIconPreview != null) imgPackIconPreview.Visibility = Visibility.Collapsed;
+            if (txtPackIconPreview != null)
+            {
+                txtPackIconPreview.Visibility = Visibility.Visible;
+                txtPackIconPreview.Text = "🎨";
+            }
+            if (borderPackIconBadgeEdit != null) borderPackIconBadgeEdit.Visibility = Visibility.Visible;
+            if (borderPackIconCard != null)
+            {
+                borderPackIconCard.Cursor = Cursors.Hand;
+                borderPackIconCard.ToolTip = "Click to cycle icon";
+            }
             txtGroupDescInput.Text = "";
             txtGroupDescInput.IsReadOnly = false;
             UpdateDescCharCount();
 
+            if (txtModalHeaderBadgeRole != null) txtModalHeaderBadgeRole.Text = "New Pack";
+            if (badgeModalHeaderRole != null) badgeModalHeaderRole.Background = HexBrush(BrandPrimary);
+            if (borderModalHeaderBadge != null) borderModalHeaderBadge.Background = HexBrush(BrandPrimary);
+            if (txtModalHeaderGlyph != null) txtModalHeaderGlyph.Text = "\uE74C";
+
             btnDeleteGroup.Visibility = Visibility.Collapsed;
             if (btnModalExportGroup != null) btnModalExportGroup.Visibility = Visibility.Collapsed;
             if (borderModalSearchBox != null) borderModalSearchBox.Visibility = Visibility.Visible;
+            if (borderModalCreateFilterBar != null) borderModalCreateFilterBar.Visibility = Visibility.Visible;
             if (panelEmojiChips != null) panelEmojiChips.Visibility = Visibility.Visible;
 
+            RefreshInstalledAppsCache();
+            List<string> preCheckedInstalledIds = new List<string>();
+            if (config != null && config.apps != null)
+            {
+                foreach (AppModel appItem in config.apps)
+                {
+                    if (appItem != null && !string.IsNullOrEmpty(appItem.id) && IsAppAlreadyInstalled(appItem))
+                    {
+                        preCheckedInstalledIds.Add(appItem.id);
+                    }
+                }
+            }
+
             BuildEmojiChips();
-            PopulateModalAppChecklist(new List<string>());
+            UpdateModalCreateFilterTabStyles();
+            PopulateModalAppChecklist(preCheckedInstalledIds);
             groupModalOverlay.Visibility = Visibility.Visible;
             txtGroupNameInput.Focus();
         }
@@ -12317,12 +12700,12 @@ public class DeploymentSessionState
             ImageSource modPackImg = null;
             if (isRecommended || modGid == "recommended" || modGid.Contains("topchoice") || modGid.Contains("top choice") || modGid.Contains("recommend"))
             {
-                modPackImg = LoadEmbeddedImage("recommended.png");
+                modPackImg = LoadEmbeddedImage(BrandConfig.Assets.packRecommended);
             }
-            else if (modGid.Contains("developer") || modGid.Contains("dev")) modPackImg = LoadEmbeddedImage("pack_dev.png");
-            else if (modGid.Contains("office") || modGid.Contains("productiv")) modPackImg = LoadEmbeddedImage("pack_office.png");
-            else if (modGid.Contains("media") || modGid.Contains("design") || modGid.Contains("creative")) modPackImg = LoadEmbeddedImage("pack_design.png");
-            else if (modGid.Contains("minimal") || modGid.Contains("essential")) modPackImg = LoadEmbeddedImage("pack_minimal.png");
+            else if (modGid.Contains("developer") || modGid.Contains("dev")) modPackImg = LoadEmbeddedImage(BrandConfig.Assets.packDev);
+            else if (modGid.Contains("office") || modGid.Contains("productiv")) modPackImg = LoadEmbeddedImage(BrandConfig.Assets.packOffice);
+            else if (modGid.Contains("media") || modGid.Contains("design") || modGid.Contains("creative")) modPackImg = LoadEmbeddedImage(BrandConfig.Assets.packDesign);
+            else if (modGid.Contains("minimal") || modGid.Contains("essential")) modPackImg = LoadEmbeddedImage(BrandConfig.Assets.packMinimal);
 
             if (modPackImg != null && imgPackIconPreview != null)
             {
@@ -12360,11 +12743,11 @@ public class DeploymentSessionState
             }
             if (badgeModalHeaderRole != null)
             {
-                badgeModalHeaderRole.Background = isRecommended ? HexBrush("#F59E0B") : HexBrush("#0066FF");
+                badgeModalHeaderRole.Background = isRecommended ? HexBrush("#F59E0B") : HexBrush(BrandPrimary);
             }
             if (borderModalHeaderBadge != null)
             {
-                borderModalHeaderBadge.Background = isRecommended ? HexBrush("#F59E0B") : HexBrush("#0066FF");
+                borderModalHeaderBadge.Background = isRecommended ? HexBrush("#F59E0B") : HexBrush(BrandPrimary);
             }
             if (txtModalHeaderGlyph != null)
             {
@@ -12384,6 +12767,10 @@ public class DeploymentSessionState
             {
                 borderModalSearchBox.Visibility = isRecommended ? Visibility.Collapsed : Visibility.Visible;
             }
+            if (borderModalCreateFilterBar != null)
+            {
+                borderModalCreateFilterBar.Visibility = Visibility.Collapsed;
+            }
 
             if (panelEmojiChips != null) panelEmojiChips.Visibility = isRecommended ? Visibility.Collapsed : Visibility.Visible;
 
@@ -12399,7 +12786,7 @@ public class DeploymentSessionState
             {
                 if (modalShowSelectedOnly)
                 {
-                    btnModalFilterTabSelected.Background = HexBrush("#0066FF");
+                    btnModalFilterTabSelected.Background = HexBrush(BrandPrimary);
                     btnModalFilterTabSelected.Foreground = HexBrush("#FFFFFF");
                     btnModalFilterTabSelected.BorderThickness = new Thickness(0);
 
@@ -12410,7 +12797,7 @@ public class DeploymentSessionState
                 }
                 else
                 {
-                    btnModalFilterTabAll.Background = HexBrush("#0066FF");
+                    btnModalFilterTabAll.Background = HexBrush(BrandPrimary);
                     btnModalFilterTabAll.Foreground = HexBrush("#FFFFFF");
                     btnModalFilterTabAll.BorderThickness = new Thickness(0);
 
@@ -12418,6 +12805,31 @@ public class DeploymentSessionState
                     btnModalFilterTabSelected.Foreground = currentThemeIsLight ? HexBrush("#0F172A") : HexBrush("#F8FAFC");
                     btnModalFilterTabSelected.BorderThickness = new Thickness(1);
                     btnModalFilterTabSelected.BorderBrush = currentThemeIsLight ? HexBrush("#CBD5E1") : HexBrush("#475569");
+                }
+            }
+        }
+
+        private void UpdateModalCreateFilterTabStyles()
+        {
+            Button[] tabs = new Button[] { btnModalCreateCatAll, btnModalCreateCatInstalled, btnModalCreateCatAvailable };
+            string[] keys = new string[] { "all", "installed", "available" };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                Button btn = tabs[i];
+                if (btn == null) continue;
+                bool isActive = string.Equals(modalCreateCategoryFilter, keys[i], StringComparison.OrdinalIgnoreCase);
+                if (isActive)
+                {
+                    btn.Background = HexBrush(BrandPrimary);
+                    btn.Foreground = HexBrush("#FFFFFF");
+                    btn.BorderThickness = new Thickness(0);
+                }
+                else
+                {
+                    btn.Background = currentThemeIsLight ? HexBrush("#F8FAFC") : HexBrush("#243144");
+                    btn.Foreground = currentThemeIsLight ? HexBrush("#334155") : HexBrush("#E2E8F0");
+                    btn.BorderBrush = currentThemeIsLight ? HexBrush("#CBD5E1") : HexBrush("#475569");
+                    btn.BorderThickness = new Thickness(1);
                 }
             }
         }
@@ -12431,9 +12843,11 @@ public class DeploymentSessionState
             modalUnselectedApps.Clear();
             modalSelectedAppIds.Clear();
             modalShowSelectedOnly = false;
+            modalCreateCategoryFilter = "all";
             txtGroupNameInput.IsReadOnly = false;
             txtGroupIconInput.IsReadOnly = false;
             txtGroupDescInput.IsReadOnly = false;
+            if (borderModalCreateFilterBar != null) borderModalCreateFilterBar.Visibility = Visibility.Collapsed;
             if (btnModalFilterTabAll != null) btnModalFilterTabAll.Visibility = Visibility.Visible;
             if (btnModalFilterTabSelected != null) btnModalFilterTabSelected.Visibility = Visibility.Visible;
             if (panelEmojiChips != null) panelEmojiChips.Visibility = Visibility.Visible;
@@ -12444,17 +12858,111 @@ public class DeploymentSessionState
         {
             modalShowSelectedOnly = false;
             modalSelectedAppIds = new HashSet<string>(selectedAppIds ?? new List<string>());
-            txtModalAppSearch.Text = "Filter software...";
-            txtModalAppSearch.Foreground = currentThemeIsLight ? HexBrush("#94A3B8") : HexBrush("#707070");
+            isSuppressingModalSearch = true;
+            try
+            {
+                txtModalAppSearch.Text = "Filter software...";
+                txtModalAppSearch.Foreground = currentThemeIsLight ? HexBrush("#94A3B8") : HexBrush("#707070");
+            }
+            finally
+            {
+                isSuppressingModalSearch = false;
+            }
             UpdateModalTabStyles();
             FilterModalApps();
+        }
+
+        private static bool MatchesModalSearchQuery(AppModel app, string q)
+        {
+            if (app == null) return false;
+            if (string.IsNullOrEmpty(q)) return true;
+            return (app.name != null && app.name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                   (app.id != null && app.id.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                   (app.description != null && app.description.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                   (app.category != null && app.category.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
         private void FilterModalApps()
         {
             bool isRecommended = string.Equals(currentEditingGroupId, "recommended", StringComparison.OrdinalIgnoreCase);
+            bool isCreateMode = (currentEditingGroupId == null);
             string q = txtModalAppSearch.Text != null ? txtModalAppSearch.Text.Trim() : "";
             if (q.Equals("filter software...", StringComparison.OrdinalIgnoreCase)) q = "";
+
+            if (isCreateMode)
+            {
+                InitializeInstalledAppsCache();
+
+                List<AppModel> installedOnPcList = new List<AppModel>();
+                List<AppModel> availableCheckedList = new List<AppModel>();
+                List<AppModel> availableUncheckedList = new List<AppModel>();
+                HashSet<string> seenIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                if (config != null && config.apps != null)
+                {
+                    foreach (AppModel a in config.apps)
+                    {
+                        if (a == null || string.IsNullOrEmpty(a.id) || !seenIds.Add(a.id)) continue;
+                        if (!MatchesModalSearchQuery(a, q)) continue;
+
+                        if (IsAppAlreadyInstalled(a))
+                        {
+                            installedOnPcList.Add(a);
+                        }
+                        else if (modalSelectedAppIds.Contains(a.id))
+                        {
+                            availableCheckedList.Add(a);
+                        }
+                        else
+                        {
+                            availableUncheckedList.Add(a);
+                        }
+                    }
+                }
+
+                Comparison<AppModel> alphaCompare = delegate (AppModel x, AppModel y)
+                {
+                    return string.Compare(x.name ?? "", y.name ?? "", StringComparison.OrdinalIgnoreCase);
+                };
+                installedOnPcList.Sort(alphaCompare);
+                availableCheckedList.Sort(alphaCompare);
+                availableUncheckedList.Sort(alphaCompare);
+
+                List<AppModel> availableCatalogList = new List<AppModel>(availableCheckedList.Count + availableUncheckedList.Count);
+                availableCatalogList.AddRange(availableCheckedList);
+                availableCatalogList.AddRange(availableUncheckedList);
+
+                if (btnModalCreateCatAll != null)
+                {
+                    btnModalCreateCatAll.Content = string.Format("All Software ({0:N0})", installedOnPcList.Count + availableCatalogList.Count);
+                }
+                if (btnModalCreateCatInstalled != null)
+                {
+                    btnModalCreateCatInstalled.Content = string.Format("💻 Already Installed on PC ({0:N0})", installedOnPcList.Count);
+                }
+                if (btnModalCreateCatAvailable != null)
+                {
+                    btnModalCreateCatAvailable.Content = string.Format("📦 Available Software ({0:N0})", availableCatalogList.Count);
+                }
+
+                modalFilteredApps = new List<AppModel>();
+                if (modalCreateCategoryFilter == "all" || modalCreateCategoryFilter == "installed")
+                {
+                    modalFilteredApps.AddRange(installedOnPcList);
+                }
+                if (modalCreateCategoryFilter == "all" || modalCreateCategoryFilter == "available")
+                {
+                    modalFilteredApps.AddRange(availableCatalogList);
+                }
+
+                modalAppRows.Clear();
+                modalAppsContainer.Children.Clear();
+                if (modalAppsScrollViewer != null) modalAppsScrollViewer.ScrollToTop();
+
+                RenderModalCreateChecklist(installedOnPcList, availableCatalogList);
+                UpdateModalCount();
+                return;
+            }
 
             Dictionary<string, AppModel> appDict = new Dictionary<string, AppModel>(StringComparer.OrdinalIgnoreCase);
             foreach (AppModel a in config.apps)
@@ -12573,6 +13081,82 @@ public class DeploymentSessionState
 
             RenderModalChecklist(selectedAppsList, unselectedAppsList);
             UpdateModalCount();
+        }
+
+        private Border CreateModalEmptyNotice(string message)
+        {
+            Border emptyBox = new Border()
+            {
+                Background = currentThemeIsLight ? HexBrush("#F8FAFC") : HexBrush("#181818"),
+                BorderBrush = currentThemeIsLight ? HexBrush("#E2E8F0") : HexBrush("#2D2D2D"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(12, 9, 12, 9),
+                Margin = new Thickness(0, 0, 0, 8)
+            };
+            TextBlock emptyText = new TextBlock()
+            {
+                Text = message,
+                FontSize = 11,
+                Foreground = currentThemeIsLight ? HexBrush("#64748B") : HexBrush("#8A8A8A")
+            };
+            emptyBox.Child = emptyText;
+            return emptyBox;
+        }
+
+        private void RenderModalCreateChecklist(List<AppModel> installedOnPcList, List<AppModel> availableCatalogList)
+        {
+            modalUnselectedApps = new List<AppModel>();
+            modalUnselectedRenderedCount = 0;
+
+            bool showInstalled = (modalCreateCategoryFilter == "all" || modalCreateCategoryFilter == "installed");
+            bool showAvailable = (modalCreateCategoryFilter == "all" || modalCreateCategoryFilter == "available");
+
+            if (showInstalled)
+            {
+                Border instHeader = CreateModalSectionHeader(
+                    string.Format("💻 ALREADY INSTALLED ON PC ({0:N0})", installedOnPcList.Count),
+                    "Tools detected on this system — pre-checked so you can save or export your PC setup",
+                    true,
+                    "INSTALLED ON PC",
+                    false);
+                modalAppsContainer.Children.Add(instHeader);
+
+                if (installedOnPcList.Count > 0)
+                {
+                    foreach (AppModel a in installedOnPcList)
+                    {
+                        Border card = CreateModalAppCard(a);
+                        modalAppsContainer.Children.Add(card);
+                    }
+                }
+                else
+                {
+                    modalAppsContainer.Children.Add(CreateModalEmptyNotice("ℹ️ No catalog tools were detected as installed on this PC matching the current filter."));
+                }
+            }
+
+            if (showAvailable)
+            {
+                Border availHeader = CreateModalSectionHeader(
+                    string.Format("📦 AVAILABLE SOFTWARE ({0:N0} packages)", availableCatalogList.Count),
+                    "Remaining software catalog — check any additional tools to add to this pack",
+                    false,
+                    "AVAILABLE",
+                    false);
+                modalAppsContainer.Children.Add(availHeader);
+
+                if (availableCatalogList.Count > 0)
+                {
+                    modalUnselectedApps = availableCatalogList;
+                    modalUnselectedRenderedCount = 0;
+                    RenderNextModalCatalogBatch(50);
+                }
+                else
+                {
+                    modalAppsContainer.Children.Add(CreateModalEmptyNotice("ℹ️ No additional software packages match your filter."));
+                }
+            }
         }
 
         private void RenderModalChecklist(List<AppModel> selectedApps, List<AppModel> unselectedApps)
@@ -12757,7 +13341,7 @@ public class DeploymentSessionState
             txtGlyph.FontSize = (glyph == "</>") ? 12 : 16;
         }
 
-        private Border CreateModalSectionHeader(string title, string subtitle, bool isSelectedSection)
+        private Border CreateModalSectionHeader(string title, string subtitle, bool isSelectedSection, string badgeText = null, bool showLeadingCheckbox = true)
         {
             Border b = new Border()
             {
@@ -12778,7 +13362,7 @@ public class DeploymentSessionState
             g.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(1, GridUnitType.Star) });
             g.ColumnDefinitions.Add(new ColumnDefinition() { Width = GridLength.Auto });
 
-            if (isSelectedSection)
+            if (isSelectedSection && showLeadingCheckbox)
             {
                 CheckBox cb = new CheckBox()
                 {
@@ -12821,7 +13405,7 @@ public class DeploymentSessionState
 
             Border pill = new Border()
             {
-                Background = isSelectedSection ? HexBrush("#0066FF") :
+                Background = isSelectedSection ? HexBrush(BrandPrimary) :
                     (currentThemeIsLight ? HexBrush("#E2E8F0") : HexBrush("#334155")),
                 CornerRadius = new CornerRadius(12),
                 Padding = new Thickness(12, 3, 12, 3),
@@ -12829,7 +13413,7 @@ public class DeploymentSessionState
             };
             TextBlock pillText = new TextBlock()
             {
-                Text = isSelectedSection ? "Active in Role" : "CATALOG",
+                Text = !string.IsNullOrEmpty(badgeText) ? badgeText : (isSelectedSection ? "Active in Role" : "CATALOG"),
                 FontSize = 10,
                 FontWeight = FontWeights.Bold,
                 Foreground = isSelectedSection ? HexBrush("#FFFFFF") :
@@ -12911,15 +13495,15 @@ public class DeploymentSessionState
             Border card = new Border()
             {
                 Background = isChecked ?
-                    (currentThemeIsLight ? HexBrush("#F0F7FF") : HexBrush("#1C2E42")) :
-                    (currentThemeIsLight ? HexBrush("#FFFFFF") : HexBrush("#1E293B")),
-                CornerRadius = new CornerRadius(10),
+                    HexBrush(BrandConfig.SubtleTintHex(currentThemeIsLight)) :
+                    HexBrush(BrandConfig.CardBgHex(currentThemeIsLight)),
+                CornerRadius = new CornerRadius(Math.Max(6, BrandConfig.Theme.cardCornerRadius - 2)),
                 Margin = new Thickness(0, 0, 0, 6),
                 Padding = new Thickness(14, 10, 14, 10),
                 BorderThickness = new Thickness(1),
                 BorderBrush = isChecked ?
-                    (currentThemeIsLight ? HexBrush("#0066FF") : HexBrush("#38BDF8")) :
-                    (currentThemeIsLight ? HexBrush("#F1F5F9") : HexBrush("#334155")),
+                    (currentThemeIsLight ? HexBrush(BrandPrimary) : HexBrush(BrandAccentVivid)) :
+                    (currentThemeIsLight ? HexBrush("#F1F5F9") : HexBrush(BrandConfig.BorderHex(false))),
                 Cursor = Cursors.Hand,
                 Tag = curApp
             };
@@ -12947,7 +13531,7 @@ public class DeploymentSessionState
                 Width = 40,
                 Height = 40,
                 CornerRadius = new CornerRadius(10),
-                Background = currentThemeIsLight ? HexBrush("#EFF6FF") : HexBrush("#243144"),
+                Background = currentThemeIsLight ? HexBrush(BrandConfig.SubtleTintHex(true)) : HexBrush("#243144"),
                 Margin = new Thickness(0, 0, 14, 0),
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -12957,7 +13541,7 @@ public class DeploymentSessionState
                 FontFamily = (glyph == "</>") ? new FontFamily("Consolas, Segoe UI Semibold, Segoe UI") : new FontFamily("Segoe MDL2 Assets, Segoe Fluent Icons, Segoe UI Symbol"),
                 FontSize = (glyph == "</>") ? 14 : 20,
                 FontWeight = (glyph == "</>") ? FontWeights.Bold : FontWeights.Normal,
-                Foreground = HexBrush("#0066FF"),
+                Foreground = HexBrush(BrandPrimary),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -12986,7 +13570,7 @@ public class DeploymentSessionState
 
             Border badge = new Border()
             {
-                Background = currentThemeIsLight ? HexBrush("#EFF6FF") : HexBrush("#1E293B"),
+                Background = currentThemeIsLight ? HexBrush(BrandConfig.SubtleTintHex(true)) : HexBrush(BrandConfig.CardBgHex(false)),
                 CornerRadius = new CornerRadius(5),
                 Margin = new Thickness(8, 0, 0, 0),
                 Padding = new Thickness(7, 2, 7, 2)
@@ -12996,7 +13580,7 @@ public class DeploymentSessionState
                 Text = catText,
                 FontSize = 9.5,
                 FontWeight = FontWeights.Bold,
-                Foreground = HexBrush("#0066FF")
+                Foreground = HexBrush(BrandPrimary)
             };
             badge.Child = txtBadge;
             titleStack.Children.Add(badge);
@@ -13038,7 +13622,38 @@ public class DeploymentSessionState
             Grid.SetColumn(infoStack, 2);
             g.Children.Add(infoStack);
 
-            // Status Badge (Column 3)
+            // Status Badge Stack (Column 3)
+            StackPanel rightStatusStack = new StackPanel()
+            {
+                Orientation = Orientation.Horizontal,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(10, 0, 0, 0)
+            };
+
+            if (IsAppAlreadyInstalled(curApp))
+            {
+                Border alreadyInstalledBadge = new Border()
+                {
+                    Background = currentThemeIsLight ? HexBrush("#E0F2FE") : HexBrush("#0C2438"),
+                    BorderBrush = currentThemeIsLight ? HexBrush("#7DD3FC") : HexBrush("#0284C7"),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(5),
+                    Margin = new Thickness(0, 0, 8, 0),
+                    Padding = new Thickness(8, 2, 8, 2),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                TextBlock txtAlready = new TextBlock()
+                {
+                    Text = "Already Installed",
+                    FontSize = 10,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = currentThemeIsLight ? HexBrush("#0284C7") : HexBrush("#38BDF8"),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                alreadyInstalledBadge.Child = txtAlready;
+                rightStatusStack.Children.Add(alreadyInstalledBadge);
+            }
+
             bool isRec = string.Equals(currentEditingGroupId, "recommended", StringComparison.OrdinalIgnoreCase);
             Border statusBadge = new Border()
             {
@@ -13059,8 +13674,9 @@ public class DeploymentSessionState
                     (currentThemeIsLight ? HexBrush("#64748B") : HexBrush("#94A3B8"))
             };
             statusBadge.Child = statusBadgeText;
-            Grid.SetColumn(statusBadge, 3);
-            g.Children.Add(statusBadge);
+            rightStatusStack.Children.Add(statusBadge);
+            Grid.SetColumn(rightStatusStack, 3);
+            g.Children.Add(rightStatusStack);
 
             card.Child = g;
 
@@ -13075,8 +13691,8 @@ public class DeploymentSessionState
                 bool isRecMode = string.Equals(currentEditingGroupId, "recommended", StringComparison.OrdinalIgnoreCase);
                 if (active)
                 {
-                    curBorder.Background = currentThemeIsLight ? HexBrush("#F0F7FF") : HexBrush("#1C2E42");
-                    curBorder.BorderBrush = currentThemeIsLight ? HexBrush("#0066FF") : HexBrush("#38BDF8");
+                    curBorder.Background = HexBrush(BrandConfig.SubtleTintHex(currentThemeIsLight));
+                    curBorder.BorderBrush = currentThemeIsLight ? HexBrush(BrandPrimary) : HexBrush(BrandAccentVivid);
 
                     curBadge.Background = currentThemeIsLight ? HexBrush("#DCFCE7") : HexBrush("#064E3B");
                     curBadgeText.Text = "✓ Selected";
@@ -13097,13 +13713,13 @@ public class DeploymentSessionState
             {
                 modalSelectedAppIds.Add(appId);
                 updateVisualState();
-                UpdateModalCount();
+                if (!isUpdatingModalSelection) UpdateModalCount();
             };
             cb.Unchecked += delegate
             {
                 modalSelectedAppIds.Remove(appId);
                 updateVisualState();
-                UpdateModalCount();
+                if (!isUpdatingModalSelection) UpdateModalCount();
             };
 
             card.MouseEnter += delegate
@@ -13146,6 +13762,18 @@ public class DeploymentSessionState
             int selCount = modalSelectedAppIds.Count;
             int totalCount = modalFilteredApps != null ? modalFilteredApps.Count : selCount;
 
+            int matchedSel = 0;
+            if (modalFilteredApps != null)
+            {
+                foreach (AppModel a in modalFilteredApps)
+                {
+                    if (a != null && a.id != null && modalSelectedAppIds.Contains(a.id))
+                    {
+                        matchedSel++;
+                    }
+                }
+            }
+
             if (txtModalSelectedCount != null)
             {
                 txtModalSelectedCount.Text = selCount + " selected";
@@ -13162,25 +13790,25 @@ public class DeploymentSessionState
             {
                 if (modalShowSelectedOnly)
                 {
-                    txtModalTableHeaderCount.Text = string.Format("{0} software selected in role", selCount);
+                    txtModalTableHeaderCount.Text = string.Format("{0:N0} software selected in role", selCount);
+                }
+                else if (matchedSel != selCount)
+                {
+                    txtModalTableHeaderCount.Text = string.Format("{0:N0} of {1:N0} shown selected ({2:N0} total selected)", matchedSel, totalCount, selCount);
                 }
                 else
                 {
-                    txtModalTableHeaderCount.Text = string.Format("{0} of {1} software selected", selCount, totalCount);
+                    txtModalTableHeaderCount.Text = string.Format("{0:N0} of {1:N0} software selected", selCount, totalCount);
                 }
             }
 
-            if (chkModalSelectAll != null && modalFilteredApps != null && modalFilteredApps.Count > 0)
+            if (chkModalSelectAll != null)
             {
-                int matchedSel = 0;
-                foreach (AppModel a in modalFilteredApps)
+                if (modalFilteredApps == null || modalFilteredApps.Count == 0)
                 {
-                    if (a != null && a.id != null && modalSelectedAppIds.Contains(a.id))
-                    {
-                        matchedSel++;
-                    }
+                    chkModalSelectAll.IsChecked = false;
                 }
-                if (matchedSel == modalFilteredApps.Count)
+                else if (matchedSel == modalFilteredApps.Count)
                 {
                     chkModalSelectAll.IsChecked = true;
                 }
@@ -13375,7 +14003,7 @@ public class DeploymentSessionState
                 string safeName = Regex.Replace(grp.name, @"[^\w\s-]", "").Trim().Replace(" ", "_");
                 if (string.IsNullOrEmpty(safeName)) safeName = "app_pack";
                 sfd.FileName = safeName + "-pack.json";
-                sfd.Filter = "FleetForge App Pack (*.json)|*.json|All Files (*.*)|*.*";
+                sfd.Filter = BrandConfig.Current.appName + " App Pack (*.json)|*.json|All Files (*.*)|*.*";
                 sfd.Title = "Export App Pack: " + grp.name;
 
                 bool? result = sfd.ShowDialog();
@@ -13405,7 +14033,7 @@ public class DeploymentSessionState
             try
             {
                 Microsoft.Win32.OpenFileDialog ofd = new Microsoft.Win32.OpenFileDialog();
-                ofd.Filter = "FleetForge App Pack (*.json)|*.json|All Files (*.*)|*.*";
+                ofd.Filter = BrandConfig.Current.appName + " App Pack (*.json)|*.json|All Files (*.*)|*.*";
                 ofd.Title = "Import App Pack";
 
                 bool? result = ofd.ShowDialog();
@@ -13455,7 +14083,7 @@ public class DeploymentSessionState
 
                 if (importedGroup == null || string.IsNullOrWhiteSpace(importedGroup.name))
                 {
-                    MessageBox.Show("Invalid or unsupported app pack file format. Please choose a valid FleetForge pack .json file.", "Invalid Format", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show("Invalid or unsupported app pack file format. Please choose a valid " + BrandConfig.Current.appName + " pack .json file.", "Invalid Format", MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
 
@@ -13479,7 +14107,7 @@ public class DeploymentSessionState
                 if (existing != null)
                 {
                     string message = string.Format(
-                        "An app pack with the name '{0}' already exists in FleetForge.\n\n" +
+                        "An app pack with the name '{0}' already exists in " + BrandConfig.Current.appName + ".\n\n" +
                         "Do you want to REPLACE the existing pack with the imported version?\n\n" +
                         "• Click YES to REPLACE the existing pack.\n" +
                         "• Click NO to IGNORE and keep your current pack.",
@@ -13635,11 +14263,11 @@ public class DeploymentSessionState
 
             if (isActive)
             {
-                btn.Background = isOnline ? HexBrush("#7C3AED") : HexBrush("#0066FF");
+                btn.Background = isOnline ? HexBrush("#7C3AED") : HexBrush(BrandPrimary);
                 btn.BorderThickness = new Thickness(0);
                 if (txtIcon != null) txtIcon.Foreground = HexBrush("#FFFFFF");
                 if (txtTitle != null) txtTitle.Foreground = HexBrush("#FFFFFF");
-                if (badge != null) badge.Background = HexBrush("#2552C8");
+                if (badge != null) badge.Background = isOnline ? HexBrush("#6D28D9") : HexBrush(BrandConfig.PrimaryHoverHex);
                 if (txtBadge != null) txtBadge.Foreground = HexBrush("#FFFFFF");
             }
             else
@@ -13707,7 +14335,7 @@ public class DeploymentSessionState
             btnLoadAll = new Button()
             {
                 Content = "\uD83D\uDE80 Show All Apps",
-                Background = HexBrush("#0066FF"),
+                Background = HexBrush(BrandPrimary),
                 Foreground = HexBrush("#FFFFFF"),
                 BorderThickness = new Thickness(0),
                 Padding = new Thickness(20, 10, 20, 10),
@@ -13948,12 +14576,25 @@ public class DeploymentSessionState
 
         private static HashSet<string> cachedInstalledAppNames = null;
         private static HashSet<string> cachedInstalledSubKeys = null;
+        private static HashSet<string> cachedProgramFilesDirs = null;
+        private static Dictionary<string, bool> cachedInstalledLookup = null;
+
+        private void RefreshInstalledAppsCache()
+        {
+            cachedInstalledAppNames = null;
+            cachedInstalledSubKeys = null;
+            cachedProgramFilesDirs = null;
+            cachedInstalledLookup = null;
+            InitializeInstalledAppsCache();
+        }
 
         private void InitializeInstalledAppsCache()
         {
             if (cachedInstalledAppNames != null) return;
             cachedInstalledAppNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             cachedInstalledSubKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            cachedProgramFilesDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            cachedInstalledLookup = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
             try
             {
@@ -14010,6 +14651,22 @@ public class DeploymentSessionState
                         }
                     }
                 }
+
+                // Cache top-level Program Files folders once to avoid 30k+ disk syscalls during filtering
+                string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+                string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+                string[] pfRoots = new string[] { pf, pf86 };
+                foreach (string rootDir in pfRoots)
+                {
+                    if (!string.IsNullOrEmpty(rootDir) && Directory.Exists(rootDir))
+                    {
+                        foreach (string subDir in Directory.GetDirectories(rootDir))
+                        {
+                            string folderName = Path.GetFileName(subDir);
+                            if (!string.IsNullOrEmpty(folderName)) cachedProgramFilesDirs.Add(folderName);
+                        }
+                    }
+                }
             }
             catch { }
         }
@@ -14031,39 +14688,45 @@ public class DeploymentSessionState
             if (app == null) return false;
             InitializeInstalledAppsCache();
 
+            if (!string.IsNullOrEmpty(app.id) && cachedInstalledLookup != null)
+            {
+                bool cachedResult;
+                if (cachedInstalledLookup.TryGetValue(app.id, out cachedResult))
+                {
+                    return cachedResult;
+                }
+            }
+
+            bool isInstalled = false;
             string normName = NormalizeAppName(app.name);
             string normId = NormalizeAppName(app.id);
 
             if (cachedInstalledAppNames.Contains(normName) || cachedInstalledSubKeys.Contains(normId) || cachedInstalledSubKeys.Contains(normName))
             {
-                return true;
+                isInstalled = true;
             }
-
-            // Check if ID suffix (e.g. "BitDriverUpdater" from "BitGuardian.BitDriverUpdater") matches
-            if (!string.IsNullOrEmpty(app.id) && app.id.Contains("."))
+            else if (!string.IsNullOrEmpty(app.id) && app.id.Contains("."))
             {
+                // Check if ID suffix (e.g. "BitDriverUpdater" from "BitGuardian.BitDriverUpdater") matches
                 string[] parts = app.id.Split('.');
                 string suffix = NormalizeAppName(parts[parts.Length - 1]);
                 if (suffix.Length >= 5 && (cachedInstalledAppNames.Contains(suffix) || cachedInstalledSubKeys.Contains(suffix)))
                 {
-                    return true;
+                    isInstalled = true;
                 }
             }
 
-            // Check common Program Files directory existence as fallback
-            try
+            if (!isInstalled && !string.IsNullOrEmpty(app.name) && cachedProgramFilesDirs != null && cachedProgramFilesDirs.Contains(app.name))
             {
-                if (!string.IsNullOrEmpty(app.name))
-                {
-                    string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-                    string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
-                    if (!string.IsNullOrEmpty(pf) && Directory.Exists(Path.Combine(pf, app.name))) return true;
-                    if (!string.IsNullOrEmpty(pf86) && Directory.Exists(Path.Combine(pf86, app.name))) return true;
-                }
+                isInstalled = true;
             }
-            catch { }
 
-            return false;
+            if (!string.IsNullOrEmpty(app.id) && cachedInstalledLookup != null)
+            {
+                cachedInstalledLookup[app.id] = isInstalled;
+            }
+
+            return isInstalled;
         }
 
         private Border CreateAppCard(AppModel curApp)
@@ -14099,13 +14762,13 @@ public class DeploymentSessionState
                 bool isSel = cb.IsChecked == true;
                 if (isSel)
                 {
-                    card.Background = currentThemeIsLight ? HexBrush("#F0F7FF") : HexBrush("#1C2E42");
-                    card.BorderBrush = currentThemeIsLight ? HexBrush("#0066FF") : HexBrush("#38BDF8");
+                    card.Background = HexBrush(BrandConfig.SubtleTintHex(currentThemeIsLight));
+                    card.BorderBrush = currentThemeIsLight ? HexBrush(BrandPrimary) : HexBrush(BrandAccentVivid);
                 }
                 else
                 {
-                    card.Background = currentThemeIsLight ? HexBrush("#FFFFFF") : HexBrush("#1E293B");
-                    card.BorderBrush = currentThemeIsLight ? HexBrush("#F1F5F9") : HexBrush("#334155");
+                    card.Background = HexBrush(BrandConfig.CardBgHex(currentThemeIsLight));
+                    card.BorderBrush = currentThemeIsLight ? HexBrush("#F1F5F9") : HexBrush(BrandConfig.BorderHex(false));
                 }
             };
 
@@ -14162,7 +14825,7 @@ public class DeploymentSessionState
                 Width = 40,
                 Height = 40,
                 CornerRadius = new CornerRadius(10),
-                Background = currentThemeIsLight ? HexBrush("#EFF6FF") : HexBrush("#243144"),
+                Background = currentThemeIsLight ? HexBrush(BrandConfig.SubtleTintHex(true)) : HexBrush("#243144"),
                 Margin = new Thickness(0, 0, 14, 0),
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -14172,7 +14835,7 @@ public class DeploymentSessionState
                 FontFamily = (glyph == "</>") ? new FontFamily("Consolas, Segoe UI Semibold, Segoe UI") : new FontFamily("Segoe MDL2 Assets, Segoe Fluent Icons, Segoe UI Symbol"),
                 FontSize = (glyph == "</>") ? 14 : 20,
                 FontWeight = (glyph == "</>") ? FontWeights.Bold : FontWeights.Normal,
-                Foreground = HexBrush("#0066FF"),
+                Foreground = HexBrush(BrandPrimary),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -14200,7 +14863,7 @@ public class DeploymentSessionState
 
             Border badge = new Border()
             {
-                Background = currentThemeIsLight ? HexBrush("#EFF6FF") : HexBrush("#1E293B"),
+                Background = currentThemeIsLight ? HexBrush(BrandConfig.SubtleTintHex(true)) : HexBrush(BrandConfig.CardBgHex(false)),
                 CornerRadius = new CornerRadius(5),
                 Margin = new Thickness(8, 0, 0, 0),
                 Padding = new Thickness(7, 2, 7, 2)
@@ -14210,7 +14873,7 @@ public class DeploymentSessionState
                 Text = catText,
                 FontSize = 9.5,
                 FontWeight = FontWeights.Bold,
-                Foreground = HexBrush("#0066FF")
+                Foreground = HexBrush(BrandPrimary)
             };
             badge.Child = txtBadge;
             titleStack.Children.Add(badge);
@@ -15485,7 +16148,7 @@ public class DeploymentSessionState
             {
                 Content = alreadyInCatalog ? "✓ In List" : "➕ Add to My List",
                 IsEnabled = !alreadyInCatalog,
-                Background = alreadyInCatalog ? (currentThemeIsLight ? HexBrush("#E2E8F0") : HexBrush("#242B38")) : HexBrush("#0066FF"),
+                Background = alreadyInCatalog ? (currentThemeIsLight ? HexBrush("#E2E8F0") : HexBrush("#242B38")) : HexBrush(BrandPrimary),
                 Foreground = HexBrush("#FFFFFF"),
                 FontWeight = FontWeights.SemiBold,
                 Padding = new Thickness(12, 6, 12, 6),
@@ -16478,7 +17141,7 @@ public class DeploymentSessionState
                         btnInstall.IsEnabled = false;
                         btnInstall.Opacity = 0.65;
                     }
-                    btnInstall.Background = HexBrush("#0066FF");
+                    btnInstall.Background = HexBrush(BrandPrimary);
                     btnInstall.Foreground = HexBrush("#FFFFFF");
                     btnInstall.Visibility = Visibility.Visible;
                 }
@@ -16497,7 +17160,7 @@ public class DeploymentSessionState
                 {
                     btnHeroInstall.Content = Localization.T("btn_install_no_count");
                 }
-                btnHeroInstall.Background = HexBrush("#0066FF");
+                btnHeroInstall.Background = HexBrush(BrandPrimary);
                 btnHeroInstall.Foreground = HexBrush("#FFFFFF");
             }
             if (txtHeroStatusSubtitle != null)
@@ -16514,8 +17177,9 @@ public class DeploymentSessionState
         {
             if (string.IsNullOrEmpty(text)) return text;
             string s = text;
-            s = Regex.Replace(s, @"\bwinget\b", "FleetForge", RegexOptions.IgnoreCase);
-            s = Regex.Replace(s, @"Windows Package Manager", "FleetForge Package Manager", RegexOptions.IgnoreCase);
+            string appBrand = BrandConfig.Current.appName;
+            s = Regex.Replace(s, @"\bwinget\b", appBrand, RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"Windows Package Manager", appBrand + " Package Manager", RegexOptions.IgnoreCase);
             s = Regex.Replace(s, @"winget-pkgs", "cloud-packages", RegexOptions.IgnoreCase);
             return s;
         }
@@ -16707,7 +17371,7 @@ public class DeploymentSessionState
                     else
                     {
                         string appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                        string appDataPath = Path.Combine(Path.Combine(appData, "FleetForge"), "data", "install_history.json");
+                        string appDataPath = Path.Combine(Path.Combine(appData, BrandConfig.Current.installFolderName), "data", "install_history.json");
                         if (File.Exists(appDataPath))
                         {
                             installHistoryPath = appDataPath;
@@ -16768,7 +17432,7 @@ public class DeploymentSessionState
                     try
                     {
                         string appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                        string appDataPath = Path.Combine(Path.Combine(appData, "FleetForge"), "data", "install_history.json");
+                        string appDataPath = Path.Combine(Path.Combine(appData, BrandConfig.Current.installFolderName), "data", "install_history.json");
                         if (!string.Equals(installHistoryPath, appDataPath, StringComparison.OrdinalIgnoreCase))
                         {
                             string appDataDir = Path.GetDirectoryName(appDataPath);
@@ -17004,7 +17668,7 @@ public class DeploymentSessionState
                 }
                 else
                 {
-                    MessageBox.Show("Could not generate HTML log file for this session.", "FleetForge", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Could not generate HTML log file for this session.", BrandConfig.Current.appName, MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
             catch (Exception ex)
@@ -17019,7 +17683,7 @@ public class DeploymentSessionState
             try
             {
                 string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                string targetFolder = Path.Combine(localApp, "FleetForge", "Logs");
+                string targetFolder = Path.Combine(localApp, BrandConfig.Current.installFolderName, "Logs");
                 if (!Directory.Exists(targetFolder))
                 {
                     try { Directory.CreateDirectory(targetFolder); } catch { }
@@ -17027,7 +17691,8 @@ public class DeploymentSessionState
 
                 string safePack = Regex.Replace(item.packName ?? "Session", @"[^\w\-]", "_");
                 string safeDate = Regex.Replace(item.dateTime ?? "", @"[^\w\-]", "_");
-                string fileName = string.Format("FleetForge_Log_{0}_{1}_{2}.html", safePack, safeDate, item.id ?? "0");
+                string safeBrandPrefix = Regex.Replace(BrandConfig.Current.exeName ?? "FleetForge", @"[^\w\-]", "_");
+                string fileName = string.Format("{0}_Log_{1}_{2}_{3}.html", safeBrandPrefix, safePack, safeDate, item.id ?? "0");
                 string filePath = Path.Combine(targetFolder, fileName);
 
                 string rawLog = item.logText;
@@ -17102,7 +17767,7 @@ public class DeploymentSessionState
 <head>
 <meta charset=""UTF-8""/>
 <meta name=""viewport"" content=""width=device-width, initial-scale=1.0""/>
-<title>FleetForge Log - {0} - {1}</title>
+<title>{10} Log - {0} - {1}</title>
 <style>
   :root {{
     --bg-main: #0B0F17;
@@ -17271,8 +17936,8 @@ public class DeploymentSessionState
     <div class=""brand-area"">
       <div class=""brand-icon"">⚡</div>
       <div>
-        <div class=""brand-title"">FleetForge Deployment Log</div>
-        <div class=""brand-sub"">Software Pre-Installer &amp; Deployment Tool • Execution Log Report</div>
+        <div class=""brand-title"">{10} Deployment Log</div>
+        <div class=""brand-sub"">{11} • Execution Log Report</div>
       </div>
     </div>
     <div class=""session-pill"">
@@ -17330,13 +17995,13 @@ public class DeploymentSessionState
         <span class=""dot dot-yellow""></span>
         <span class=""dot dot-green""></span>
       </div>
-      <span class=""terminal-title"">fleetforge-session-{2}.log</span>
+      <span class=""terminal-title"">{12}-session-{2}.log</span>
     </div>
     <pre id=""rawLogPre"" class=""log-content"">{7}</pre>
   </div>
 
   <div class=""footer"">
-    FleetForge (Software Pre-Installer &amp; Deployment Tool) • Generated on {9} • All rights reserved.
+    {10} ({11}) • Generated on {9} • All rights reserved.
   </div>
 </div>
 
@@ -17354,7 +18019,7 @@ function downloadTxt() {{
   const blob = new Blob([text], {{ type: 'text/plain;charset=utf-8' }});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'FleetForge-Session-{2}.txt';
+  a.download = '{10}-Session-{2}.txt';
   a.click();
 }}
 </script>
@@ -17369,7 +18034,10 @@ function downloadTxt() {{
                     item.installCount,
                     formattedLog.ToString(),
                     statusColor,
-                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                    System.Security.SecurityElement.Escape(BrandConfig.Current.appName),
+                    System.Security.SecurityElement.Escape(BrandConfig.Current.appTagline),
+                    System.Security.SecurityElement.Escape((BrandConfig.Current.brandId ?? "fleetforge").ToLowerInvariant()));
 
                 File.WriteAllText(filePath, html, Encoding.UTF8);
                 return filePath;
@@ -17378,8 +18046,10 @@ function downloadTxt() {{
             {
                 try
                 {
-                    string fallbackPath = Path.Combine(Path.GetTempPath(), string.Format("FleetForge_Session_{0}.html", item.id ?? "0"));
-                    string fallbackHtml = string.Format("<html><body style=\"font-family:sans-serif;background:#111;color:#fff;padding:20px;\"><h2>FleetForge Session Log</h2><p>Pack: {0}</p><pre>{1}</pre></body></html>",
+                    string safeBrandFallback = Regex.Replace(BrandConfig.Current.exeName ?? "FleetForge", @"[^\w\-]", "_");
+                    string fallbackPath = Path.Combine(Path.GetTempPath(), string.Format("{0}_Session_{1}.html", safeBrandFallback, item.id ?? "0"));
+                    string fallbackHtml = string.Format("<html><body style=\"font-family:sans-serif;background:#111;color:#fff;padding:20px;\"><h2>{0} Session Log</h2><p>Pack: {1}</p><pre>{2}</pre></body></html>",
+                        System.Security.SecurityElement.Escape(BrandConfig.Current.appName),
                         System.Security.SecurityElement.Escape(item.packName ?? ""),
                         System.Security.SecurityElement.Escape(item.logText ?? "No logs recorded."));
                     File.WriteAllText(fallbackPath, fallbackHtml, Encoding.UTF8);
@@ -17476,7 +18146,7 @@ function downloadTxt() {{
                     // Always keep Tray Icon and Context Menu up-to-date
                     if (_trayIcon != null)
                     {
-                        string trayTip = string.Format("FleetForge: {0}% | Sel:{1} DL:{2} Inst:{3} | {4}", percent, totalSelected, downloadCount, installCount, etaText);
+                        string trayTip = string.Format(BrandConfig.Current.appName + ": {0}% | Sel:{1} DL:{2} Inst:{3} | {4}", percent, totalSelected, downloadCount, installCount, etaText);
                         if (trayTip.Length > 63) trayTip = trayTip.Substring(0, 63);
                         _trayIcon.Text = trayTip;
 
@@ -17489,8 +18159,8 @@ function downloadTxt() {{
                     // Condition 1: When in system tray / minimized -> Windows 11 Toast
                     if (this.WindowState == WindowState.Minimized || this.Visibility != Visibility.Visible)
                     {
-                        string toastTitle = isComplete ? "✅ FleetForge Setup Complete" :
-                                            isStopped ? "⏹️ FleetForge Setup Stopped" :
+                        string toastTitle = isComplete ? "✅ " + BrandConfig.Current.appName + " Setup Complete" :
+                                            isStopped ? "⏹️ " + BrandConfig.Current.appName + " Setup Stopped" :
                                             string.Format("[{0}/{1}] {2} ({3}%)", (installCount + 1), totalSelected, activeAppName, percent);
 
                         string toastDetail = string.Format("Selected: {0} | Downloaded: {1} | Installed: {2} | ETA: {3}",
@@ -17521,7 +18191,7 @@ function downloadTxt() {{
                         // Explicit downloading path display
                         if (txtProgressDownloadPath != null)
                         {
-                            txtProgressDownloadPath.Text = string.IsNullOrEmpty(downloadPath) ? "FleetForge Delivery Engine" : downloadPath;
+                            txtProgressDownloadPath.Text = string.IsNullOrEmpty(downloadPath) ? BrandConfig.Current.deliveryMethodName : downloadPath;
                         }
 
                         ApplyModalTheme(currentThemeIsLight);
@@ -17583,20 +18253,20 @@ function downloadTxt() {{
                             if (txtProgressModalIcon != null)
                             {
                                 txtProgressModalIcon.Text = "⚡";
-                                txtProgressModalIcon.Foreground = currentThemeIsLight ? HexBrush("#0066FF") : HexBrush("#FFFFFF");
+                                txtProgressModalIcon.Foreground = currentThemeIsLight ? HexBrush(BrandPrimary) : HexBrush("#FFFFFF");
                             }
                             if (borderProgressModalIcon != null)
                             {
-                                borderProgressModalIcon.Background = currentThemeIsLight ? HexBrush("#EFF6FF") : HexBrush("#0284C7");
+                                borderProgressModalIcon.Background = currentThemeIsLight ? HexBrush(BrandConfig.SubtleTintHex(true)) : HexBrush(BrandSetupAccent);
                             }
                             if (badgeProgressModalStatus != null)
                             {
-                                badgeProgressModalStatus.Background = currentThemeIsLight ? HexBrush("#EFF6FF") : HexBrush("#0369A1");
+                                badgeProgressModalStatus.Background = currentThemeIsLight ? HexBrush(BrandConfig.SubtleTintHex(true)) : HexBrush(BrandSetupAccent);
                             }
                             if (txtProgressModalStatusBadge != null)
                             {
                                 txtProgressModalStatusBadge.Text = "IN PROGRESS";
-                                txtProgressModalStatusBadge.Foreground = currentThemeIsLight ? HexBrush("#0066FF") : HexBrush("#E0F2FE");
+                                txtProgressModalStatusBadge.Foreground = currentThemeIsLight ? HexBrush(BrandPrimary) : HexBrush("#E0F2FE");
                             }
                             if (btnModalStopInstall != null) btnModalStopInstall.Visibility = Visibility.Visible;
                             if (btnModalFinishClose != null) btnModalFinishClose.Visibility = Visibility.Collapsed;
@@ -17758,7 +18428,7 @@ function downloadTxt() {{
                     rec.appId = a.id;
                     rec.appName = a.name;
                     rec.category = a.category;
-                    rec.installMethod = !string.IsNullOrEmpty(a.downloadUrl) ? "Direct Cloud Delivery" : "FleetForge Engine";
+                    rec.installMethod = !string.IsNullOrEmpty(a.downloadUrl) ? "Direct Cloud Delivery" : BrandConfig.Current.engineName;
                     rec.status = "Pending";
                     currentSession.records.Add(rec);
                 }
@@ -17772,7 +18442,7 @@ function downloadTxt() {{
             ThreadPool.QueueUserWorkItem(delegate
             {
                 AppendLog("==========================================================");
-                AppendLog(string.Format("FleetForge Setup Started: {0} packages (Watchdog Timeout: {1}m)", selectedApps.Count, watchdogTimeoutMinutes));
+                AppendLog(string.Format(BrandConfig.Current.appName + " Setup Started: {0} packages (Watchdog Timeout: {1}m)", selectedApps.Count, watchdogTimeoutMinutes));
                 AppendLog("Timestamp: " + DateTime.Now.ToString());
                 AppendLog("==========================================================");
 
@@ -17805,10 +18475,10 @@ function downloadTxt() {{
                     {
                         if (item != null)
                         {
-                            if (item.StatusBadge != null) item.StatusBadge.Background = HexBrush("#0078D4");
+                            if (item.StatusBadge != null) item.StatusBadge.Background = HexBrush(BrandSetupAccent);
                             item.StatusIcon.Text = "⏳";
                             item.StatusText.Text = "Installing...";
-                            item.StatusText.Foreground = HexBrush("#0078D4");
+                            item.StatusText.Foreground = HexBrush(BrandSetupAccent);
                         }
                         if (txtStatus != null) txtStatus.Text = string.Format("[{0}/{1}] Installing {2}...", i + 1, selectedApps.Count, app.name);
                     }));
@@ -17845,7 +18515,7 @@ function downloadTxt() {{
                         rec.installMethod = "Direct Cloud Delivery";
                         string targetExeName = Regex.Replace(app.name, @"[^\w]", "_") + (app.downloadUrl.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) ? ".msi" : ".exe");
 
-                        string downloadDir = Path.Combine(Path.GetTempPath(), "FleetForgeDownloads");
+                        string downloadDir = Path.Combine(Path.GetTempPath(), BrandConfig.Current.tempDownloadFolderName);
                         try { if (!Directory.Exists(downloadDir)) Directory.CreateDirectory(downloadDir); } catch { }
                         string downloadTarget = Path.Combine(downloadDir, targetExeName);
 
@@ -17863,7 +18533,7 @@ function downloadTxt() {{
                             using (WebClient wc = new WebClient())
                             {
                                 wc.Encoding = Encoding.UTF8;
-                                wc.Headers.Add("User-Agent", "FleetForge-Delivery-Engine/2.7.2");
+                                wc.Headers.Add("User-Agent", BrandConfig.GetUserAgentString("Delivery-Engine"));
                                 wc.DownloadFile(directUrl, downloadTarget);
                             }
 
@@ -17973,7 +18643,7 @@ function downloadTxt() {{
                         else
                         {
                             AppendLog("Deploying package: " + app.name + " (" + app.id + ")...");
-                            currentDownloadingPath = "FleetForge Delivery Engine Cache";
+                            currentDownloadingPath = BrandConfig.Current.deliveryMethodName + " Cache";
                             UpdateDeploymentProgress(selectedApps.Count, downloadCount, success, failed, app.name, "Deploying via Package Delivery Engine...", currentDownloadingPath, appStartPercent, false, false);
                             UpdateToastProgress(
                                 string.Format("[{0}/{1}] Installing {2}", i + 1, selectedApps.Count, app.name),
@@ -18009,7 +18679,7 @@ function downloadTxt() {{
                                     }
 
                                     rec.durationSeconds = (DateTime.Now - startTime).TotalSeconds;
-                                    rec.installMethod = "FleetForge Engine";
+                                    rec.installMethod = BrandConfig.Current.engineName;
 
                                     if (timedOut)
                                     {

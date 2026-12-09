@@ -1,0 +1,11 @@
+{
+  "_description": "Configure all cloud endpoints, update checks, and website URLs for this rebrand.",
+  "cloudSyncUrl": "https://cdn.example.com/mybrand/apps.json",
+  "updateCheckUrl": "https://cdn.example.com/mybrand/version.json",
+  "updateDownloadUrl": "https://cdn.example.com/mybrand/MyBrand-Setup.exe",
+  "recommendedAppsUrl": "https://cdn.example.com/mybrand/recommended_apps.json",
+  "customAppsUrl": "https://cdn.example.com/mybrand/custom_apps.json",
+  "companyWebsiteUrl": "https://example.com",
+  "githubLatestReleaseApiUrl": "",
+  "updateFallbackUrls": []
+}

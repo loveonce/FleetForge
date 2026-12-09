@@ -1,0 +1,16 @@
+{
+  "_comment": "Starter Featured / Recommended Software Pack for this rebrand.",
+  "version": "1.0",
+  "group": {
+    "id": "recommended",
+    "name": "Top Choice • Recommended",
+    "icon": "⭐",
+    "description": "Curated software and essential tools for your PC.",
+    "accentColor": "#059669",
+    "apps": [
+      "Google.Chrome",
+      "7zip.7zip"
+    ]
+  },
+  "apps": []
+}

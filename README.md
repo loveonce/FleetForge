@@ -90,7 +90,7 @@ A single, self-contained Windows setup wizard that deploys FleetForge onto any P
 ### Running FleetForge
 1. Run the standalone executable directly:
    ```cmd
-   FleetForge.exe
+   build\FleetForge.exe
    ```
    Or install via the setup wizard `FleetForge-Setup.exe`.
 2. Choose an App Pack (e.g. Developer Suite, Office Suite, Minimal) or browse the **All Applications** catalog.
@@ -99,6 +99,6 @@ A single, self-contained Windows setup wizard that deploys FleetForge onto any P
 ### Building from Source
 Run the compilation batch script from the project root:
 ```cmd
-scripts\Build-Exe.bat
+build\scripts\Build-Exe.bat
 ```
 This compiles `src\Program.cs` and `src\AppUrls.cs` using the native .NET compiler (`csc.exe`) and generates the standalone binary `FleetForge.exe`.

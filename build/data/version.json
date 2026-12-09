@@ -1,0 +1,18 @@
+{
+  "version": "2.7.3",
+  "versionCode": 273,
+  "buildDate": "2026-12-09",
+  "title": "FleetForge v2.7.3 Enterprise IT Edition",
+  "company": "Love Malhotra",
+  "website": "https://github.com/loveonce/FleetForge",
+  "changelog": [
+    "Official Release v2.7.3 Enterprise IT Edition with White-Label Rebrand Architecture & Responsive Studio",
+    "Create New Pack Installed Filter: Automatically detects apps already installed on PC (pre-checked) vs available software",
+    "Modular White-Label Rebrand Architecture & Standalone Responsive RebrandStudio.exe Manager",
+    "Organized Build Output & Tools Layout: Binaries, tools/ builders & scripts/ cleanly packaged under build/",
+    "Consolidated QA Suite & Reports under qa/suite/ and qa/reports/ with centralized config/app_urls.json",
+    "Automated Update & Release Pipeline: Dynamic version code detection, GitHub Release asset lookup, and jsDelivr CDN fallback retry",
+    "Temporary compiler artifacts automatically isolated in Windows %TEMP% and cleaned on build completion"
+  ],
+  "downloadUrl": "https://raw.githubusercontent.com/loveonce/FleetForge/main/build/FleetForge-Setup.exe"
+}

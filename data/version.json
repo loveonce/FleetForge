@@ -1,20 +1,18 @@
 {
-  "version": "2.7.2",
-  "versionCode": 272,
-  "buildDate": "2026-11-25",
-  "title": "FleetForge v2.7.2 Enterprise IT Edition",
+  "version": "2.7.3",
+  "versionCode": 273,
+  "buildDate": "2026-12-09",
+  "title": "FleetForge v2.7.3 Enterprise IT Edition",
   "company": "Love Malhotra",
-  "website": "https://www.google.com",
+  "website": "https://github.com/loveonce/FleetForge",
   "changelog": [
-    "Official Release v2.7.2 Enterprise IT Edition with Streamlined Deployment & Progress Engine",
-    "Top-right minimize icon button on Progress Modal with complete elimination of bottom button collisions",
-    "Full Dynamic Theme Synchronization: Light and Dark theme palette applied across all modal elements",
-    "Workstation Installed App Detection: Automatically identifies pre-installed apps and tags with Already Installed badge",
-    "Quick Setup Direct Deployment: Replaced Select Pack with direct Install Pack on cards, removing bottom install button",
-    "Clean Installation History: Replaced inline terminal with interactive HTML session audit reports opened in browser",
-    "Unified History Management: Replaced separate refresh and clear actions with a single clean Delete History action",
-    "Multi-Language Platform: Live dynamic UI language translation across 16 global languages without restart",
-    "Automatic Display Resolution & UI Scaling Engine (Auto, 100%, 90%, 80%)"
+    "Official Release v2.7.3 Enterprise IT Edition with White-Label Rebrand Architecture & Responsive Studio",
+    "Create New Pack Installed Filter: Automatically detects apps already installed on PC (pre-checked) vs available software",
+    "Modular White-Label Rebrand Architecture & Standalone Responsive RebrandStudio.exe Manager",
+    "Organized Build Output & Tools Layout: Binaries, tools/ builders & scripts/ cleanly packaged under build/",
+    "Consolidated QA Suite & Reports under qa/suite/ and qa/reports/ with centralized config/app_urls.json",
+    "Automated Update & Release Pipeline: Dynamic version code detection, GitHub Release asset lookup, and jsDelivr CDN fallback retry",
+    "Temporary compiler artifacts automatically isolated in Windows %TEMP% and cleaned on build completion"
   ],
-  "downloadUrl": "https://raw.githubusercontent.com/loveonce/FleetForge/main/FleetForge-Setup.exe"
+  "downloadUrl": "https://raw.githubusercontent.com/loveonce/FleetForge/main/build/FleetForge-Setup.exe"
 }

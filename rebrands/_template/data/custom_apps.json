@@ -1,0 +1,7 @@
+{
+  "_comment": "Custom download overrides and partner software entries for this rebrand.",
+  "version": "1.0",
+  "name": "Custom Software Catalog",
+  "description": "Brand-specific installers and partner links.",
+  "apps": []
+}

@@ -4,6 +4,24 @@ All notable changes to the FleetForge enterprise workstation deployment suite ar
 
 ---
 
+## [2.7.3] — 2026-12-09
+
+### Added & Certified
+- **`+ Create New Pack` Installed PC Filter:**
+  - Automatically scans the local machine and categorizes packages into **Already Installed on PC** (pre-checked by default for easy backup pack creation) and **Available Software**.
+- **Modular White-Label Rebrand System & Standalone `RebrandStudio.exe`:**
+  - Parameterized application identity, theme palette, embedded assets, registry/mutex isolation, and cloud URLs via [BrandConfig.cs](src/BrandConfig.cs) and [AppUrls.cs](src/AppUrls.cs).
+  - Standalone **Rebrand Studio** GUI (`RebrandStudio/RebrandStudio.exe`) with full window/DPI responsiveness (adaptive sidebar -> compact top tabs, 2-column -> 1-column form reflow, wrapped bars, scrollable modal).
+  - Starter blueprint and per-brand web catalog builders under `rebrands/_template/`.
+- **Clean Repository & Build Packaging:**
+  - Consolidated FleetForge binaries (`FleetForge.exe`, `FleetForge-Setup.exe`, `Uninstall.exe`), companion HTML/JS builders (`build/tools/`), and release scripts (`build/scripts/`) inside `build/`.
+  - Consolidated QA scripts and audit reports under `qa/suite/` and `qa/reports/`, and unified `app_urls.json` inside `config/`.
+  - Build compiler temporary artifacts isolated into Windows `%TEMP%` with automatic post-build cleanup.
+- **Resilient Auto-Update & Release Pipeline:**
+  - Dynamic `CurrentAppVersionCode` derived automatically from `BrandConfig.GetAppVersion()`.
+  - Updated live installer manifest URL (`build/FleetForge-Setup.exe`), GitHub Release `.exe` asset auto-detection, jsDelivr CDN mirror fallback retry, and 1-command `build\scripts\Release-Update.bat`.
+- **Version Lock:** Official release locked to **v2.7.3** (Build 273) across binaries, setup wizard, uninstaller, manifests, and changelog.
+
 ## [2.7.2] — 2026-11-25
 
 ### Added & Certified

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Reflection;
@@ -14,6 +15,8 @@ namespace FleetForge
         public string recommendedAppsUrl { get; set; }
         public string customAppsUrl { get; set; }
         public string companyWebsiteUrl { get; set; }
+        public string githubLatestReleaseApiUrl { get; set; }
+        public List<string> updateFallbackUrls { get; set; }
     }
 
     public static class AppUrls
@@ -31,7 +34,7 @@ namespace FleetForge
         public static string UpdateCheckUrl = "https://raw.githubusercontent.com/loveonce/FleetForge/main/data/version.json";
 
         // 3. Setup Installer Download URL (Executable downloaded when updating)
-        public static string UpdateDownloadUrl = "https://raw.githubusercontent.com/loveonce/FleetForge/main/FleetForge-Setup.exe";
+        public static string UpdateDownloadUrl = "https://raw.githubusercontent.com/loveonce/FleetForge/main/build/FleetForge-Setup.exe";
 
         // 4. Recommended & Affiliate Partner Software Database URL (Live Governed)
         public static string RecommendedAppsUrl = "https://cdn.jsdelivr.net/gh/loveonce/FleetForge@main/data/recommended_apps.json";
@@ -41,6 +44,16 @@ namespace FleetForge
 
         // 5. Company Official Website
         public static string CompanyWebsiteUrl = "https://www.google.com";
+
+        // 6. Optional GitHub Releases API endpoint and fallback check URLs
+        public static string GitHubLatestReleaseApiUrl = "https://api.github.com/repos/loveonce/FleetForge/releases/latest";
+        public static List<string> UpdateFallbackUrls = new List<string>()
+        {
+            "https://raw.githubusercontent.com/loveonce/FleetForge/main/data/version.json",
+            "https://cdn.jsdelivr.net/gh/loveonce/FleetForge@main/data/version.json",
+            "https://raw.githack.com/loveonce/FleetForge/main/data/version.json",
+            "https://cdn.statically.io/gh/loveonce/FleetForge/main/data/version.json"
+        };
 
         // ========================================================================
         // LOADER: Automatically loads and merges from app_urls.json if available
@@ -111,12 +124,36 @@ namespace FleetForge
                     AppUrlsModel model = ser.Deserialize<AppUrlsModel>(json);
                     if (model != null)
                     {
+                        bool hasCustomUpdateUrl = !string.IsNullOrEmpty(model.updateCheckUrl);
                         if (!string.IsNullOrEmpty(model.cloudSyncUrl)) CloudSyncUrl = model.cloudSyncUrl.Trim();
-                        if (!string.IsNullOrEmpty(model.updateCheckUrl)) UpdateCheckUrl = model.updateCheckUrl.Trim();
+                        if (hasCustomUpdateUrl) UpdateCheckUrl = model.updateCheckUrl.Trim();
                         if (!string.IsNullOrEmpty(model.updateDownloadUrl)) UpdateDownloadUrl = model.updateDownloadUrl.Trim();
                         if (!string.IsNullOrEmpty(model.recommendedAppsUrl)) RecommendedAppsUrl = model.recommendedAppsUrl.Trim();
                         if (!string.IsNullOrEmpty(model.customAppsUrl)) CustomAppsUrl = model.customAppsUrl.Trim();
                         if (!string.IsNullOrEmpty(model.companyWebsiteUrl)) CompanyWebsiteUrl = model.companyWebsiteUrl.Trim();
+
+                        if (model.githubLatestReleaseApiUrl != null)
+                        {
+                            GitHubLatestReleaseApiUrl = model.githubLatestReleaseApiUrl.Trim();
+                        }
+                        else if (hasCustomUpdateUrl && UpdateCheckUrl.IndexOf("loveonce/FleetForge", StringComparison.OrdinalIgnoreCase) < 0)
+                        {
+                            // Prevent custom rebrands from accidentally hitting FleetForge's GitHub releases
+                            GitHubLatestReleaseApiUrl = "";
+                        }
+
+                        if (model.updateFallbackUrls != null)
+                        {
+                            UpdateFallbackUrls = new List<string>();
+                            foreach (string u in model.updateFallbackUrls)
+                            {
+                                if (!string.IsNullOrWhiteSpace(u)) UpdateFallbackUrls.Add(u.Trim());
+                            }
+                        }
+                        else if (hasCustomUpdateUrl && UpdateCheckUrl.IndexOf("loveonce/FleetForge", StringComparison.OrdinalIgnoreCase) < 0)
+                        {
+                            UpdateFallbackUrls = new List<string>() { UpdateCheckUrl };
+                        }
                     }
                 }
                 catch { }

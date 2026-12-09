@@ -18,18 +18,6 @@ using Microsoft.Win32;
 using WinForms = System.Windows.Forms;
 using SysDraw = System.Drawing;
 
-[assembly: AssemblyTitle("FleetForge Setup Wizard")]
-[assembly: AssemblyDescription("FleetForge - Self-Extracting Enterprise Setup Wizard")]
-[assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Love Malhotra")]
-[assembly: AssemblyProduct("FleetForge Setup")]
-[assembly: AssemblyCopyright("Copyright © 2026 Love Malhotra. All rights reserved.")]
-[assembly: AssemblyTrademark("FleetForge™")]
-[assembly: AssemblyCulture("")]
-[assembly: AssemblyVersion("2.7.2.0")]
-[assembly: AssemblyFileVersion("2.7.2.0")]
-[assembly: AssemblyInformationalVersion("2.7.2")]
-
 namespace FleetForge
 {
     public class SetupProgram : Application
@@ -74,7 +62,7 @@ namespace FleetForge
 
                 if (targetHwnd == IntPtr.Zero)
                 {
-                    targetHwnd = FindWindow(null, "FleetForge Setup Wizard");
+                    targetHwnd = FindWindow(null, BrandConfig.Current.setupWindowTitle);
                 }
 
                 if (targetHwnd != IntPtr.Zero)
@@ -136,6 +124,10 @@ namespace FleetForge
         [STAThread]
         public static void Main(string[] args)
         {
+            BrandConfig.Initialize(AppDomain.CurrentDomain.BaseDirectory);
+            AppUrls.Initialize(AppDomain.CurrentDomain.BaseDirectory);
+            BrandConfigModel brand = BrandConfig.Current;
+
             bool isSilentOrUpdate = HasArg(args, "/update") || HasArg(args, "/silent") || HasArg(args, "/tray")
                                  || HasArg(args, "-update") || HasArg(args, "-silent") || HasArg(args, "-tray")
                                  || HasArg(args, "--update") || HasArg(args, "--silent") || HasArg(args, "--tray");
@@ -165,7 +157,7 @@ namespace FleetForge
                     if (!isSilentOrUpdate)
                     {
                         MessageBox.Show(
-                            "Administrator permissions are strictly required to install or update FleetForge.\n\nPlease approve the Windows UAC Administrator prompt to proceed.",
+                            string.Format("Administrator permissions are strictly required to install or update {0}.\n\nPlease approve the Windows UAC Administrator prompt to proceed.", brand.appName),
                             "Administrator Elevation Required",
                             MessageBoxButton.OK,
                             MessageBoxImage.Warning);
@@ -192,7 +184,7 @@ namespace FleetForge
             }
 
             bool isFirst;
-            setupMutex = new Mutex(true, "Local\\FleetForge_Setup_SingleInstance", out isFirst);
+            setupMutex = new Mutex(true, "Local\\" + brand.setupMutexName, out isFirst);
             if (!isFirst)
             {
                 BringExistingSetupToFront();
@@ -218,13 +210,14 @@ namespace FleetForge
 
         private void InitializeTray()
         {
+            BrandConfigModel brand = BrandConfig.Current;
             trayIcon = new WinForms.NotifyIcon();
             trayIcon.Icon = SetupEngine.LoadEmbeddedAppIcon();
-            trayIcon.Text = "FleetForge Auto-Updater";
+            trayIcon.Text = brand.appName + " Auto-Updater";
             trayIcon.Visible = true;
 
             var menu = new WinForms.ContextMenu();
-            var itemStatus = new WinForms.MenuItem("FleetForge Updating in Background...");
+            var itemStatus = new WinForms.MenuItem(brand.appName + " Updating in Background...");
             itemStatus.Enabled = false;
             menu.MenuItems.Add(itemStatus);
             trayIcon.ContextMenu = menu;
@@ -235,7 +228,7 @@ namespace FleetForge
                 {
                     if (trayIcon != null)
                     {
-                        trayIcon.ShowBalloonTip(2000, "FleetForge Updating", "FleetForge is currently updating in the background.\nPlease wait a moment...", WinForms.ToolTipIcon.Info);
+                        trayIcon.ShowBalloonTip(2000, brand.appName + " Updating", brand.appName + " is currently updating in the background.\nPlease wait a moment...", WinForms.ToolTipIcon.Info);
                     }
                 }
                 catch { }
@@ -243,8 +236,8 @@ namespace FleetForge
 
             try
             {
-                trayIcon.BalloonTipTitle = "FleetForge Updating";
-                trayIcon.BalloonTipText = "Installing latest update in background...\nFleetForge will launch automatically once finished.";
+                trayIcon.BalloonTipTitle = brand.appName + " Updating";
+                trayIcon.BalloonTipText = "Installing latest update in background...\n" + brand.appName + " will launch automatically once finished.";
                 trayIcon.BalloonTipIcon = WinForms.ToolTipIcon.Info;
                 trayIcon.ShowBalloonTip(3000);
             }
@@ -268,18 +261,19 @@ namespace FleetForge
         {
             ThreadPool.QueueUserWorkItem(delegate
             {
+                BrandConfigModel brand = BrandConfig.Current;
                 try
                 {
                     // 0. Wait up to 5 seconds for previous FleetForge instances to exit gracefully
                     int waits = 0;
-                    while (Process.GetProcessesByName("FleetForge").Length > 0 && waits < 15)
+                    while (Process.GetProcessesByName(brand.exeName).Length > 0 && waits < 15)
                     {
                         Thread.Sleep(300);
                         waits++;
                     }
 
                     // Force kill if any process is still lingering so files are unlocked
-                    foreach (string pName in new string[] { "FleetForge", "Uninstall" })
+                    foreach (string pName in new string[] { brand.exeName, "Uninstall" })
                     {
                         foreach (Process p in Process.GetProcessesByName(pName))
                         {
@@ -295,20 +289,20 @@ namespace FleetForge
                     if (string.IsNullOrWhiteSpace(targetDir))
                     {
                         string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-                        targetDir = Path.Combine(pf, "FleetForge");
+                        targetDir = Path.Combine(pf, brand.installFolderName);
                     }
                     targetDir = targetDir.Trim().Trim('\"').TrimEnd('\\');
 
-                    UpdateTrayProgress("FleetForge Update: Preparing files...");
+                    UpdateTrayProgress(brand.appName + " Update: Preparing files...");
                     SetupEngine.EnsureDirectories(targetDir);
 
-                    // 1. Extract & Overwrite FleetForge.exe
-                    UpdateTrayProgress("FleetForge Update: Updating program files...");
-                    string exePath = Path.Combine(targetDir, "FleetForge.exe");
-                    SetupEngine.SafeExtractResource("FleetForge.exe", exePath);
+                    // 1. Extract & Overwrite main executable
+                    UpdateTrayProgress(brand.appName + " Update: Updating program files...");
+                    string exePath = Path.Combine(targetDir, brand.exeName + ".exe");
+                    SetupEngine.SafeExtractAppExecutable(exePath);
 
                     // 2. Extract & Merge apps.json
-                    UpdateTrayProgress("FleetForge Update: Updating software catalog...");
+                    UpdateTrayProgress(brand.appName + " Update: Updating software catalog...");
                     string dataDir = Path.Combine(targetDir, "data");
                     string appsPath = Path.Combine(dataDir, "apps.json");
                     SetupEngine.ExtractAndMergeCatalog(appsPath, Path.Combine(targetDir, "apps.json"));
@@ -330,7 +324,7 @@ namespace FleetForge
                     catch { }
 
                     // 3. Extract or Preserve settings.json
-                    UpdateTrayProgress("FleetForge Update: Preserving settings...");
+                    UpdateTrayProgress(brand.appName + " Update: Preserving settings...");
                     string configDir = Path.Combine(targetDir, "config");
                     string settingsPath = Path.Combine(configDir, "settings.json");
                     SetupEngine.ExtractOrPreserveSettings(settingsPath, Path.Combine(targetDir, "settings.json"));
@@ -343,6 +337,14 @@ namespace FleetForge
                     }
                     catch { }
 
+                    try
+                    {
+                        string brandPath = Path.Combine(configDir, "brand.json");
+                        SetupEngine.SafeExtractResource("brand.json", brandPath);
+                        SetupEngine.SafeCopyFile(brandPath, Path.Combine(targetDir, "brand.json"));
+                    }
+                    catch { }
+
                     // 4. Extract appicon.ico
                     string icoPath = Path.Combine(targetDir, "appicon.ico");
                     SetupEngine.SafeExtractResource("appicon.ico", icoPath);
@@ -352,34 +354,35 @@ namespace FleetForge
                     SetupEngine.SafeExtractResource("Uninstall.exe", uninstallExePath);
 
                     // 6. Update Shortcuts
-                    UpdateTrayProgress("FleetForge Update: Updating shortcuts...");
-                    string deskPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "FleetForge.lnk");
-                    SetupEngine.CreateShortcut(deskPath, exePath, targetDir, icoPath, "FleetForge — One-Click App Setup & Software Manager");
-                    string userDesk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "FleetForge.lnk");
+                    UpdateTrayProgress(brand.appName + " Update: Updating shortcuts...");
+                    string lnkFile = brand.shortcutName + ".lnk";
+                    string deskPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), lnkFile);
+                    SetupEngine.CreateShortcut(deskPath, exePath, targetDir, icoPath, brand.shortcutDescription);
+                    string userDesk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), lnkFile);
                     if (File.Exists(userDesk))
                     {
-                        SetupEngine.CreateShortcut(userDesk, exePath, targetDir, icoPath, "FleetForge — One-Click App Setup & Software Manager");
+                        SetupEngine.CreateShortcut(userDesk, exePath, targetDir, icoPath, brand.shortcutDescription);
                     }
 
-                    string startPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "FleetForge.lnk");
-                    SetupEngine.CreateShortcut(startPath, exePath, targetDir, icoPath, "FleetForge — One-Click App Setup & Software Manager");
-                    string userStart = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "FleetForge.lnk");
+                    string startPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), lnkFile);
+                    SetupEngine.CreateShortcut(startPath, exePath, targetDir, icoPath, brand.shortcutDescription);
+                    string userStart = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), lnkFile);
                     if (File.Exists(userStart))
                     {
-                        SetupEngine.CreateShortcut(userStart, exePath, targetDir, icoPath, "FleetForge — One-Click App Setup & Software Manager");
+                        SetupEngine.CreateShortcut(userStart, exePath, targetDir, icoPath, brand.shortcutDescription);
                     }
 
                     // 7. Register in Windows Add/Remove Programs
                     SetupEngine.RegisterInAddRemovePrograms(targetDir, uninstallExePath, icoPath);
 
                     // 8. Completed!
-                    UpdateTrayProgress("FleetForge Update: Complete!");
+                    UpdateTrayProgress(brand.appName + " Update: Complete!");
                     try
                     {
                         if (trayIcon != null)
                         {
-                            trayIcon.BalloonTipTitle = "FleetForge Updated";
-                            trayIcon.BalloonTipText = "FleetForge has been updated successfully!\nRelaunching application...";
+                            trayIcon.BalloonTipTitle = brand.appName + " Updated";
+                            trayIcon.BalloonTipText = brand.appName + " has been updated successfully!\nRelaunching application...";
                             trayIcon.BalloonTipIcon = WinForms.ToolTipIcon.Info;
                             trayIcon.ShowBalloonTip(2000);
                         }
@@ -388,7 +391,7 @@ namespace FleetForge
 
                     Thread.Sleep(1200);
 
-                    // Launch updated FleetForge.exe
+                    // Launch updated EXE
                     SetupEngine.LaunchInstalledApp(targetDir);
 
                     Thread.Sleep(800);
@@ -399,12 +402,12 @@ namespace FleetForge
                     {
                         if (trayIcon != null)
                         {
-                            trayIcon.BalloonTipTitle = "FleetForge Update Error";
+                            trayIcon.BalloonTipTitle = brand.appName + " Update Error";
                             trayIcon.BalloonTipText = "Error during update: " + ex.Message;
                             trayIcon.BalloonTipIcon = WinForms.ToolTipIcon.Error;
                             trayIcon.ShowBalloonTip(5000);
                         }
-                        WinForms.MessageBox.Show("Auto-update failed: " + ex.Message, "FleetForge Update Error", WinForms.MessageBoxButtons.OK, WinForms.MessageBoxIcon.Error);
+                        WinForms.MessageBox.Show("Auto-update failed: " + ex.Message, brand.appName + " Update Error", WinForms.MessageBoxButtons.OK, WinForms.MessageBoxIcon.Error);
                     }
                     catch { }
                 }
@@ -483,14 +486,15 @@ namespace FleetForge
             InitializeWindow();
         }
 
-        public static bool IsValidFleetForgeDir(string dir)
+        public static bool IsValidInstallDir(string dir)
         {
             if (string.IsNullOrWhiteSpace(dir)) return false;
             try
             {
+                BrandConfigModel brand = BrandConfig.Current;
                 string cleaned = dir.Replace("\"", "").Trim();
                 if (!Directory.Exists(cleaned)) return false;
-                if (File.Exists(Path.Combine(cleaned, "FleetForge.exe"))) return true;
+                if (File.Exists(Path.Combine(cleaned, brand.exeName + ".exe"))) return true;
                 if (File.Exists(Path.Combine(cleaned, "Uninstall.exe"))) return true;
                 if (File.Exists(Path.Combine(cleaned, "appicon.ico")) && Directory.Exists(Path.Combine(cleaned, "data"))) return true;
             }
@@ -517,12 +521,15 @@ namespace FleetForge
 
         public static string DetectExistingInstallPath()
         {
+            BrandConfigModel brand = BrandConfig.Current;
+            string rk = brand.registryKeyName;
+
             // 1. Check Windows Registry (LocalMachine and CurrentUser, 64-bit and 32-bit views)
             string[] uninstallKeys = new string[] {
-                @"Software\Microsoft\Windows\CurrentVersion\Uninstall\FleetForge",
-                @"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\FleetForge",
-                @"Software\FleetForge",
-                @"Software\WOW6432Node\FleetForge"
+                @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + rk,
+                @"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\" + rk,
+                @"Software\" + rk,
+                @"Software\WOW6432Node\" + rk
             };
 
             RegistryKey[] hives = new RegistryKey[] { Registry.LocalMachine, Registry.CurrentUser };
@@ -537,17 +544,17 @@ namespace FleetForge
                             if (key != null)
                             {
                                 string loc = key.GetValue("InstallLocation") as string;
-                                if (IsValidFleetForgeDir(loc)) return Path.GetFullPath(loc.TrimEnd('\\'));
+                                if (IsValidInstallDir(loc)) return Path.GetFullPath(loc.TrimEnd('\\'));
 
                                 string pathVal = key.GetValue("Path") as string ?? key.GetValue("InstallPath") as string;
-                                if (IsValidFleetForgeDir(pathVal)) return Path.GetFullPath(pathVal.TrimEnd('\\'));
+                                if (IsValidInstallDir(pathVal)) return Path.GetFullPath(pathVal.TrimEnd('\\'));
 
                                 string uninst = key.GetValue("UninstallString") as string;
                                 if (!string.IsNullOrEmpty(uninst))
                                 {
                                     string cleaned = uninst.Replace("\"", "").Trim();
                                     string dir = Path.GetDirectoryName(cleaned);
-                                    if (IsValidFleetForgeDir(dir)) return Path.GetFullPath(dir.TrimEnd('\\'));
+                                    if (IsValidInstallDir(dir)) return Path.GetFullPath(dir.TrimEnd('\\'));
                                 }
                             }
                         }
@@ -569,31 +576,31 @@ namespace FleetForge
                 foreach (string sDir in shortcutDirs)
                 {
                     if (string.IsNullOrEmpty(sDir) || !Directory.Exists(sDir)) continue;
-                    string lnkPath = Path.Combine(sDir, "FleetForge.lnk");
+                    string lnkPath = Path.Combine(sDir, brand.shortcutName + ".lnk");
                     if (File.Exists(lnkPath))
                     {
                         string target = ResolveShortcutTarget(lnkPath);
                         if (!string.IsNullOrEmpty(target))
                         {
                             string dir = File.Exists(target) ? Path.GetDirectoryName(target) : target;
-                            if (IsValidFleetForgeDir(dir)) return Path.GetFullPath(dir.TrimEnd('\\'));
+                            if (IsValidInstallDir(dir)) return Path.GetFullPath(dir.TrimEnd('\\'));
                         }
                     }
                 }
             }
             catch { }
 
-            // 3. Check any currently running FleetForge process
+            // 3. Check any currently running process
             try
             {
-                foreach (Process p in Process.GetProcessesByName("FleetForge"))
+                foreach (Process p in Process.GetProcessesByName(brand.exeName))
                 {
                     try
                     {
                         if (p.MainModule != null && !string.IsNullOrEmpty(p.MainModule.FileName))
                         {
                             string dir = Path.GetDirectoryName(p.MainModule.FileName);
-                            if (IsValidFleetForgeDir(dir)) return Path.GetFullPath(dir.TrimEnd('\\'));
+                            if (IsValidInstallDir(dir)) return Path.GetFullPath(dir.TrimEnd('\\'));
                         }
                     }
                     catch { }
@@ -601,7 +608,7 @@ namespace FleetForge
             }
             catch { }
 
-            // 4. Scan available drives for previous FleetForge installation folder
+            // 4. Scan available drives for previous installation folder
             try
             {
                 DriveInfo[] drives = DriveInfo.GetDrives();
@@ -610,14 +617,14 @@ namespace FleetForge
                     if (!d.IsReady || d.DriveType == DriveType.CDRom) continue;
                     string root = d.RootDirectory.FullName;
                     string[] probePaths = new string[] {
-                        Path.Combine(root, "Installation", "FleetForge"),
-                        Path.Combine(root, "Software", "FleetForge"),
-                        Path.Combine(root, "FleetForge"),
-                        Path.Combine(root, "Program Files", "FleetForge")
+                        Path.Combine(root, "Installation", brand.installFolderName),
+                        Path.Combine(root, "Software", brand.installFolderName),
+                        Path.Combine(root, brand.installFolderName),
+                        Path.Combine(root, "Program Files", brand.installFolderName)
                     };
                     foreach (string probe in probePaths)
                     {
-                        if (IsValidFleetForgeDir(probe)) return Path.GetFullPath(probe.TrimEnd('\\'));
+                        if (IsValidInstallDir(probe)) return Path.GetFullPath(probe.TrimEnd('\\'));
                     }
                 }
             }
@@ -626,9 +633,28 @@ namespace FleetForge
             return null;
         }
 
+        private string GetAppVersionString()
+        {
+            try
+            {
+                var attrs = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyInformationalVersionAttribute), false);
+                if (attrs != null && attrs.Length > 0)
+                {
+                    return ((AssemblyInformationalVersionAttribute)attrs[0]).InformationalVersion;
+                }
+                Version v = Assembly.GetExecutingAssembly().GetName().Version;
+                return string.Format("{0}.{1}.{2}", v.Major, v.Minor, v.Build);
+            }
+            catch { return "2.7.3"; }
+        }
+
         private void InitializeWindow()
         {
-            this.Title = "FleetForge Setup Wizard — Love Malhotra";
+            BrandConfigModel brand = BrandConfig.Current;
+            BrandThemeConfig theme = brand.theme ?? new BrandThemeConfig();
+            string verStr = GetAppVersionString();
+
+            this.Title = brand.setupWindowTitle;
 
             // Query active display WorkArea (screen minus Windows taskbar & docked bars)
             Rect wa = SystemParameters.WorkArea;
@@ -645,9 +671,9 @@ namespace FleetForge
             this.WindowStartupLocation = WindowStartupLocation.Manual;
             this.Left = wa.Left + Math.Max(0.0, (wa.Width - this.Width) / 2.0);
             this.Top = wa.Top + Math.Max(0.0, (wa.Height - this.Height) / 2.0);
-            this.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#202020"));
+            this.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(theme.setupBodyBg));
             this.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F3F3F3"));
-            this.FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI Variable, Segoe UI");
+            this.FontFamily = new FontFamily(theme.fontFamily);
             this.ResizeMode = ResizeMode.CanMinimize;
             this.SourceInitialized += delegate { UpdateDwmTheme(); };
 
@@ -714,9 +740,9 @@ namespace FleetForge
             }
 
             string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-            string defaultPath = Path.Combine(programFiles, "FleetForge");
+            string defaultPath = Path.Combine(programFiles, brand.installFolderName);
 
-            string xaml = @"
+            string xamlTemplate = @"
 <Grid xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation""
       xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml"">
     <Grid.Resources>
@@ -758,7 +784,7 @@ namespace FleetForge
     </Grid.RowDefinitions>
 
     <!-- HEADER -->
-    <Border Grid.Row=""0"" Background=""#242424"" Padding=""24,16"" BorderBrush=""#333333"" BorderThickness=""0,0,0,1"">
+    <Border Grid.Row=""0"" Background=""__SETUP_HEADER_BG__"" Padding=""24,16"" BorderBrush=""#333333"" BorderThickness=""0,0,0,1"">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width=""*""/>
@@ -769,17 +795,17 @@ namespace FleetForge
                 <Border Width=""44"" Height=""44"" Background=""Transparent"" Margin=""0,0,14,0"" BorderThickness=""0"">
                     <Grid>
                         <Image x:Name=""ImgSetupLogo"" Width=""36"" Height=""36"" RenderOptions.BitmapScalingMode=""HighQuality"" HorizontalAlignment=""Center"" VerticalAlignment=""Center""/>
-                        <TextBlock x:Name=""TxtFallbackLogo"" Text=""⚡"" FontSize=""24"" Foreground=""#0078D4"" HorizontalAlignment=""Center"" VerticalAlignment=""Center"" Visibility=""Collapsed""/>
+                        <TextBlock x:Name=""TxtFallbackLogo"" Text=""⚡"" FontSize=""24"" Foreground=""__SETUP_ACCENT__"" HorizontalAlignment=""Center"" VerticalAlignment=""Center"" Visibility=""Collapsed""/>
                     </Grid>
                 </Border>
                 <StackPanel VerticalAlignment=""Center"">
-                    <TextBlock Text=""FLEETFORGE SETUP"" FontSize=""15"" FontWeight=""Bold"" Foreground=""#FFFFFF""/>
-                    <TextBlock Text=""Love Malhotra • Easy App Setup • v2.7.2"" FontSize=""11"" Foreground=""#A0A0A0"" Margin=""0,2,0,0""/>
+                    <TextBlock Text=""__SETUP_HEADER_TITLE__"" FontSize=""15"" FontWeight=""Bold"" Foreground=""#FFFFFF""/>
+                    <TextBlock Text=""__SETUP_HEADER_SUBTITLE__"" FontSize=""11"" Foreground=""#A0A0A0"" Margin=""0,2,0,0""/>
                 </StackPanel>
             </StackPanel>
 
-            <Border Grid.Column=""1"" Background=""#133824"" CornerRadius=""4"" Padding=""8,4"" VerticalAlignment=""Center"">
-                <TextBlock Text=""WINDOWS 11 READY"" FontSize=""10"" FontWeight=""Bold"" Foreground=""#4ADE80""/>
+            <Border Grid.Column=""1"" Background=""__SETUP_BADGE_BG__"" CornerRadius=""4"" Padding=""8,4"" VerticalAlignment=""Center"">
+                <TextBlock Text=""__SETUP_BADGE_TEXT__"" FontSize=""10"" FontWeight=""Bold"" Foreground=""__SETUP_BADGE_COLOR__""/>
             </Border>
         </Grid>
     </Border>
@@ -788,10 +814,10 @@ namespace FleetForge
     <ScrollViewer Grid.Row=""1"" VerticalScrollBarVisibility=""Disabled"" HorizontalScrollBarVisibility=""Disabled"" Padding=""24,14"">
         <StackPanel>
             <!-- Welcome Info Card -->
-            <Border Background=""#272727"" CornerRadius=""8"" Padding=""16,12"" BorderBrush=""#383838"" BorderThickness=""1"" Margin=""0,0,0,10"">
+            <Border Background=""__SETUP_CARD_BG__"" CornerRadius=""8"" Padding=""16,12"" BorderBrush=""#383838"" BorderThickness=""1"" Margin=""0,0,0,10"">
                 <StackPanel>
-                    <TextBlock Text=""Welcome to FleetForge Setup"" FontSize=""13"" FontWeight=""Bold"" Foreground=""#38BDF8"" Margin=""0,0,0,4""/>
-                    <TextBlock Text=""This installer sets up FleetForge on your computer. FleetForge lets you install all your favorite applications, office tools, and web browsers in one simple click.""
+                    <TextBlock Text=""__SETUP_WELCOME_TITLE__"" FontSize=""13"" FontWeight=""Bold"" Foreground=""__ACCENT_VIVID__"" Margin=""0,0,0,4""/>
+                    <TextBlock Text=""__SETUP_WELCOME_DESC__""
                                FontSize=""11.5"" Foreground=""#D0D0D0"" TextWrapping=""Wrap"" LineHeight=""16""/>
                 </StackPanel>
             </Border>
@@ -813,14 +839,14 @@ namespace FleetForge
                                 <TextBlock Text=""AUTO-DETECTED"" FontSize=""9"" FontWeight=""Bold"" Foreground=""#86EFAC""/>
                             </Border>
                         </StackPanel>
-                        <TextBlock x:Name=""TxtDetectedInfo"" Text=""FleetForge is installed at: ..."" FontSize=""11.5"" FontWeight=""SemiBold"" Foreground=""#F0FDF4"" Margin=""0,3,0,2"" TextTrimming=""CharacterEllipsis""/>
+                        <TextBlock x:Name=""TxtDetectedInfo"" Text=""Installation detected at: ..."" FontSize=""11.5"" FontWeight=""SemiBold"" Foreground=""#F0FDF4"" Margin=""0,3,0,2"" TextTrimming=""CharacterEllipsis""/>
                         <TextBlock Text=""Setup will update and overwrite existing files cleanly while preserving your configuration and custom app packs."" FontSize=""10.5"" Foreground=""#BBF7D0"" LineHeight=""14""/>
                     </StackPanel>
                 </Grid>
             </Border>
 
             <!-- Destination Card -->
-            <Border Background=""#272727"" CornerRadius=""8"" Padding=""16,12"" BorderBrush=""#383838"" BorderThickness=""1"" Margin=""0,0,0,10"">
+            <Border Background=""__SETUP_CARD_BG__"" CornerRadius=""8"" Padding=""16,12"" BorderBrush=""#383838"" BorderThickness=""1"" Margin=""0,0,0,10"">
                 <StackPanel>
                     <TextBlock Text=""Installation Location"" FontSize=""12"" FontWeight=""Bold"" Foreground=""#FFFFFF"" Margin=""0,0,0,6""/>
                     <Grid>
@@ -839,36 +865,51 @@ namespace FleetForge
             </Border>
 
             <!-- Shortcuts & Options Card -->
-            <Border Background=""#272727"" CornerRadius=""8"" Padding=""16,12"" BorderBrush=""#383838"" BorderThickness=""1"" Margin=""0,0,0,0"">
+            <Border Background=""__SETUP_CARD_BG__"" CornerRadius=""8"" Padding=""16,12"" BorderBrush=""#383838"" BorderThickness=""1"" Margin=""0,0,0,0"">
                 <StackPanel>
                     <TextBlock Text=""Setup Options"" FontSize=""12"" FontWeight=""Bold"" Foreground=""#FFFFFF"" Margin=""0,0,0,8""/>
                     <CheckBox x:Name=""ChkDesktop"" Content=""Create Desktop Shortcut"" IsChecked=""True"" Foreground=""#E0E0E0"" FontSize=""11.5"" Margin=""0,0,0,6"" Cursor=""Hand""/>
                     <CheckBox x:Name=""ChkStartMenu"" Content=""Add to Start Menu &amp; Windows Search"" IsChecked=""True"" Foreground=""#E0E0E0"" FontSize=""11.5"" Margin=""0,0,0,6"" Cursor=""Hand""/>
                     <CheckBox x:Name=""ChkRegister"" Content=""Add to Windows Installed Apps (Easy Uninstall)"" IsChecked=""True"" Foreground=""#E0E0E0"" FontSize=""11.5"" Margin=""0,0,0,6"" Cursor=""Hand""/>
-                    <CheckBox x:Name=""ChkLaunchAfter"" Content=""Launch FleetForge when setup finishes"" IsChecked=""True"" Foreground=""#4CC2FF"" FontSize=""11.5"" Cursor=""Hand""/>
+                    <CheckBox x:Name=""ChkLaunchAfter"" Content=""__LAUNCH_WHEN_DONE__"" IsChecked=""True"" Foreground=""#4CC2FF"" FontSize=""11.5"" Cursor=""Hand""/>
                 </StackPanel>
             </Border>
 
             <!-- Progress Card (Visible during install) -->
-            <Border x:Name=""ProgressBorder"" Background=""#272727"" CornerRadius=""8"" Padding=""16,12"" BorderBrush=""#383838"" BorderThickness=""1"" Margin=""0,10,0,0"" Visibility=""Collapsed"">
+            <Border x:Name=""ProgressBorder"" Background=""__SETUP_CARD_BG__"" CornerRadius=""8"" Padding=""16,12"" BorderBrush=""#383838"" BorderThickness=""1"" Margin=""0,10,0,0"" Visibility=""Collapsed"">
                 <StackPanel>
                     <TextBlock x:Name=""TxtStatus"" Text=""Ready to install..."" FontSize=""12"" Foreground=""#4CC2FF"" Margin=""0,0,0,6""/>
-                    <ProgressBar x:Name=""ProgressBar"" Height=""6"" Background=""#2D2D2D"" Foreground=""#0078D4"" BorderThickness=""0""/>
+                    <ProgressBar x:Name=""ProgressBar"" Height=""6"" Background=""#2D2D2D"" Foreground=""__SETUP_ACCENT__"" BorderThickness=""0""/>
                 </StackPanel>
             </Border>
         </StackPanel>
     </ScrollViewer>
 
     <!-- FOOTER -->
-    <Border Grid.Row=""2"" Background=""#1E1E1E"" Padding=""24,14"" BorderBrush=""#2D2D2D"" BorderThickness=""0,1,0,0"">
+    <Border Grid.Row=""2"" Background=""__SETUP_FOOTER_BG__"" Padding=""24,14"" BorderBrush=""#2D2D2D"" BorderThickness=""0,1,0,0"">
         <Grid>
             <Button x:Name=""BtnCancel"" Content=""Cancel"" Background=""#2D2D2D"" Foreground=""#FFFFFF""
                     Padding=""18,8"" HorizontalAlignment=""Left"" Cursor=""Hand"" BorderThickness=""1"" BorderBrush=""#3D3D3D"" FontSize=""12""/>
-            <Button x:Name=""BtnInstall"" Content=""⚡ Install Now"" Background=""#0078D4"" Foreground=""#FFFFFF""
+            <Button x:Name=""BtnInstall"" Content=""⚡ Install Now"" Background=""__SETUP_ACCENT__"" Foreground=""#FFFFFF""
                     FontWeight=""Bold"" Padding=""28,8"" HorizontalAlignment=""Right"" Cursor=""Hand"" BorderThickness=""0"" FontSize=""13""/>
         </Grid>
     </Border>
 </Grid>";
+
+            string xaml = xamlTemplate
+                .Replace("__SETUP_HEADER_BG__", theme.setupHeaderBg)
+                .Replace("__SETUP_CARD_BG__", theme.setupCardBg)
+                .Replace("__SETUP_FOOTER_BG__", theme.setupFooterBg)
+                .Replace("__SETUP_ACCENT__", theme.setupAccentColor)
+                .Replace("__ACCENT_VIVID__", theme.accentVividColor)
+                .Replace("__SETUP_BADGE_BG__", theme.setupBadgeBg)
+                .Replace("__SETUP_BADGE_COLOR__", theme.setupBadgeColor)
+                .Replace("__SETUP_HEADER_TITLE__", System.Security.SecurityElement.Escape(brand.setupHeaderTitle))
+                .Replace("__SETUP_HEADER_SUBTITLE__", System.Security.SecurityElement.Escape(brand.setupHeaderSubtitle + " • v" + verStr))
+                .Replace("__SETUP_BADGE_TEXT__", System.Security.SecurityElement.Escape(brand.setupBadgeText))
+                .Replace("__SETUP_WELCOME_TITLE__", System.Security.SecurityElement.Escape(brand.setupWelcomeTitle))
+                .Replace("__SETUP_WELCOME_DESC__", System.Security.SecurityElement.Escape(brand.setupWelcomeDescription))
+                .Replace("__LAUNCH_WHEN_DONE__", System.Security.SecurityElement.Escape("Launch " + brand.appName + " when setup finishes"));
 
             Grid root = (Grid)XamlReader.Parse(xaml);
             this.Content = root;
@@ -930,7 +971,7 @@ namespace FleetForge
             {
                 using (var fbd = new System.Windows.Forms.FolderBrowserDialog())
                 {
-                    fbd.Description = "Select Destination Folder for FleetForge";
+                    fbd.Description = "Select Destination Folder for " + brand.appName;
                     fbd.SelectedPath = txtInstallPath.Text;
                     fbd.ShowNewFolderButton = true;
                     if (fbd.ShowDialog() == System.Windows.Forms.DialogResult.OK)
@@ -961,11 +1002,13 @@ namespace FleetForge
 
         private void UpdateInstallLocationStatus(string path)
         {
-            if (IsValidFleetForgeDir(path))
+            BrandConfigModel brand = BrandConfig.Current;
+            BrandThemeConfig theme = brand.theme ?? new BrandThemeConfig();
+            if (IsValidInstallDir(path))
             {
                 isExistingInstallation = true;
                 if (detectedInstallCard != null) detectedInstallCard.Visibility = Visibility.Visible;
-                if (txtDetectedInfo != null) txtDetectedInfo.Text = "FleetForge installation detected at: " + path;
+                if (txtDetectedInfo != null) txtDetectedInfo.Text = brand.appName + " installation detected at: " + path;
                 if (btnInstall != null)
                 {
                     btnInstall.Content = "⚡ Update & Overwrite Installation";
@@ -979,7 +1022,7 @@ namespace FleetForge
                 if (btnInstall != null)
                 {
                     btnInstall.Content = "⚡ Install Now";
-                    btnInstall.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0078D4"));
+                    btnInstall.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(theme.setupAccentColor));
                 }
             }
         }
@@ -1034,13 +1077,14 @@ namespace FleetForge
 
             ThreadPool.QueueUserWorkItem(delegate
             {
+                BrandConfigModel brand = BrandConfig.Current;
                 try
                 {
-                    // 0. Close any running FleetForge instances before copying files so files are not locked
-                    UpdateProgress(5, "Closing any active FleetForge applications...");
+                    // 0. Close any running instances before copying files so files are not locked
+                    UpdateProgress(5, string.Format("Closing any active {0} applications...", brand.appName));
                     try
                     {
-                        foreach (string pName in new string[] { "FleetForge", "Uninstall" })
+                        foreach (string pName in new string[] { brand.exeName, "Uninstall" })
                         {
                             foreach (Process p in Process.GetProcessesByName(pName))
                             {
@@ -1070,14 +1114,14 @@ namespace FleetForge
                     catch { }
                     Thread.Sleep(100);
 
-                    // 2. Extract & Overwrite FleetForge.exe
+                    // 2. Extract & Overwrite main executable
                     UpdateProgress(30, "Updating and overwriting program files...");
-                    string exePath = Path.Combine(targetDir, "FleetForge.exe");
-                    SafeExtractResource("FleetForge.exe", exePath);
+                    string exePath = Path.Combine(targetDir, brand.exeName + ".exe");
+                    SetupEngine.SafeExtractAppExecutable(exePath);
                     Thread.Sleep(100);
 
                     // 3. Extract & Merge apps.json (preserve custom user app packs)
-                    UpdateProgress(50, "Updating 16,349 software catalog...");
+                    UpdateProgress(50, "Updating software catalog...");
                     string appsPath = Path.Combine(dataDir, "apps.json");
                     ExtractAndMergeCatalog(appsPath, Path.Combine(targetDir, "apps.json"));
 
@@ -1126,12 +1170,20 @@ namespace FleetForge
                     string settingsPath = Path.Combine(configDir, "settings.json");
                     ExtractOrPreserveSettings(settingsPath, Path.Combine(targetDir, "settings.json"));
 
-                    // 4b. Extract app_urls.json
+                    // 4b. Extract app_urls.json & brand.json
                     try
                     {
                         string urlsPath = Path.Combine(configDir, "app_urls.json");
                         SafeExtractResource("app_urls.json", urlsPath);
                         SafeCopyFile(urlsPath, Path.Combine(targetDir, "app_urls.json"));
+                    }
+                    catch { }
+
+                    try
+                    {
+                        string brandPath = Path.Combine(configDir, "brand.json");
+                        SafeExtractResource("brand.json", brandPath);
+                        SafeCopyFile(brandPath, Path.Combine(targetDir, "brand.json"));
                     }
                     catch { }
 
@@ -1148,29 +1200,30 @@ namespace FleetForge
 
                     // 7. Shortcuts
                     UpdateProgress(85, "Updating desktop and Start Menu shortcuts...");
+                    string lnkFile = brand.shortcutName + ".lnk";
                     if (createDesktop)
                     {
-                        string deskPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "FleetForge.lnk");
-                        CreateShortcut(deskPath, exePath, targetDir, icoPath, "FleetForge — One-Click App Setup & Software Manager");
-                        string userDesk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "FleetForge.lnk");
+                        string deskPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), lnkFile);
+                        CreateShortcut(deskPath, exePath, targetDir, icoPath, brand.shortcutDescription);
+                        string userDesk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), lnkFile);
                         if (File.Exists(userDesk))
                         {
-                            CreateShortcut(userDesk, exePath, targetDir, icoPath, "FleetForge — One-Click App Setup & Software Manager");
+                            CreateShortcut(userDesk, exePath, targetDir, icoPath, brand.shortcutDescription);
                         }
                     }
 
                     if (createStartMenu)
                     {
-                        string startPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "FleetForge.lnk");
-                        CreateShortcut(startPath, exePath, targetDir, icoPath, "FleetForge — One-Click App Setup & Software Manager");
-                        string userStart = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "FleetForge.lnk");
+                        string startPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), lnkFile);
+                        CreateShortcut(startPath, exePath, targetDir, icoPath, brand.shortcutDescription);
+                        string userStart = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), lnkFile);
                         if (File.Exists(userStart))
                         {
-                            CreateShortcut(userStart, exePath, targetDir, icoPath, "FleetForge — One-Click App Setup & Software Manager");
+                            CreateShortcut(userStart, exePath, targetDir, icoPath, brand.shortcutDescription);
                         }
                     }
 
-                    // 8. Register in Windows Add/Remove Programs and FleetForge registry roots
+                    // 8. Register in Windows Add/Remove Programs and Brand registry roots
                     if (registerUninstall)
                     {
                         UpdateProgress(95, "Updating Windows Apps registration...");
@@ -1184,7 +1237,7 @@ namespace FleetForge
                     {
                         isInstalled = true;
                         progressBar.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4ADE80"));
-                        btnInstall.Content = "🚀 Launch FleetForge";
+                        btnInstall.Content = "🚀 Launch " + brand.appName;
                         btnInstall.IsEnabled = true;
                         btnCancel.Content = "Close";
                         btnCancel.IsEnabled = true;
@@ -1204,7 +1257,7 @@ namespace FleetForge
                         txtStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F87171"));
                         btnCancel.IsEnabled = true;
                         MessageBox.Show(
-                            "Cannot install to '" + targetDir + "': Access is denied.\n\nPlease right-click FleetForge-Setup.exe and choose 'Run as administrator', or install to a folder where your user account has write permission.",
+                            string.Format("Cannot install to '{0}': Access is denied.\n\nPlease right-click {1}.exe and choose 'Run as administrator', or install to a folder where your user account has write permission.", targetDir, brand.setupExeName),
                             "Administrator Permission Required",
                             MessageBoxButton.OK,
                             MessageBoxImage.Warning);
@@ -1290,6 +1343,26 @@ namespace FleetForge
                 if (Directory.Exists(legacyReports)) Directory.Delete(legacyReports, true);
             }
             catch { }
+        }
+
+        public static void SafeExtractAppExecutable(string targetFilePath)
+        {
+            string primaryRes = BrandConfig.Current.exeName + ".exe";
+            try
+            {
+                SafeExtractResource(primaryRes, targetFilePath);
+                return;
+            }
+            catch { }
+
+            try
+            {
+                SafeExtractResource("AppClient.exe", targetFilePath);
+                return;
+            }
+            catch { }
+
+            SafeExtractResource("FleetForge.exe", targetFilePath);
         }
 
         public static void SafeExtractResource(string resourceName, string targetFilePath)
@@ -1589,18 +1662,30 @@ namespace FleetForge
 
         public static void RegisterInAddRemovePrograms(string installDir, string uninstallExePath, string icoPath)
         {
+            BrandConfigModel brand = BrandConfig.Current;
+            string verStr = "2.7.3";
             try
             {
-                using (RegistryKey key = Registry.LocalMachine.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\FleetForge"))
+                var attrs = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyInformationalVersionAttribute), false);
+                if (attrs != null && attrs.Length > 0) verStr = ((AssemblyInformationalVersionAttribute)attrs[0]).InformationalVersion;
+            }
+            catch { }
+
+            string rk = brand.registryKeyName;
+            string helpUrl = !string.IsNullOrEmpty(brand.setupInfoUrl) ? brand.setupInfoUrl : AppUrls.CompanyWebsiteUrl;
+
+            try
+            {
+                using (RegistryKey key = Registry.LocalMachine.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + rk))
                 {
                     if (key != null)
                     {
-                        key.SetValue("DisplayName", "FleetForge — One-Click App Setup & Software Manager");
+                        key.SetValue("DisplayName", brand.shortcutDescription);
                         key.SetValue("DisplayIcon", icoPath);
-                        key.SetValue("DisplayVersion", "2.7.2");
-                        key.SetValue("Publisher", "Love Malhotra");
-                        key.SetValue("HelpLink", "https://github.com/loveonce/FleetForge");
-                        key.SetValue("URLInfoAbout", "https://github.com/loveonce/FleetForge");
+                        key.SetValue("DisplayVersion", verStr);
+                        key.SetValue("Publisher", brand.companyName);
+                        key.SetValue("HelpLink", helpUrl);
+                        key.SetValue("URLInfoAbout", helpUrl);
                         key.SetValue("InstallLocation", installDir);
                         key.SetValue("UninstallString", "\"" + uninstallExePath + "\"");
                         key.SetValue("EstimatedSize", 5000, RegistryValueKind.DWord);
@@ -1613,12 +1698,12 @@ namespace FleetForge
 
             try
             {
-                using (RegistryKey key = Registry.LocalMachine.CreateSubKey(@"Software\FleetForge"))
+                using (RegistryKey key = Registry.LocalMachine.CreateSubKey(@"Software\" + rk))
                 {
                     if (key != null)
                     {
                         key.SetValue("InstallLocation", installDir);
-                        key.SetValue("Version", "2.7.2");
+                        key.SetValue("Version", verStr);
                     }
                 }
             }
@@ -1626,12 +1711,12 @@ namespace FleetForge
 
             try
             {
-                using (RegistryKey key = Registry.CurrentUser.CreateSubKey(@"Software\FleetForge"))
+                using (RegistryKey key = Registry.CurrentUser.CreateSubKey(@"Software\" + rk))
                 {
                     if (key != null)
                     {
                         key.SetValue("InstallLocation", installDir);
-                        key.SetValue("Version", "2.7.2");
+                        key.SetValue("Version", verStr);
                     }
                 }
             }
@@ -1642,7 +1727,7 @@ namespace FleetForge
         {
             try
             {
-                string exe = Path.Combine(installDir, "FleetForge.exe");
+                string exe = Path.Combine(installDir, BrandConfig.Current.exeName + ".exe");
                 if (File.Exists(exe))
                 {
                     ProcessStartInfo psi = new ProcessStartInfo(exe);

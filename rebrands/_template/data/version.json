@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "versionCode": 100,
+  "buildDate": "2026-12-01",
+  "title": "MyBrand v1.0.0 Enterprise Edition",
+  "company": "My Company",
+  "website": "https://example.com",
+  "changelog": [
+    "Initial release of MyBrand Software Installer"
+  ],
+  "downloadUrl": "https://cdn.example.com/mybrand/MyBrand-Setup.exe"
+}

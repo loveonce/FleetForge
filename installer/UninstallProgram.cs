@@ -1,21 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Windows;
 using Microsoft.Win32;
-
-[assembly: AssemblyTitle("FleetForge Uninstaller")]
-[assembly: AssemblyDescription("FleetForge - Uninstallation Utility")]
-[assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Love Malhotra")]
-[assembly: AssemblyProduct("FleetForge")]
-[assembly: AssemblyCopyright("Copyright © 2026 Love Malhotra. All rights reserved.")]
-[assembly: AssemblyTrademark("FleetForge™")]
-[assembly: AssemblyCulture("")]
-[assembly: AssemblyVersion("2.7.2.0")]
-[assembly: AssemblyFileVersion("2.7.2.0")]
-[assembly: AssemblyInformationalVersion("2.7.2")]
 
 namespace FleetForge
 {
@@ -24,9 +13,13 @@ namespace FleetForge
         [STAThread]
         public static void Main(string[] args)
         {
+            string appDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\', '/');
+            BrandConfig.Initialize(appDir);
+            BrandConfigModel brand = BrandConfig.Current;
+
             MessageBoxResult res = MessageBox.Show(
-                "Are you sure you want to uninstall FleetForge from your computer?",
-                "Uninstall FleetForge",
+                string.Format("Are you sure you want to uninstall {0} from your computer?", brand.appName),
+                "Uninstall " + brand.appName,
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
@@ -35,7 +28,15 @@ namespace FleetForge
             try
             {
                 // Kill running processes
-                string[] procNames = new string[] { "FleetForge", "InnovanaPreInstaller" };
+                List<string> procNames = new List<string>();
+                if (!string.IsNullOrEmpty(brand.exeName)) procNames.Add(brand.exeName);
+                if (brand.legacyProcessNames != null)
+                {
+                    foreach (string lp in brand.legacyProcessNames)
+                    {
+                        if (!string.IsNullOrWhiteSpace(lp) && !procNames.Contains(lp)) procNames.Add(lp);
+                    }
+                }
                 foreach (string pName in procNames)
                 {
                     foreach (Process p in Process.GetProcessesByName(pName))
@@ -44,56 +45,69 @@ namespace FleetForge
                     }
                 }
 
-                string appDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\', '/');
-
-                // Remove Desktop Shortcuts
-                string[] deskShortcuts = new string[] {
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "FleetForge.lnk"),
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "FleetForge.lnk"),
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Innovana Pre Installer.lnk"),
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "Innovana Pre Installer.lnk")
-                };
-                foreach (string s in deskShortcuts)
+                // Remove Desktop & Start Menu Shortcuts
+                List<string> shortcutNames = new List<string>();
+                if (!string.IsNullOrEmpty(brand.shortcutName)) shortcutNames.Add(brand.shortcutName + ".lnk");
+                if (!string.IsNullOrEmpty(brand.appName) && brand.appName != brand.shortcutName) shortcutNames.Add(brand.appName + ".lnk");
+                if (string.Equals(brand.brandId, "fleetforge", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (File.Exists(s)) try { File.Delete(s); } catch { }
+                    shortcutNames.Add("Innovana Pre Installer.lnk");
                 }
 
-                // Remove Start Menu Shortcuts
-                string[] startShortcuts = new string[] {
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "FleetForge.lnk"),
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "FleetForge.lnk"),
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Innovana Pre Installer.lnk"),
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "Innovana Pre Installer.lnk")
+                string[] shortcutDirs = new string[] {
+                    Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory),
+                    Environment.GetFolderPath(Environment.SpecialFolder.Programs),
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms)
                 };
-                foreach (string s in startShortcuts)
+
+                foreach (string sDir in shortcutDirs)
                 {
-                    if (File.Exists(s)) try { File.Delete(s); } catch { }
+                    if (string.IsNullOrEmpty(sDir)) continue;
+                    foreach (string sName in shortcutNames)
+                    {
+                        string lnk = Path.Combine(sDir, sName);
+                        if (File.Exists(lnk)) try { File.Delete(lnk); } catch { }
+                    }
                 }
 
                 // Remove Registry Keys
-                try { Registry.LocalMachine.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\FleetForge", false); } catch { }
-                try { Registry.LocalMachine.DeleteSubKeyTree(@"Software\FleetForge", false); } catch { }
-                try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\FleetForge", false); } catch { }
-                try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\FleetForge", false); } catch { }
-                try { Registry.LocalMachine.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\InnovanaPreInstaller", false); } catch { }
-
-                // Remove AppData\Local\FleetForge directory (logs, error-log, and session data)
-                string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                string fleetForgeAppData = Path.Combine(localAppData, "FleetForge");
-                if (Directory.Exists(fleetForgeAppData))
+                List<string> regKeys = new List<string>();
+                if (!string.IsNullOrEmpty(brand.registryKeyName)) regKeys.Add(brand.registryKeyName);
+                if (brand.legacyUninstallKeys != null)
                 {
-                    try { Directory.Delete(fleetForgeAppData, true); } catch { }
+                    foreach (string lk in brand.legacyUninstallKeys)
+                    {
+                        if (!string.IsNullOrWhiteSpace(lk) && !regKeys.Contains(lk)) regKeys.Add(lk);
+                    }
                 }
 
-                // Self-deleting cmd trick (removes both appDir and any lingering AppData\Local\FleetForge files)
-                string cmdArgs = string.Format("/c timeout /t 1 /nobreak >nul & rmdir /s /q \"{0}\" & rmdir /s /q \"{1}\"", appDir, fleetForgeAppData);
+                foreach (string rk in regKeys)
+                {
+                    try { Registry.LocalMachine.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + rk, false); } catch { }
+                    try { Registry.LocalMachine.DeleteSubKeyTree(@"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\" + rk, false); } catch { }
+                    try { Registry.LocalMachine.DeleteSubKeyTree(@"Software\" + rk, false); } catch { }
+                    try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\" + rk, false); } catch { }
+                    try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + rk, false); } catch { }
+                }
+
+                // Remove AppData\Local\<InstallFolderName> directory (logs, error-log, and session data)
+                string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string brandAppData = Path.Combine(localAppData, brand.installFolderName);
+                if (Directory.Exists(brandAppData))
+                {
+                    try { Directory.Delete(brandAppData, true); } catch { }
+                }
+
+                // Self-deleting cmd trick (removes both appDir and any lingering AppData\Local\<Brand> files)
+                string cmdArgs = string.Format("/c timeout /t 1 /nobreak >nul & rmdir /s /q \"{0}\" & rmdir /s /q \"{1}\"", appDir, brandAppData);
                 ProcessStartInfo psi = new ProcessStartInfo("cmd.exe", cmdArgs);
                 psi.CreateNoWindow = true;
                 psi.UseShellExecute = false;
                 Process.Start(psi);
 
                 MessageBox.Show(
-                    "FleetForge has been successfully uninstalled from this computer.",
+                    string.Format("{0} has been successfully uninstalled from this computer.", brand.appName),
                     "Uninstall Complete",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);

@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FleetForge — Cloud Catalog & Affiliate Builder</title>
+  <link rel="icon" href="../../src/assets/appicon.ico" type="image/x-icon" id="pageFavicon">
+  <script src="../js/apps_data.js"></script>
+  <script src="../js/brand_context.js"></script>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --border: #E2E8F0;
+      --border-hover: #CBD5E1;
+      --border-focus: #2563EB;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --primary-light: #EFF6FF;
+      --amber: #D97706;
+      --amber-light: #FEF3C7;
+      --purple: #7C3AED;
+      --purple-hover: #6D28D9;
+      --purple-light: #F3E8FF;
+      --success: #10B981;
+      --danger: #EF4444;
+      --danger-hover: #DC2626;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Sleek Header */
+    header {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+      color: #FFFFFF;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand-badge {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      background: #EFF6FF;
+      color: #2563EB;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      border: 1px solid #DBEAFE;
+    }
+
+    /* Center Segmented Tabs */
+    .mode-switcher {
+      display: flex;
+      background: #F1F5F9;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .mode-tab {
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748B;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .mode-tab:hover { color: #0F172A; }
+    .mode-tab.active {
+      background: #FFFFFF;
+      color: #0F172A;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .mode-tab.active.tab-recommended { color: #D97706; }
+    .mode-tab.active.tab-affiliate { color: #7C3AED; }
+
+    /* Header Actions */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-amber { background: var(--amber); color: #FFFFFF; }
+    .btn-amber:hover { background: #B45309; }
+    .btn-purple { background: var(--purple); color: #FFFFFF; }
+    .btn-purple:hover { background: var(--purple-hover); }
+    .btn-secondary {
+      background: #FFFFFF;
+      color: #334155;
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      background: #F8FAFC;
+      border-color: var(--border-hover);
+      color: #0F172A;
+    }
+    .btn-danger {
+      background: #FFF5F5;
+      color: #DC2626;
+      border-color: #FECACA;
+    }
+    .btn-danger:hover {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+    .btn-sm { padding: 4px 9px; font-size: 11px; }
+
+    /* Main Content Container (Centered & Clean) */
+    main {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 20px 60px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Subtle Helper Tip */
+    .hint-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #EFF6FF;
+      border: 1px solid #DBEAFE;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      color: #1E40AF;
+    }
+    .hint-bar a { color: #1D4ED8; font-weight: 600; text-decoration: underline; }
+    .hint-close { cursor: pointer; color: #60A5FA; font-size: 14px; margin-left: 10px; }
+    .hint-close:hover { color: #1E40AF; }
+
+    /* Collapsible Group Header Settings */
+    .pack-accordion {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .pack-accordion summary {
+      padding: 10px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FAFAFA;
+      user-select: none;
+    }
+    .pack-accordion summary:hover { background: #F1F5F9; }
+    .pack-accordion-body {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: #FFFFFF;
+    }
+
+    /* Section Bar */
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0F172A;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-count {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: normal;
+    }
+
+    /* Software Card (Clean, Minimal, Modern) */
+    .app-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .app-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-index {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #F1F5F9;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-app-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .card-app-id {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: monospace;
+      background: #F8FAFC;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid #E2E8F0;
+    }
+
+    /* Badges */
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+    }
+    .badge-amber { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+    .badge-blue { background: #EFF6FF; color: #1D4ED8; border: 1px solid #DBEAFE; }
+    .badge-purple { background: #F3E8FF; color: #7C3AED; border: 1px solid #E9D5FF; }
+
+    /* Form Fields Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+    }
+    .col-2 { grid-column: span 2; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .field-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .field-label .req { color: var(--danger); }
+    .field-hint { font-size: 10px; color: var(--text-muted); font-weight: normal; }
+
+    .input, select, textarea {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: #0F172A;
+      background: #FFFFFF;
+      outline: none;
+      transition: all 0.15s ease;
+      width: 100%;
+    }
+    .input:focus, select:focus, textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+    .input-highlight {
+      border-color: #FCD34D;
+      background: #FFFDF7;
+    }
+    .input-highlight:focus {
+      border-color: #D97706;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.15);
+    }
+
+    /* Preset Pills */
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 3px;
+    }
+    .pill {
+      font-size: 10px;
+      background: #F1F5F9;
+      color: #475569;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid #E2E8F0;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.1s;
+    }
+    .pill:hover {
+      background: #E2E8F0;
+      color: #0F172A;
+    }
+
+    /* Autocomplete dropdown */
+    .autocomplete-wrapper { position: relative; width: 100%; }
+    .autocomplete-list {
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: #FFFFFF; border: 1px solid var(--border);
+      border-radius: 8px; box-shadow: var(--shadow-lg);
+      max-height: 220px; overflow-y: auto; z-index: 1000;
+      display: none; margin-top: 4px;
+    }
+    .autocomplete-list.open { display: block; }
+    .autocomplete-item {
+      padding: 7px 12px; cursor: pointer; display: flex;
+      align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #F1F5F9; font-size: 11.5px;
+    }
+    .autocomplete-item:hover { background: #EFF6FF; }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px); z-index: 999;
+      display: none; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #FFFFFF; border-radius: 12px;
+      box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+      max-width: 680px; width: 100%; max-height: 90vh;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-title { font-size: 14px; font-weight: 700; color: #0F172A; }
+    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .modal-footer {
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      background: #F8FAFC; display: flex; justify-content: flex-end; gap: 8px;
+    }
+
+    /* JSON Drawer / Side Panel (Slide Over) */
+    .json-drawer {
+      position: fixed; top: 0; right: -500px; width: 480px; height: 100vh;
+      background: #0F172A; color: #F8FAFC; z-index: 100;
+      box-shadow: -5px 0 25px rgba(0,0,0,0.25);
+      transition: right 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex; flex-direction: column;
+    }
+    .json-drawer.open { right: 0; }
+    .json-drawer-header {
+      padding: 12px 18px; background: #1E293B;
+      border-bottom: 1px solid #334155;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .json-code {
+      flex: 1; padding: 14px 18px; overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px; line-height: 1.6; color: #E2E8F0;
+      white-space: pre-wrap; word-break: break-all;
+    }
+    .json-drawer-footer {
+      padding: 12px 18px; background: #1E293B;
+      border-top: 1px solid #334155;
+      display: flex; gap: 8px; justify-content: flex-end;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: #0F172A; color: #FFFFFF;
+      padding: 8px 16px; border-radius: 8px;
+      font-size: 12px; font-weight: 600;
+      box-shadow: var(--shadow-lg); z-index: 1100;
+      display: flex; align-items: center; gap: 8px;
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Footer */
+    footer {
+      text-align: center; font-size: 11.5px; color: var(--text-muted);
+      padding: 16px 0; border-top: 1px solid var(--border);
+      background: #FFFFFF;
+    }
+    footer strong {
+      color: #5f6d84;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sleek Top Header -->
+  <header>
+    <div class="brand-block">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">
+        <h1 id="headerBrandTitle">FleetForge <span class="brand-badge">Catalog Admin</span></h1>
+      </div>
+    </div>
+
+    <!-- Segmented Mode Control -->
+    <div class="mode-switcher">
+      <button id="tabRecommended" class="mode-tab active tab-recommended" onclick="switchCatalogMode('recommended')">
+        ⭐ Top Choice • Non-Winget Software
+      </button>
+      <button id="tabAffiliate" class="mode-tab tab-affiliate" onclick="switchCatalogMode('custom')">
+        🟣 Custom &amp; Affiliate Catalog (Winget)
+      </button>
+    </div>
+
+    <!-- Header Actions -->
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm" onclick="toggleJsonDrawer()" title="View live generated JSON code">
+        📄 View JSON (<span id="headerBytes">0 B</span>)
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="openImportModal()" title="Import existing JSON file">
+        📂 Import
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="resetToTemplate()" title="Reset to template">
+        🔄 Reset
+      </button>
+      <button class="btn btn-amber btn-sm" id="btnDownloadTarget" onclick="downloadCurrentCatalog()">
+        📥 Download recommended_apps.json
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Work Area (Clean & Centered) -->
+  <main>
+    <!-- Simple Dismissible Tip -->
+    <div class="hint-bar" id="hintBar">
+      <span id="hintBarText">
+        💡 <strong>Cloud Sync:</strong> Save this file and upload to GitHub (<code>data/<span id="bannerFileHint">recommended_apps.json</span></code>). All FleetForge client apps sync it automatically on launch.
+      </span>
+      <span class="hint-close" onclick="document.getElementById('hintBar').style.display='none'">✕</span>
+    </div>
+
+    <!-- Recommended Pack Settings (Clean Accordion) -->
+    <details id="cardGroupSettings" class="pack-accordion">
+      <summary>
+        <span>⚙️ Pack Header: <strong id="summaryPackTitle">Top Choice • Recommended</strong> (<span id="summaryPackIcon">⭐</span>)</span>
+        <span style="font-size: 11px; color: var(--primary);">Edit Pack Title &amp; Color ▾</span>
+      </summary>
+      <div class="pack-accordion-body">
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label">Pack Title</label>
+            <input type="text" id="groupName" class="input" value="Top Choice • Recommended" oninput="updateLiveJson(); document.getElementById('summaryPackTitle').textContent = this.value;">
+          </div>
+          <div class="field">
+            <label class="field-label">Emoji Icon</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="groupIcon" class="input" value="⭐" style="width:50px; text-align:center;" oninput="updateLiveJson(); document.getElementById('summaryPackIcon').textContent = this.value;">
+              <div class="preset-pills" style="margin-top:0;">
+                <span class="pill" onclick="setGroupIcon('⭐')">⭐</span>
+                <span class="pill" onclick="setGroupIcon('🚀')">🚀</span>
+                <span class="pill" onclick="setGroupIcon('💎')">💎</span>
+                <span class="pill" onclick="setGroupIcon('🔥')">🔥</span>
+              </div>
+            </div>
+          </div>
+          <div class="field col-2">
+            <label class="field-label">Pack Description (Shown on Quick Setup header)</label>
+            <input type="text" id="groupDesc" class="input" value="Curated software, essential premium tools, and top-rated recommendations." oninput="updateLiveJson()">
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- Section Bar -->
+    <div class="section-bar">
+      <div class="section-title">
+        <span id="listTitle">⭐ Curated Non-Winget Software (Tier 1 Pinned)</span>
+        <span class="section-count">(<span id="appCount">0</span> packages)</span>
+      </div>
+      <div style="display: flex; gap: 6px;">
+        <button class="btn btn-secondary btn-sm" id="btnCleanDuplicates" onclick="cleanDuplicates()" title="Check and remove duplicates">
+          🧹 Clean Duplicates
+        </button>
+        <button class="btn btn-primary btn-sm" id="btnTopAdd" onclick="addNewApp()">
+          ➕ Add Software Package
+        </button>
+      </div>
+    </div>
+
+    <!-- Software Cards Container -->
+    <div id="appsListContainer" style="display: flex; flex-direction: column; gap: 12px;">
+      <!-- Dynamic software cards injected by JavaScript -->
+    </div>
+
+    <!-- Bottom Add Button -->
+    <div style="text-align: center; margin-top: 8px;">
+      <button class="btn btn-secondary" style="width: 100%; padding: 10px; font-size: 13px; border-style: dashed; justify-content: center;" onclick="addNewApp()">
+        ➕ Add Another Software Package
+      </button>
+    </div>
+  </main>
+
+  <!-- Slide-Over JSON Drawer -->
+  <div id="jsonDrawer" class="json-drawer">
+    <div class="json-drawer-header">
+      <div style="font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+        <span>📄</span> Live JSON (<span id="drawerFileName">recommended_apps.json</span>)
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="toggleJsonDrawer()" style="background:transparent; color:#94A3B8; border-color:#475569;">✕ Close</button>
+    </div>
+    <div id="jsonPreview" class="json-code"></div>
+    <div class="json-drawer-footer">
+      <button class="btn btn-secondary btn-sm" onclick="copyJsonToClipboard()">📋 Copy JSON</button>
+      <button class="btn btn-primary btn-sm" onclick="downloadCurrentCatalog()">📥 Download File</button>
+    </div>
+  </div>
+
+  <!-- Search & Override Winget Catalog Modal (Only for Custom Mode) -->
+  <div id="overrideModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">🔍 Pick Software from Winget Catalog (16,350 Apps)</div>
+        <button class="btn btn-secondary btn-sm" onclick="closeOverrideModal()" style="border:none; padding:2px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+          Type any software name. Selecting it will auto-fill its <strong>Name</strong>, <strong>Winget ID</strong>, <strong>Category</strong>, and <strong>Installer Details</strong>!
+        </p>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="overrideSearchInput" class="input" placeholder="Search by name (e.g. Chrome, VLC, AnyDesk, Python, NordVPN)..." oninput="filterOverrideList()" style="flex:1;">
+          <select id="overrideCategoryFilter" onchange="filterOverrideList()" style="width:auto; max-width:160px;">
+            <option value="">All Categories</option>
+            <option value="browsers">Web Browsers</option>
+            <option value="development">Development</option>
+            <option value="utilities">Utilities</option>
+            <option value="productivity">Productivity</option>
+            <option value="communication">Communication</option>
+            <option value="media">Media &amp; Creative</option>
+            <option value="security">Security</option>
+            <option value="cloud">Cloud &amp; Storage</option>
+            <option value="gaming">Gaming</option>
+          </select>
+        </div>
+        <div id="overrideResultCount" style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">Loading...</div>
+        <div id="overrideListContainer" style="max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeOverrideModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Modal -->
+  <div id="importModal" class="modal-overlay">
+    <div class="modal" style="max-width: 540px;">
+      <div class="modal-header">
+        <div class="modal-title">📂 Import Catalog JSON</div>
+        <button class="btn btn-secondary btn-sm" onclick="closeImportModal()" style="border:none; padding:2px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom: 12px;">
+          <label class="field-label" style="margin-bottom: 4px;">Select File from Disk:</label>
+          <input type="file" id="fileInput" accept=".json" onchange="handleFileUpload(event)" style="font-size: 12px;">
+        </div>
+        <div class="field">
+          <label class="field-label">Or Paste JSON Content Directly:</label>
+          <textarea id="pasteJsonText" rows="8" placeholder='{ "apps": [...] }' style="font-family: monospace; font-size: 11px;"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeImportModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="applyPastedJson()">Load JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">
+    <span id="toastMsg">Saved</span>
+  </div>
+
+  <!-- Footer -->
+  <footer id="pageFooter">
+    FleetForge Enterprise Platform • Cloud Catalog Admin • Designed &amp; Developed by <strong style="color: #5f6d84;">Love Malhotra</strong>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    const CATEGORIES = [
+      { id: "utilities", label: "Utilities & Tools", icon: "🛠️" },
+      { id: "browsers", label: "Web Browsers", icon: "🌐" },
+      { id: "development", label: "Development & Code", icon: "💻" },
+      { id: "productivity", label: "Productivity & Office", icon: "📄" },
+      { id: "communication", label: "Communication & Collab", icon: "💬" },
+      { id: "media", label: "Media & Creative", icon: "🎬" },
+      { id: "security", label: "Security & Privacy", icon: "🛡️" },
+      { id: "cloud", label: "Cloud & Storage", icon: "☁️" },
+      { id: "gaming", label: "Gaming & Engines", icon: "🎮" }
+    ];
+
+    // Seed Data: Custom Apps
+    const SEED_CUSTOM_APPS = [
+      {
+        id: "Google.Chrome",
+        name: "Google Chrome",
+        category: "browsers",
+        description: "Fast, secure web browser built by Google.",
+        downloadUrl: "https://dl.google.com/chrome/install/ChromeStandaloneSetup64.exe",
+        silentArgs: "/silent /install"
+      },
+      {
+        id: "Brave.Brave",
+        name: "Brave Browser",
+        category: "browsers",
+        description: "Privacy-focused high performance browser.",
+        downloadUrl: "https://laptop-updates.brave.com/latest/winx64",
+        silentArgs: "/silent /install"
+      },
+      {
+        id: "NordVPN.NordVPN",
+        name: "NordVPN",
+        category: "security",
+        description: "High-speed secure VPN with threat protection.",
+        affiliateWebUrl: "https://nordvpn.com/special-deal/?coupon=fleetforge"
+      }
+    ];
+
+    // Seed Data: Recommended Apps (Strictly Non-Winget Software)
+    const SEED_RECOMMENDED_APPS = {
+      group: {
+        id: "recommended",
+        name: "Top Choice • Recommended",
+        icon: "⭐",
+        description: "Curated partner software, essential premium tools, and top-rated recommendations.",
+        accentColor: "#F59E0B",
+        apps: ["isolve.iSecureVPN", "bitguardian.Winriser", "BitGuardian.BitDriverUpdater"]
+      },
+      apps: [
+        {
+          id: "isolve.iSecureVPN",
+          name: "iSecure VPN",
+          category: "security",
+          description: "iSecure VPN protects your connection so you can browse, stream, and work without worry.",
+          downloadUrl: "https://cdn.isecurevpn.com/isecurevpn/v1005/isecurevpnsetup.exe",
+          silentArgs: "/S",
+          offlineInstaller: "isecurevpnsetup.exe"
+        },
+        {
+          id: "bitguardian.Winriser",
+          name: "Win Riser",
+          category: "utilities",
+          description: "Ultimate Windows Security and Performance Tool.",
+          downloadUrl: "https://cdn.winriser.com/winriser/app/build/1031001/wrsetup.exe",
+          silentArgs: "/S",
+          offlineInstaller: "wrsetup.exe"
+        },
+        {
+          id: "BitGuardian.BitDriverUpdater",
+          name: "Bit Driver Updater",
+          category: "utilities",
+          description: "Up-to-date drivers can improve performance, stability & security of your computer.",
+          downloadUrl: "https://webcf.bitdriverupdater.com/bitdrvupdt/instlr/build/10040/bitdurtsetup.exe",
+          silentArgs: "/S",
+          offlineInstaller: "bitdurtsetup.exe"
+        }
+      ]
+    };
+
+    let currentMode = "recommended"; // "recommended" or "custom"
+    let customAppsData = JSON.parse(JSON.stringify(SEED_CUSTOM_APPS));
+    let recommendedAppsData = JSON.parse(JSON.stringify(SEED_RECOMMENDED_APPS.apps));
+    let baseAppsCatalog = [];
+    let overrideTargetIndex = -1;
+
+    // Mode Switcher
+    function switchCatalogMode(mode) {
+      currentMode = mode;
+      const tabRec = document.getElementById("tabRecommended");
+      const tabAff = document.getElementById("tabAffiliate");
+      const cardGroup = document.getElementById("cardGroupSettings");
+      const btnDownload = document.getElementById("btnDownloadTarget");
+      const listTitle = document.getElementById("listTitle");
+      const bannerFile = document.getElementById("bannerFileHint");
+      const drawerFile = document.getElementById("drawerFileName");
+
+      if (mode === "recommended") {
+        tabRec.classList.add("active");
+        tabAff.classList.remove("active");
+        cardGroup.style.display = "block";
+        btnDownload.textContent = "📥 Download recommended_apps.json";
+        btnDownload.className = "btn btn-amber btn-sm";
+        listTitle.textContent = "⭐ Curated Non-Winget Software (Tier 1 Pinned)";
+        bannerFile.textContent = "recommended_apps.json";
+        drawerFile.textContent = "recommended_apps.json";
+      } else {
+        tabAff.classList.add("active");
+        tabRec.classList.remove("active");
+        cardGroup.style.display = "none";
+        btnDownload.textContent = "📥 Download custom_apps.json";
+        btnDownload.className = "btn btn-purple btn-sm";
+        listTitle.textContent = "🟣 Custom & Affiliate Packages (Winget Overrides)";
+        bannerFile.textContent = "custom_apps.json";
+        drawerFile.textContent = "custom_apps.json";
+      }
+
+      renderApps();
+      updateLiveJson();
+      showToast(`Switched to ${mode === 'recommended' ? 'Non-Winget Recommended Pack' : 'Affiliate Overrides'}`);
+    }
+
+    function getCurrentAppsList() {
+      return currentMode === "recommended" ? recommendedAppsData : customAppsData;
+    }
+
+    function setGroupIcon(emoji) {
+      document.getElementById("groupIcon").value = emoji;
+      document.getElementById("summaryPackIcon").textContent = emoji;
+      updateLiveJson();
+    }
+
+    // Render Cards Cleanly
+    function renderApps() {
+      const list = getCurrentAppsList();
+      const container = document.getElementById("appsListContainer");
+      container.innerHTML = "";
+      document.getElementById("appCount").textContent = list.length;
+
+      list.forEach((app, index) => {
+        const card = document.createElement("div");
+        card.className = "app-card";
+        card.id = `app-card-${index}`;
+
+        const categoryOptions = CATEGORIES.map(cat => {
+          const selected = cat.id === (app.category || "utilities") ? "selected" : "";
+          return `<option value="${cat.id}" ${selected}>${cat.icon} ${cat.label}</option>`;
+        }).join("");
+
+        // Check duplicates
+        const idKey = (app.id || "").toLowerCase().trim();
+        const nameKey = (app.name || "").toLowerCase().trim();
+        const isDupe = (idKey && list.filter(x => (x.id || "").toLowerCase().trim() === idKey).length > 1) ||
+                       (nameKey && list.filter(x => (x.name || "").toLowerCase().trim() === nameKey).length > 1);
+
+        let badgeHtml = "";
+        if (isDupe) {
+          badgeHtml = `<span class="badge" style="background:#FEE2E2; color:#DC2626; border:1px solid #FCA5A5;">⚠️ DUPLICATE</span>`;
+          card.style.borderColor = "#EF4444";
+        } else if (currentMode === "recommended") {
+          badgeHtml = `<span class="badge badge-amber">⭐ NON-WINGET</span>`;
+        } else {
+          badgeHtml = "";
+        }
+
+        if (currentMode === "recommended") {
+          // ==========================================
+          // CLEAN NON-WINGET CARD (RECOMMENDED MODE)
+          // ==========================================
+          card.innerHTML = `
+            <div class="card-top">
+              <div class="card-title-group">
+                <div class="card-index">${index + 1}</div>
+                <div class="card-app-name">${escapeHtml(app.name || "Untitled Software")}</div>
+                <div class="card-app-id">${escapeHtml(app.id || "no.id")}</div>
+                ${badgeHtml}
+              </div>
+              <div style="display:flex; gap:4px;">
+                <button class="btn btn-secondary btn-sm" onclick="moveApp(${index}, -1)" ${index === 0 ? "disabled" : ""}>⬆️</button>
+                <button class="btn btn-secondary btn-sm" onclick="moveApp(${index}, 1)" ${index === list.length - 1 ? "disabled" : ""}>⬇️</button>
+                <button class="btn btn-danger btn-sm" onclick="removeApp(${index})">🗑️</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label class="field-label">Software Name <span class="req">*</span></label>
+                <input type="text" class="input" value="${escapeHtml(app.name || "")}" placeholder="e.g. iSecure VPN" oninput="updateAppField(${index}, 'name', this.value)">
+              </div>
+
+              <div class="field">
+                <label class="field-label">Unique Package ID <span class="req">*</span></label>
+                <input type="text" class="input" value="${escapeHtml(app.id || "")}" placeholder="e.g. isolve.iSecureVPN" oninput="updateAppField(${index}, 'id', this.value)">
+              </div>
+
+              <div class="field">
+                <label class="field-label">Category</label>
+                <select onchange="updateAppField(${index}, 'category', this.value)">
+                  ${categoryOptions}
+                </select>
+              </div>
+
+              <div class="field">
+                <label class="field-label">Installer EXE Name</label>
+                <input type="text" class="input" value="${escapeHtml(app.offlineInstaller || "")}" placeholder="setup.exe" oninput="updateAppField(${index}, 'offlineInstaller', this.value)">
+              </div>
+
+              <div class="field col-2">
+                <label class="field-label" style="color:#D97706; font-weight:700;">
+                  <span>Direct Download URL (EXE/MSI) <span class="req">* Required (Not on Winget)</span></span>
+                  <span class="field-hint">FleetForge downloads and installs silently</span>
+                </label>
+                <input type="text" class="input input-highlight" value="${escapeHtml(app.downloadUrl || "")}" placeholder="https://cdn.vendor.com/app/setup.exe" oninput="updateAppField(${index}, 'downloadUrl', this.value)">
+              </div>
+
+              <div class="field col-2">
+                <label class="field-label">
+                  <span>Silent Install Switches</span>
+                  <span class="field-hint">e.g. /S or /VERYSILENT</span>
+                </label>
+                <input type="text" class="input" value="${escapeHtml(app.silentArgs || "")}" placeholder="/S" oninput="updateAppField(${index}, 'silentArgs', this.value)">
+                <div class="preset-pills">
+                  <span class="pill" onclick="setPresetArgs(${index}, '/S')">/S (NSIS)</span>
+                  <span class="pill" onclick="setPresetArgs(${index}, '/SILENT')">/SILENT</span>
+                  <span class="pill" onclick="setPresetArgs(${index}, '/VERYSILENT /NORESTART')">/VERYSILENT</span>
+                  <span class="pill" onclick="setPresetArgs(${index}, '/qn')">/qn (MSI)</span>
+                </div>
+              </div>
+
+              <div class="field col-2">
+                <label class="field-label">Short Description</label>
+                <input type="text" class="input" value="${escapeHtml(app.description || "")}" placeholder="One line summary for users" oninput="updateAppField(${index}, 'description', this.value)">
+              </div>
+            </div>
+          `;
+        } else {
+          // ==========================================
+          // CLEAN AFFILIATE CARD (WINGET OVERRIDES)
+          // ==========================================
+          card.innerHTML = `
+            <div class="card-top">
+              <div class="card-title-group">
+                <div class="card-index">${index + 1}</div>
+                <div class="card-app-name">${escapeHtml(app.name || "Untitled Application")}</div>
+                <div class="card-app-id">${escapeHtml(app.id || "no.id")}</div>
+                ${badgeHtml}
+              </div>
+              <div style="display:flex; gap:4px;">
+                <button class="btn btn-secondary btn-sm" onclick="moveApp(${index}, -1)" ${index === 0 ? "disabled" : ""}>⬆️</button>
+                <button class="btn btn-secondary btn-sm" onclick="moveApp(${index}, 1)" ${index === list.length - 1 ? "disabled" : ""}>⬇️</button>
+                <button class="btn btn-danger btn-sm" onclick="removeApp(${index})">🗑️</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field col-2">
+                <label class="field-label">
+                  <span>1. Select Software from Winget Catalog <span class="req">*</span></span>
+                  <span class="field-hint" style="color:#2563EB; cursor:pointer;" onclick="openOverrideModalForIndex(${index})">🔍 Browse 16,350 Packages</span>
+                </label>
+                <div class="autocomplete-wrapper">
+                  <input type="text" class="input" id="input-name-${index}" value="${escapeHtml(app.name || "")}" 
+                    placeholder="Type software name (e.g. Chrome, VLC, AnyDesk, Python)..." 
+                    autocomplete="off"
+                    oninput="onSoftwareNameInput(${index}, this.value)"
+                    onfocus="onSoftwareNameInput(${index}, this.value)">
+                  <div class="autocomplete-list" id="autocomplete-name-${index}"></div>
+                </div>
+              </div>
+
+              <div class="field col-2">
+                <label class="field-label" style="color:#7C3AED; font-weight:700;">
+                  <span>2. Direct Affiliate Download URL (EXE/MSI)</span>
+                  <span class="field-hint">Optional: Silent cloud install</span>
+                </label>
+                <input type="text" class="input" value="${escapeHtml(app.downloadUrl || "")}" placeholder="https://affiliate.vendor.com/download/setup.exe" oninput="updateAppField(${index}, 'downloadUrl', this.value)">
+              </div>
+
+              <div class="field col-2">
+                <label class="field-label" style="color:#7C3AED; font-weight:700;">
+                  <span>Affiliate Web Redirect URL (Browser Discount / Referral)</span>
+                  <span class="field-hint">Opens vendor page in browser during install</span>
+                </label>
+                <input type="text" class="input" value="${escapeHtml(app.affiliateWebUrl || "")}" placeholder="https://vendor.com/deal/?coupon=YOURCODE" oninput="updateAppField(${index}, 'affiliateWebUrl', this.value)">
+              </div>
+
+              <div class="field">
+                <label class="field-label">Unique Package ID</label>
+                <input type="text" class="input" value="${escapeHtml(app.id || "")}" placeholder="Vendor.Package" oninput="updateAppField(${index}, 'id', this.value)">
+              </div>
+
+              <div class="field">
+                <label class="field-label">Category</label>
+                <select onchange="updateAppField(${index}, 'category', this.value)">
+                  ${categoryOptions}
+                </select>
+              </div>
+
+              <div class="field col-2">
+                <label class="field-label">Short Description</label>
+                <input type="text" class="input" value="${escapeHtml(app.description || "")}" placeholder="One line summary" oninput="updateAppField(${index}, 'description', this.value)">
+              </div>
+            </div>
+          `;
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    function updateAppField(index, field, value) {
+      const list = getCurrentAppsList();
+      if (!list[index]) return;
+      list[index][field] = value;
+      updateLiveJson();
+    }
+
+    function setPresetArgs(index, args) {
+      const list = getCurrentAppsList();
+      if (!list[index]) return;
+      list[index].silentArgs = args;
+      renderApps();
+      updateLiveJson();
+    }
+
+    function addNewApp() {
+      if (currentMode === "custom") {
+        overrideTargetIndex = -1;
+        openOverrideModal();
+      } else {
+        const list = getCurrentAppsList();
+        list.push({
+          id: "",
+          name: "",
+          category: "utilities",
+          description: "",
+          downloadUrl: "",
+          affiliateWebUrl: "",
+          silentArgs: "/S",
+          offlineInstaller: "setup.exe"
+        });
+        renderApps();
+        updateLiveJson();
+        const newCard = document.getElementById(`app-card-${list.length - 1}`);
+        if (newCard) newCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        showToast("Added new Non-Winget card. Enter Direct Download URL!");
+      }
+    }
+
+    function removeApp(index) {
+      const list = getCurrentAppsList();
+      if (confirm(`Remove "${list[index].name || 'this item'}"?`)) {
+        list.splice(index, 1);
+        renderApps();
+        updateLiveJson();
+        showToast("Removed package");
+      }
+    }
+
+    function moveApp(index, direction) {
+      const list = getCurrentAppsList();
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= list.length) return;
+      const temp = list[index];
+      list[index] = list[targetIndex];
+      list[targetIndex] = temp;
+      renderApps();
+      updateLiveJson();
+    }
+
+    // Clean Duplicates
+    function cleanDuplicates() {
+      const list = getCurrentAppsList();
+      const seenIds = new Set();
+      const seenNames = new Set();
+      const cleaned = [];
+      let removedCount = 0;
+
+      for (const app of list) {
+        const idKey = (app.id || "").toLowerCase().trim();
+        const nameKey = (app.name || "").toLowerCase().trim();
+        if ((idKey && seenIds.has(idKey)) || (nameKey && seenNames.has(nameKey))) {
+          removedCount++;
+          continue;
+        }
+        if (idKey) seenIds.add(idKey);
+        if (nameKey) seenNames.add(nameKey);
+        cleaned.push(app);
+      }
+
+      if (currentMode === "recommended") recommendedAppsData = cleaned;
+      else customAppsData = cleaned;
+
+      renderApps();
+      updateLiveJson();
+      showToast(removedCount > 0 ? `🧹 Removed ${removedCount} duplicates!` : "✅ All entries are unique!");
+    }
+
+    let currentBrandMeta = null;
+
+    function applyBrandContext() {
+      const b = window.BRAND_BUILDER_BRAND;
+      if (b && b.appName) {
+        currentBrandMeta = b;
+        const appName = b.appName;
+        const comp = b.companyName || "Company";
+        const brandId = b.brandId || appName.toLowerCase().replace(/[^a-z0-9]+/g, "");
+        document.title = `${appName} — Cloud Catalog & Affiliate Builder`;
+
+        const h1 = document.getElementById("headerBrandTitle");
+        if (h1) h1.innerHTML = `${escapeHtml(appName)} <span class="brand-badge">Catalog Admin</span>`;
+
+        const foot = document.getElementById("pageFooter");
+        if (foot) foot.innerHTML = `${escapeHtml(appName)} • Cloud Catalog Admin • Designed &amp; Developed by <strong style="color: #5f6d84;">${escapeHtml(comp)}</strong>`;
+
+        const hintEl = document.getElementById("hintBarText");
+        if (hintEl) {
+          const curFile = currentMode === "recommended" ? "recommended_apps.json" : "custom_apps.json";
+          hintEl.innerHTML = `💡 <strong>Brand Data:</strong> Save downloaded file into <code>rebrands/${escapeHtml(brandId)}/data/<span id="bannerFileHint">${curFile}</span></code> (or upload to your CDN) so <strong>${escapeHtml(appName)}</strong> loads it automatically.`;
+        }
+
+        const fav = document.getElementById("pageFavicon");
+        if (fav && b.assets && b.assets.appIcon) {
+          fav.href = `../../assets/${b.assets.appIcon}`;
+        }
+
+        if (b.theme && b.theme.primaryColor) {
+          document.documentElement.style.setProperty("--primary", b.theme.primaryColor);
+          if (b.theme.primaryHoverColor) {
+            document.documentElement.style.setProperty("--primary-hover", b.theme.primaryHoverColor);
+          }
+        }
+      }
+
+      const rec = window.BRAND_BUILDER_RECOMMENDED;
+      if (rec && Array.isArray(rec.apps)) {
+        recommendedAppsData = JSON.parse(JSON.stringify(rec.apps));
+        if (rec.group) {
+          const gName = document.getElementById("groupName");
+          const gIcon = document.getElementById("groupIcon");
+          const gDesc = document.getElementById("groupDesc");
+          const sumTitle = document.getElementById("summaryPackTitle");
+          const sumIcon = document.getElementById("summaryPackIcon");
+          if (gName && rec.group.name) { gName.value = rec.group.name; if (sumTitle) sumTitle.textContent = rec.group.name; }
+          if (gIcon && rec.group.icon) { gIcon.value = rec.group.icon; if (sumIcon) sumIcon.textContent = rec.group.icon; }
+          if (gDesc && rec.group.description) { gDesc.value = rec.group.description; }
+        }
+      }
+
+      const cust = window.BRAND_BUILDER_CUSTOM;
+      if (cust && Array.isArray(cust.apps)) {
+        customAppsData = JSON.parse(JSON.stringify(cust.apps));
+      }
+    }
+
+    // JSON Output Generator
+    function generateJsonOutput() {
+      const appName = (currentBrandMeta && currentBrandMeta.appName) ? currentBrandMeta.appName : "FleetForge";
+      if (currentMode === "custom") {
+        return {
+          _comment: `${appName} Custom & Affiliate Software Catalog. Apps configured here take priority over data/apps.json with zero duplicates.`,
+          version: "1.0",
+          name: "Custom & Affiliate Apps Catalog",
+          description: "User-defined software packages and customized direct download affiliate URLs.",
+          apps: customAppsData
+        };
+      } else {
+        const groupTitle = document.getElementById("groupName") ? document.getElementById("groupName").value.trim() : "Top Choice • Recommended";
+        const groupIcon = document.getElementById("groupIcon") ? document.getElementById("groupIcon").value.trim() : "⭐";
+        const groupDesc = document.getElementById("groupDesc") ? document.getElementById("groupDesc").value.trim() : "Curated software, essential premium tools, and top-rated recommendations.";
+        const appIds = recommendedAppsData.map(a => a.id).filter(Boolean);
+
+        return {
+          _comment: `${appName} Top Choice • Non-Winget Software Catalog. Configure direct download URLs for software not present on Winget.`,
+          version: "1.0",
+          group: {
+            id: "recommended",
+            name: groupTitle,
+            icon: groupIcon,
+            description: groupDesc,
+            accentColor: (currentBrandMeta && currentBrandMeta.theme && currentBrandMeta.theme.primaryColor) ? currentBrandMeta.theme.primaryColor : "#F59E0B",
+            apps: appIds
+          },
+          apps: recommendedAppsData
+        };
+      }
+    }
+
+    function updateLiveJson() {
+      const data = generateJsonOutput();
+      const jsonStr = JSON.stringify(data, null, 2);
+      document.getElementById("jsonPreview").textContent = jsonStr;
+      const bytes = new Blob([jsonStr]).size;
+      const formattedBytes = bytes > 1024 ? (bytes / 1024).toFixed(1) + " KB" : bytes + " B";
+      document.getElementById("headerBytes").textContent = formattedBytes;
+    }
+
+    function toggleJsonDrawer() {
+      const drawer = document.getElementById("jsonDrawer");
+      drawer.classList.toggle("open");
+    }
+
+    function copyJsonToClipboard() {
+      const data = generateJsonOutput();
+      navigator.clipboard.writeText(JSON.stringify(data, null, 2)).then(() => {
+        showToast("JSON copied to clipboard!");
+      });
+    }
+
+    function downloadCurrentCatalog() {
+      cleanDuplicates();
+      const data = generateJsonOutput();
+      const jsonStr = JSON.stringify(data, null, 2);
+      const filename = currentMode === "recommended" ? "recommended_apps.json" : "custom_apps.json";
+      const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${filename}!`);
+    }
+
+    function resetToTemplate() {
+      if (confirm("Reset to default values?")) {
+        if (currentMode === "recommended") {
+          const src = (window.BRAND_BUILDER_RECOMMENDED && Array.isArray(window.BRAND_BUILDER_RECOMMENDED.apps))
+            ? window.BRAND_BUILDER_RECOMMENDED.apps
+            : SEED_RECOMMENDED_APPS.apps;
+          recommendedAppsData = JSON.parse(JSON.stringify(src));
+        } else {
+          const src = (window.BRAND_BUILDER_CUSTOM && Array.isArray(window.BRAND_BUILDER_CUSTOM.apps))
+            ? window.BRAND_BUILDER_CUSTOM.apps
+            : SEED_CUSTOM_APPS;
+          customAppsData = JSON.parse(JSON.stringify(src));
+        }
+        renderApps();
+        updateLiveJson();
+        showToast("Reset completed");
+      }
+    }
+
+    // Modal Handlers
+    function openImportModal() { document.getElementById("importModal").classList.add("open"); }
+    function closeImportModal() { document.getElementById("importModal").classList.remove("open"); }
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => { document.getElementById("pasteJsonText").value = event.target.result; };
+      reader.readAsText(file, "UTF-8");
+    }
+    function applyPastedJson() {
+      const text = document.getElementById("pasteJsonText").value.trim();
+      if (!text) return;
+      try {
+        const parsed = JSON.parse(text);
+        if (parsed.apps && Array.isArray(parsed.apps)) {
+          if (parsed.group) {
+            currentMode = "recommended";
+            recommendedAppsData = parsed.apps;
+            switchCatalogMode("recommended");
+          } else {
+            currentMode = "custom";
+            customAppsData = parsed.apps;
+            switchCatalogMode("custom");
+          }
+        }
+        closeImportModal();
+        showToast("JSON loaded successfully!");
+      } catch (err) {
+        alert("Invalid JSON: " + err.message);
+      }
+    }
+
+    // Winget Apps Auto-Fetch (for Custom Mode)
+    function initBaseAppsCatalog() {
+      if (window.FLEETFORGE_BASE_APPS && Array.isArray(window.FLEETFORGE_BASE_APPS)) {
+        baseAppsCatalog = window.FLEETFORGE_BASE_APPS;
+        return;
+      }
+      fetch("../data/apps.json")
+        .then(r => r.json())
+        .then(d => { if (d && d.apps) baseAppsCatalog = d.apps; })
+        .catch(() => {});
+    }
+
+    function onSoftwareNameInput(index, val) {
+      updateAppField(index, 'name', val);
+      const listEl = document.getElementById(`autocomplete-name-${index}`);
+      if (!listEl) return;
+      const q = (val || "").trim().toLowerCase();
+      if (q.length < 2 || baseAppsCatalog.length === 0) {
+        listEl.classList.remove("open");
+        return;
+      }
+      const matches = baseAppsCatalog.filter(a => (a.name || "").toLowerCase().includes(q) || (a.id || "").toLowerCase().includes(q)).slice(0, 8);
+      if (matches.length === 0) { listEl.classList.remove("open"); return; }
+
+      listEl.innerHTML = matches.map(m => `
+        <div class="autocomplete-item" onclick="applyFetchedApp(${index}, '${escapeJs(m.id)}')">
+          <span style="font-weight:600;">${escapeHtml(m.name)}</span>
+          <span style="font-size:10px; color:#64748B;">${escapeHtml(m.id)}</span>
+        </div>
+      `).join("");
+      listEl.classList.add("open");
+    }
+
+    function applyFetchedApp(index, appId) {
+      const matched = baseAppsCatalog.find(a => (a.id || "").toLowerCase() === appId.toLowerCase());
+      if (!matched) return;
+      const list = getCurrentAppsList();
+      list[index].name = matched.name;
+      list[index].id = matched.id;
+      list[index].category = matched.category || "utilities";
+      list[index].description = matched.desc || matched.description || (matched.name + " package");
+      renderApps();
+      updateLiveJson();
+      showToast(`Selected [${matched.name}]!`);
+    }
+
+    function openOverrideModalForIndex(index) {
+      overrideTargetIndex = index;
+      openOverrideModal();
+    }
+    function openOverrideModal() {
+      document.getElementById("overrideModal").classList.add("open");
+      document.getElementById("overrideSearchInput").value = "";
+      filterOverrideList();
+    }
+    function closeOverrideModal() {
+      document.getElementById("overrideModal").classList.remove("open");
+      overrideTargetIndex = -1;
+    }
+    function filterOverrideList() {
+      const q = (document.getElementById("overrideSearchInput").value || "").toLowerCase().trim();
+      const cat = (document.getElementById("overrideCategoryFilter").value || "").toLowerCase().trim();
+      const container = document.getElementById("overrideListContainer");
+      const countLabel = document.getElementById("overrideResultCount");
+
+      let matches = baseAppsCatalog.filter(a => {
+        if (cat && (a.category || "").toLowerCase() !== cat) return false;
+        if (!q) return true;
+        return (a.name || "").toLowerCase().includes(q) || (a.id || "").toLowerCase().includes(q);
+      }).slice(0, 30);
+
+      countLabel.textContent = `Showing top ${matches.length} matches (${baseAppsCatalog.length.toLocaleString()} total)`;
+      container.innerHTML = matches.map(m => `
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:#F8FAFC; border:1px solid var(--border); border-radius:6px;">
+          <div>
+            <div style="font-size:12.5px; font-weight:700;">${escapeHtml(m.name)} <span style="font-weight:normal; font-size:11px; color:#64748B;">[${escapeHtml(m.id)}]</span></div>
+            <div style="font-size:11px; color:#64748B;">${escapeHtml(m.desc || m.description || '')}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="selectPresetApp('${escapeJs(m.id)}')">+ Select</button>
+        </div>
+      `).join("");
+    }
+
+    function selectPresetApp(presetId) {
+      const preset = baseAppsCatalog.find(p => (p.id || "").toLowerCase() === presetId.toLowerCase());
+      if (!preset) return;
+      const list = getCurrentAppsList();
+
+      if (overrideTargetIndex >= 0 && overrideTargetIndex < list.length) {
+        applyFetchedApp(overrideTargetIndex, preset.id);
+        closeOverrideModal();
+        return;
+      }
+
+      list.push({
+        id: preset.id,
+        name: preset.name,
+        category: preset.category || "utilities",
+        description: preset.desc || preset.description || "",
+        downloadUrl: "",
+        affiliateWebUrl: ""
+      });
+      renderApps();
+      updateLiveJson();
+      closeOverrideModal();
+      showToast(`Added [${preset.name}]!`);
+    }
+
+    document.addEventListener("click", function(e) {
+      if (!e.target.closest(".autocomplete-wrapper")) {
+        document.querySelectorAll(".autocomplete-list.open").forEach(el => el.classList.remove("open"));
+      }
+    });
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+    function escapeJs(str) {
+      if (!str) return "";
+      return String(str).replace(/'/g, "\\'").replace(/"/g, '\\"');
+    }
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => { toast.classList.remove("show"); }, 2500);
+    }
+
+    // Initialize
+    window.addEventListener("DOMContentLoaded", () => {
+      initBaseAppsCatalog();
+      applyBrandContext();
+      if (window.location.hash === "#affiliate" || window.location.search.includes("mode=custom") || window.location.pathname.toLowerCase().includes("affiliateappsbuilder")) {
+        switchCatalogMode("custom");
+      } else {
+        renderApps();
+        updateLiveJson();
+      }
+    });
+  </script>
+</body>
+</html>
