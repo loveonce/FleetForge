@@ -432,7 +432,7 @@ namespace FleetForge
                 }
             }
             catch { }
-            _cachedVersion = "2.7.3";
+            _cachedVersion = "2.7.4";
             return _cachedVersion;
         }
 

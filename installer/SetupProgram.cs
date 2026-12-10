@@ -645,7 +645,7 @@ namespace FleetForge
                 Version v = Assembly.GetExecutingAssembly().GetName().Version;
                 return string.Format("{0}.{1}.{2}", v.Major, v.Minor, v.Build);
             }
-            catch { return "2.7.3"; }
+            catch { return "2.7.4"; }
         }
 
         private void InitializeWindow()
@@ -674,6 +674,10 @@ namespace FleetForge
             this.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(theme.setupBodyBg));
             this.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F3F3F3"));
             this.FontFamily = new FontFamily(theme.fontFamily);
+            this.UseLayoutRounding = true;
+            this.SnapsToDevicePixels = true;
+            TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
+            TextOptions.SetTextRenderingMode(this, TextRenderingMode.ClearType);
             this.ResizeMode = ResizeMode.CanMinimize;
             this.SourceInitialized += delegate { UpdateDwmTheme(); };
 
@@ -1663,7 +1667,7 @@ namespace FleetForge
         public static void RegisterInAddRemovePrograms(string installDir, string uninstallExePath, string icoPath)
         {
             BrandConfigModel brand = BrandConfig.Current;
-            string verStr = "2.7.3";
+            string verStr = "2.7.4";
             try
             {
                 var attrs = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyInformationalVersionAttribute), false);

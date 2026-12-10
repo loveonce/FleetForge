@@ -1760,8 +1760,8 @@ namespace FleetForge
 
         public UpdateInfo()
         {
-            version = "2.7.3";
-            versionCode = 273;
+            version = "2.7.4";
+            versionCode = 274;
             buildDate = "2026-11-17";
             title = BrandConfig.Current.appName + " v" + BrandConfig.GetAppVersion() + " " + BrandConfig.Current.editionLabel;
             company = BrandConfig.Current.companyName;
@@ -2277,7 +2277,7 @@ public class DeploymentSessionState
             logoBorder.Child = logoGrid;
             brandStack.Children.Add(logoBorder);
 
-            // Title Line: FLEET + FORGE + v2.7.3
+            // Title Line: FLEET + FORGE + v2.7.4
             StackPanel titleLine = new StackPanel();
             titleLine.Orientation = Orientation.Horizontal;
             titleLine.HorizontalAlignment = HorizontalAlignment.Center;
@@ -4990,6 +4990,10 @@ public class DeploymentSessionState
             Button allTab = CreateCategoryTabButton("all", "\uD83C\uDF10", allTitle, totalApps, activeCategory == "all" || string.IsNullOrEmpty(activeCategory));
             categoryChipsPanel.Children.Add(allTab);
 
+            int installedCount = (config.apps != null) ? config.apps.FindAll(delegate (AppModel a) { return IsAppAlreadyInstalled(a); }).Count : 0;
+            Button installedTab = CreateCategoryTabButton("installed_pc", "\uD83D\uDCBB", "Installed on PC", installedCount, string.Equals(activeCategory, "installed_pc", StringComparison.OrdinalIgnoreCase));
+            categoryChipsPanel.Children.Add(installedTab);
+
             foreach (CategoryModel cat in config.categories)
             {
                 CategoryModel curCat = cat;
@@ -5229,6 +5233,10 @@ public class DeploymentSessionState
                 ? BrandConfig.Theme.fontFamily
                 : "Segoe UI Variable Text, Segoe UI Variable, Segoe UI, sans-serif";
             this.FontFamily = new System.Windows.Media.FontFamily(brandFont);
+            this.UseLayoutRounding = true;
+            this.SnapsToDevicePixels = true;
+            TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
+            TextOptions.SetTextRenderingMode(this, TextRenderingMode.ClearType);
 
             try
             {
@@ -5242,7 +5250,11 @@ public class DeploymentSessionState
 
             string xaml = @"
 <Grid xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation""
-      xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml"">
+      xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml""
+      UseLayoutRounding=""True""
+      SnapsToDevicePixels=""True""
+      TextOptions.TextFormattingMode=""Display""
+      TextOptions.TextRenderingMode=""ClearType"">
     <Grid.Resources>
         <Style TargetType=""Button"">
             <Setter Property=""FocusVisualStyle"" Value=""{x:Null}""/>
@@ -5814,11 +5826,8 @@ public class DeploymentSessionState
     <!-- ========================================================================= -->
     <Grid x:Name=""GroupModalOverlay"" Grid.ColumnSpan=""2"" Background=""#90000000"" Visibility=""Collapsed"">
         <Border x:Name=""BorderModalCard"" MaxWidth=""980"" MaxHeight=""780"" Margin=""16,10,16,10"" Background=""#FFFFFF"" CornerRadius=""16""
-                BorderBrush=""#E2E8F0"" BorderThickness=""1"" HorizontalAlignment=""Center"" VerticalAlignment=""Center""
-                Padding=""26,20,26,20"">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius=""32"" ShadowDepth=""6"" Direction=""270"" Color=""#000000"" Opacity=""0.25""/>
-            </Border.Effect>
+                BorderBrush=""#CBD5E1"" BorderThickness=""1"" HorizontalAlignment=""Center"" VerticalAlignment=""Center""
+                SnapsToDevicePixels=""True"" UseLayoutRounding=""True"" Padding=""26,20,26,20"">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height=""Auto""/> <!-- 0. Header (Title, Subtitle & Close) -->
@@ -5998,11 +6007,8 @@ public class DeploymentSessionState
     <!-- ========================================================================= -->
     <Grid x:Name=""ModalOnlineSearchOverlay"" Grid.ColumnSpan=""2"" Background=""#90000000"" Visibility=""Collapsed"">
         <Border x:Name=""BorderOnlineSearchCard"" MaxWidth=""980"" MaxHeight=""740"" Margin=""16,10,16,10"" Background=""#FFFFFF"" CornerRadius=""16""
-                BorderBrush=""#E2E8F0"" BorderThickness=""1"" HorizontalAlignment=""Center"" VerticalAlignment=""Center""
-                Padding=""26,22,26,20"">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius=""32"" ShadowDepth=""6"" Direction=""270"" Color=""#000000"" Opacity=""0.25""/>
-            </Border.Effect>
+                BorderBrush=""#CBD5E1"" BorderThickness=""1"" HorizontalAlignment=""Center"" VerticalAlignment=""Center""
+                SnapsToDevicePixels=""True"" UseLayoutRounding=""True"" Padding=""26,22,26,20"">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height=""Auto""/> <!-- 0. Header (Title, Subtitle & Close) -->
@@ -6148,7 +6154,7 @@ public class DeploymentSessionState
                         </Border>
                         <StackPanel Grid.Column=""1"" VerticalAlignment=""Center"">
                             <TextBlock x:Name=""TxtUpdateTitle"" Text=""You are running the latest version!"" FontSize=""14"" FontWeight=""Bold"" Foreground=""#34D399""/>
-                            <TextBlock x:Name=""TxtUpdateDetail"" Text=""FleetForge v2.7.3 (Enterprise IT Edition • Love Malhotra) is up to date."" FontSize=""11.5"" Foreground=""#94A3B8"" Margin=""0,3,0,0""/>
+                            <TextBlock x:Name=""TxtUpdateDetail"" Text=""FleetForge v2.7.4 (Enterprise IT Edition • Love Malhotra) is up to date."" FontSize=""11.5"" Foreground=""#94A3B8"" Margin=""0,3,0,0""/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -6316,7 +6322,7 @@ public class DeploymentSessionState
                             <TextBlock x:Name=""TxtAboutCompany"" Text=""Love Malhotra"" FontSize=""10.5"" FontWeight=""Bold"" Foreground=""#5f6d84""/>
                         </Border>
                         <Border x:Name=""BadgeAboutEdition"" Background=""#1E293B"" CornerRadius=""5"" Padding=""8,3"" BorderThickness=""1"" BorderBrush=""#334155"">
-                            <TextBlock x:Name=""TxtAboutEdition"" Text=""v2.7.3 • Personal &amp; Work Edition"" FontSize=""10.5"" FontWeight=""Bold"" Foreground=""#94A3B8""/>
+                            <TextBlock x:Name=""TxtAboutEdition"" Text=""v2.7.4 • Personal &amp; Work Edition"" FontSize=""10.5"" FontWeight=""Bold"" Foreground=""#94A3B8""/>
                         </Border>
                     </StackPanel>
                 </StackPanel>
@@ -6339,7 +6345,7 @@ public class DeploymentSessionState
                             <TextBlock x:Name=""TxtSpecOrgVal"" Text=""Love Malhotra"" FontSize=""11.5"" FontWeight=""SemiBold"" Foreground=""#5f6d84"" Margin=""0,1,0,8""/>
 
                             <TextBlock x:Name=""TxtSpecEngLbl"" Text=""Deployment Engine:"" FontSize=""10.5"" Foreground=""#64748B""/>
-                            <TextBlock x:Name=""TxtSpecEngVal"" Text=""FleetForge Engine v2.7.3"" FontSize=""11.5"" FontWeight=""SemiBold"" Foreground=""#FFFFFF"" Margin=""0,1,0,8""/>
+                            <TextBlock x:Name=""TxtSpecEngVal"" Text=""FleetForge Engine v2.7.4"" FontSize=""11.5"" FontWeight=""SemiBold"" Foreground=""#FFFFFF"" Margin=""0,1,0,8""/>
 
                             <TextBlock x:Name=""TxtSpecLibLbl"" Text=""App Library:"" FontSize=""10.5"" Foreground=""#64748B""/>
                             <TextBlock x:Name=""TxtSpecLibVal"" Text=""FleetForge Enterprise Cloud Catalog"" FontSize=""11.5"" FontWeight=""SemiBold"" Foreground=""#FFFFFF""/>
@@ -6703,10 +6709,7 @@ public class DeploymentSessionState
     <!-- ========================================================================= -->
     <Grid x:Name=""ModalProgressOverlay"" Grid.ColumnSpan=""2"" Background=""#B0000000"" Visibility=""Collapsed"">
         <Border x:Name=""BorderProgressModalCard"" Width=""680"" MaxWidth=""720"" Background=""#0F172A"" CornerRadius=""14"" BorderBrush=""#334155"" BorderThickness=""1""
-                Padding=""24"" VerticalAlignment=""Center"" HorizontalAlignment=""Center"">
-            <Border.Effect>
-                <DropShadowEffect Color=""#000000"" BlurRadius=""32"" Opacity=""0.65"" ShadowDepth=""8""/>
-            </Border.Effect>
+                SnapsToDevicePixels=""True"" UseLayoutRounding=""True"" Padding=""24"" VerticalAlignment=""Center"" HorizontalAlignment=""Center"">
             <StackPanel>
                 <!-- Popup Header: 2-Column Grid to prevent title and badge overlap -->
                 <Grid Margin=""0,0,0,16"">
@@ -7843,18 +7846,21 @@ public class DeploymentSessionState
                     menu.FontSize = 12;
 
                     MenuItem itmSelectedTop = new MenuItem() { Header = (catalogSortMode == "selected_top" ? "\u2713  " : "    ") + "\u2B50 " + Localization.T("sort_selected_top") };
+                    MenuItem itmInstalledFirst = new MenuItem() { Header = (catalogSortMode == "installed_first" ? "\u2713  " : "    ") + "\uD83D\uDCBB Installed on PC First" };
                     MenuItem itmAlphaAsc = new MenuItem() { Header = (catalogSortMode == "alpha_asc" ? "\u2713  " : "    ") + "\U0001F524 " + Localization.T("sort_name_az") };
                     MenuItem itmAlphaDesc = new MenuItem() { Header = (catalogSortMode == "alpha_desc" ? "\u2713  " : "    ") + "\U0001F524 " + Localization.T("sort_name_za") };
                     MenuItem itmPopular = new MenuItem() { Header = (catalogSortMode == "popular" ? "\u2713  " : "    ") + "\U0001F525 " + Localization.T("sort_selected_top") };
                     MenuItem itmCategory = new MenuItem() { Header = (catalogSortMode == "category" ? "\u2713  " : "    ") + "\U0001F3F7\uFE0F " + Localization.T("sort_category") };
 
                     itmSelectedTop.Click += delegate { SetCatalogSort("selected_top", "Selected & Recommended"); };
+                    itmInstalledFirst.Click += delegate { SetCatalogSort("installed_first", "Installed on PC First"); };
                     itmAlphaAsc.Click += delegate { SetCatalogSort("alpha_asc", "A → Z"); };
                     itmAlphaDesc.Click += delegate { SetCatalogSort("alpha_desc", "Z → A"); };
                     itmPopular.Click += delegate { SetCatalogSort("popular", "Popular"); };
                     itmCategory.Click += delegate { SetCatalogSort("category", "Category"); };
 
                     menu.Items.Add(itmSelectedTop);
+                    menu.Items.Add(itmInstalledFirst);
                     menu.Items.Add(itmAlphaAsc);
                     menu.Items.Add(itmAlphaDesc);
                     menu.Items.Add(new Separator());
@@ -8508,38 +8514,15 @@ public class DeploymentSessionState
                     return;
                 }
 
-                // Auto Mode: dynamically calculate optimal layout scale based on active desktop / window resolution
+                // Auto Mode: keep crisp 1:1 native DPI rendering (no fractional scaling blur) on standard displays,
+                // scaling up cleanly only on ultra-high-res 4K+ monitors.
                 if (currentActualW <= 0 || currentActualH <= 0) return;
 
                 double targetScale = 1.0;
 
-                if (currentActualW >= 2560 || currentActualH >= 1440)
+                if (currentActualW >= 2560 && currentActualH >= 1440)
                 {
-                    // 2K / 4K Ultra-wide / High Resolution Desktop Displays
                     targetScale = 1.25;
-                }
-                else if (currentActualW >= 1800 || currentActualH >= 980)
-                {
-                    // 1080p Full HD Desktop Resolution (1920x1080)
-                    targetScale = 1.10;
-                }
-                else if (currentActualW >= 1400)
-                {
-                    // 900p / 1600x900 Desktop Displays
-                    targetScale = 1.05;
-                }
-                else if (currentActualW <= 1280 || currentActualH <= 768)
-                {
-                    // Compact laptops and small screens (1366x768, 1280x720, 1024x768)
-                    double scaleH = currentActualH / 840.0;
-                    double scaleW = currentActualW / 1200.0;
-                    targetScale = Math.Min(scaleH, scaleW);
-                    if (targetScale < 0.75) targetScale = 0.75;
-                    if (targetScale > 0.95) targetScale = 0.95;
-                }
-                else
-                {
-                    targetScale = 1.0;
                 }
 
                 uiScaleTransform.ScaleX = targetScale;
@@ -11753,6 +11736,7 @@ public class DeploymentSessionState
         {
             if (a == null) return false;
             if (string.IsNullOrEmpty(targetCat) || string.Equals(targetCat, "all", StringComparison.OrdinalIgnoreCase)) return true;
+            if (string.Equals(targetCat, "installed_pc", StringComparison.OrdinalIgnoreCase)) return IsAppAlreadyInstalled(a);
 
             string normTarget = NormalizeCategoryId(targetCat);
             string normApp = NormalizeCategoryId(a.category);
@@ -16326,6 +16310,16 @@ public class DeploymentSessionState
 
             switch (catalogSortMode)
             {
+                case "installed_first":
+                    activeFilteredApps.Sort(delegate (AppModel a, AppModel b)
+                    {
+                        bool instA = IsAppAlreadyInstalled(a);
+                        bool instB = IsAppAlreadyInstalled(b);
+                        if (instA != instB) return instA ? -1 : 1;
+                        return string.Compare(a.name ?? "", b.name ?? "", StringComparison.OrdinalIgnoreCase);
+                    });
+                    break;
+
                 case "selected_top":
                     activeFilteredApps.Sort(delegate (AppModel a, AppModel b)
                     {
@@ -16545,9 +16539,18 @@ public class DeploymentSessionState
             string cleanQuery = rawQuery.Replace(" ", "").ToLowerInvariant();
             string lowerQuery = rawQuery.ToLowerInvariant();
 
+            bool isInstalledFilter = string.Equals(activeCategory, "installed_pc", StringComparison.OrdinalIgnoreCase);
+
             activeFilteredApps = config.apps.FindAll(delegate (AppModel a)
             {
                 if (a == null) return false;
+                if (isInstalledFilter)
+                {
+                    if (!IsAppAlreadyInstalled(a)) return false;
+                    if (!string.IsNullOrEmpty(lowerQuery)) return MatchesSearchQuery(a, lowerQuery, cleanQuery);
+                    return true;
+                }
+
                 bool isRec = IsRecommendedApp(a);
                 bool isCust = IsCustomApp(a);
                 bool matchCat = MatchesCategory(a, activeCategory);
@@ -16565,7 +16568,7 @@ public class DeploymentSessionState
             });
 
             // If 0 matches in active category, but user typed a search query, search all apps across the database
-            if (activeFilteredApps.Count == 0 && !string.IsNullOrEmpty(lowerQuery) && activeCategory != "all" && !string.IsNullOrEmpty(activeCategory))
+            if (activeFilteredApps.Count == 0 && !isInstalledFilter && !string.IsNullOrEmpty(lowerQuery) && activeCategory != "all" && !string.IsNullOrEmpty(activeCategory))
             {
                 activeFilteredApps = config.apps.FindAll(delegate (AppModel a)
                 {

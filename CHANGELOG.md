@@ -4,6 +4,18 @@ All notable changes to the FleetForge enterprise workstation deployment suite ar
 
 ---
 
+## [2.7.4] — 2026-12-10
+
+### Added & Certified
+- **All Applications `Installed on PC` Filter & Sort:**
+  - Added **`💻 Installed on PC`** filter chip in the All Applications category bar for instant 1-click viewing of software already installed on the workstation.
+  - Added **`💻 Installed on PC First`** option in the `Sort Apps` dropdown.
+- **Crisp ClearType & PerMonitorV2 UI Sharpness:**
+  - Removed modal container `DropShadowEffect` offscreen bitmap rasterization (`BorderModalCard`, `BorderOnlineSearchCard`, `BorderProgressModalCard`).
+  - Replaced fractional `Auto` scaling (`1.05`/`1.10`/`0.85`) with crisp 1:1 native DPI rendering on standard displays.
+  - Enabled `UseLayoutRounding`, `SnapsToDevicePixels`, `TextFormattingMode.Display`, `ClearType`, and `PerMonitorV2` DPI awareness in `app.manifest`.
+- **Version Lock:** Official release locked to **v2.7.4** (Build 274).
+
 ## [2.7.3] — 2026-12-09
 
 ### Added & Certified

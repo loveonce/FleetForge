@@ -341,6 +341,10 @@ namespace FleetForge
             this.Background = HexBrush("#0F172A");
             this.Foreground = HexBrush("#F8FAFC");
             this.FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI Variable, Segoe UI, sans-serif");
+            this.UseLayoutRounding = true;
+            this.SnapsToDevicePixels = true;
+            TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
+            TextOptions.SetTextRenderingMode(this, TextRenderingMode.ClearType);
 
             Grid outerGrid = new Grid() { Background = HexBrush("#0F172A") };
 
