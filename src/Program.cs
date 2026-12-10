@@ -1760,7 +1760,7 @@ namespace FleetForge
 
         public UpdateInfo()
         {
-            version = "2.7.4";
+            version = "2.7.5";
             versionCode = 274;
             buildDate = "2026-11-17";
             title = BrandConfig.Current.appName + " v" + BrandConfig.GetAppVersion() + " " + BrandConfig.Current.editionLabel;
@@ -2277,7 +2277,7 @@ public class DeploymentSessionState
             logoBorder.Child = logoGrid;
             brandStack.Children.Add(logoBorder);
 
-            // Title Line: FLEET + FORGE + v2.7.4
+            // Title Line: FLEET + FORGE + v2.7.5
             StackPanel titleLine = new StackPanel();
             titleLine.Orientation = Orientation.Horizontal;
             titleLine.HorizontalAlignment = HorizontalAlignment.Center;
@@ -6154,7 +6154,7 @@ public class DeploymentSessionState
                         </Border>
                         <StackPanel Grid.Column=""1"" VerticalAlignment=""Center"">
                             <TextBlock x:Name=""TxtUpdateTitle"" Text=""You are running the latest version!"" FontSize=""14"" FontWeight=""Bold"" Foreground=""#34D399""/>
-                            <TextBlock x:Name=""TxtUpdateDetail"" Text=""FleetForge v2.7.4 (Enterprise IT Edition • Love Malhotra) is up to date."" FontSize=""11.5"" Foreground=""#94A3B8"" Margin=""0,3,0,0""/>
+                            <TextBlock x:Name=""TxtUpdateDetail"" Text=""FleetForge v2.7.5 (Enterprise IT Edition • Love Malhotra) is up to date."" FontSize=""11.5"" Foreground=""#94A3B8"" Margin=""0,3,0,0""/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -6322,7 +6322,7 @@ public class DeploymentSessionState
                             <TextBlock x:Name=""TxtAboutCompany"" Text=""Love Malhotra"" FontSize=""10.5"" FontWeight=""Bold"" Foreground=""#5f6d84""/>
                         </Border>
                         <Border x:Name=""BadgeAboutEdition"" Background=""#1E293B"" CornerRadius=""5"" Padding=""8,3"" BorderThickness=""1"" BorderBrush=""#334155"">
-                            <TextBlock x:Name=""TxtAboutEdition"" Text=""v2.7.4 • Personal &amp; Work Edition"" FontSize=""10.5"" FontWeight=""Bold"" Foreground=""#94A3B8""/>
+                            <TextBlock x:Name=""TxtAboutEdition"" Text=""v2.7.5 • Personal &amp; Work Edition"" FontSize=""10.5"" FontWeight=""Bold"" Foreground=""#94A3B8""/>
                         </Border>
                     </StackPanel>
                 </StackPanel>
@@ -6345,7 +6345,7 @@ public class DeploymentSessionState
                             <TextBlock x:Name=""TxtSpecOrgVal"" Text=""Love Malhotra"" FontSize=""11.5"" FontWeight=""SemiBold"" Foreground=""#5f6d84"" Margin=""0,1,0,8""/>
 
                             <TextBlock x:Name=""TxtSpecEngLbl"" Text=""Deployment Engine:"" FontSize=""10.5"" Foreground=""#64748B""/>
-                            <TextBlock x:Name=""TxtSpecEngVal"" Text=""FleetForge Engine v2.7.4"" FontSize=""11.5"" FontWeight=""SemiBold"" Foreground=""#FFFFFF"" Margin=""0,1,0,8""/>
+                            <TextBlock x:Name=""TxtSpecEngVal"" Text=""FleetForge Engine v2.7.5"" FontSize=""11.5"" FontWeight=""SemiBold"" Foreground=""#FFFFFF"" Margin=""0,1,0,8""/>
 
                             <TextBlock x:Name=""TxtSpecLibLbl"" Text=""App Library:"" FontSize=""10.5"" Foreground=""#64748B""/>
                             <TextBlock x:Name=""TxtSpecLibVal"" Text=""FleetForge Enterprise Cloud Catalog"" FontSize=""11.5"" FontWeight=""SemiBold"" Foreground=""#FFFFFF""/>
@@ -18201,25 +18201,74 @@ function downloadTxt() {{
 
                         if (isComplete)
                         {
-                            if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Installation Completed";
-                            if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Text = string.Format("All {0} package(s) processed. Workstation ready.", totalSelected);
-                            if (txtProgressModalIcon != null)
+                            if (failedCount > 0 && installCount == 0)
                             {
-                                txtProgressModalIcon.Text = "✔";
-                                txtProgressModalIcon.Foreground = currentThemeIsLight ? HexBrush("#16A34A") : HexBrush("#FFFFFF");
+                                if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Installation Failed";
+                                if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Text = string.Format("{0} of {1} package(s) failed to install.", failedCount, totalSelected);
+                                if (txtProgressModalIcon != null)
+                                {
+                                    txtProgressModalIcon.Text = "✖";
+                                    txtProgressModalIcon.Foreground = currentThemeIsLight ? HexBrush("#DC2626") : HexBrush("#FFFFFF");
+                                }
+                                if (borderProgressModalIcon != null)
+                                {
+                                    borderProgressModalIcon.Background = currentThemeIsLight ? HexBrush("#FEE2E2") : HexBrush("#EF4444");
+                                }
+                                if (badgeProgressModalStatus != null)
+                                {
+                                    badgeProgressModalStatus.Background = currentThemeIsLight ? HexBrush("#FEE2E2") : HexBrush("#DC2626");
+                                }
+                                if (txtProgressModalStatusBadge != null)
+                                {
+                                    txtProgressModalStatusBadge.Text = "FAILED";
+                                    txtProgressModalStatusBadge.Foreground = currentThemeIsLight ? HexBrush("#DC2626") : HexBrush("#FEF2F2");
+                                }
                             }
-                            if (borderProgressModalIcon != null)
+                            else if (failedCount > 0)
                             {
-                                borderProgressModalIcon.Background = currentThemeIsLight ? HexBrush("#DCFCE7") : HexBrush("#10B981");
+                                if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Completed with Errors";
+                                if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Text = string.Format("{0} installed, {1} failed.", installCount, failedCount);
+                                if (txtProgressModalIcon != null)
+                                {
+                                    txtProgressModalIcon.Text = "⚠";
+                                    txtProgressModalIcon.Foreground = currentThemeIsLight ? HexBrush("#D97706") : HexBrush("#FFFFFF");
+                                }
+                                if (borderProgressModalIcon != null)
+                                {
+                                    borderProgressModalIcon.Background = currentThemeIsLight ? HexBrush("#FEF3C7") : HexBrush("#F59E0B");
+                                }
+                                if (badgeProgressModalStatus != null)
+                                {
+                                    badgeProgressModalStatus.Background = currentThemeIsLight ? HexBrush("#FEF3C7") : HexBrush("#D97706");
+                                }
+                                if (txtProgressModalStatusBadge != null)
+                                {
+                                    txtProgressModalStatusBadge.Text = "PARTIAL";
+                                    txtProgressModalStatusBadge.Foreground = currentThemeIsLight ? HexBrush("#D97706") : HexBrush("#FFFBEB");
+                                }
                             }
-                            if (badgeProgressModalStatus != null)
+                            else
                             {
-                                badgeProgressModalStatus.Background = currentThemeIsLight ? HexBrush("#DCFCE7") : HexBrush("#059669");
-                            }
-                            if (txtProgressModalStatusBadge != null)
-                            {
-                                txtProgressModalStatusBadge.Text = "COMPLETED";
-                                txtProgressModalStatusBadge.Foreground = currentThemeIsLight ? HexBrush("#16A34A") : HexBrush("#ECFDF5");
+                                if (txtProgressModalTitle != null) txtProgressModalTitle.Text = "Installation Completed";
+                                if (txtProgressModalSubtitle != null) txtProgressModalSubtitle.Text = string.Format("All {0} package(s) processed. Workstation ready.", totalSelected);
+                                if (txtProgressModalIcon != null)
+                                {
+                                    txtProgressModalIcon.Text = "✔";
+                                    txtProgressModalIcon.Foreground = currentThemeIsLight ? HexBrush("#16A34A") : HexBrush("#FFFFFF");
+                                }
+                                if (borderProgressModalIcon != null)
+                                {
+                                    borderProgressModalIcon.Background = currentThemeIsLight ? HexBrush("#DCFCE7") : HexBrush("#10B981");
+                                }
+                                if (badgeProgressModalStatus != null)
+                                {
+                                    badgeProgressModalStatus.Background = currentThemeIsLight ? HexBrush("#DCFCE7") : HexBrush("#059669");
+                                }
+                                if (txtProgressModalStatusBadge != null)
+                                {
+                                    txtProgressModalStatusBadge.Text = "COMPLETED";
+                                    txtProgressModalStatusBadge.Foreground = currentThemeIsLight ? HexBrush("#16A34A") : HexBrush("#ECFDF5");
+                                }
                             }
                             if (btnModalStopInstall != null) btnModalStopInstall.Visibility = Visibility.Collapsed;
                             if (btnModalFinishClose != null) btnModalFinishClose.Visibility = Visibility.Visible;
@@ -18706,7 +18755,62 @@ function downloadTxt() {{
                                         AppendLog("Deployment finished with ExitCode: " + code);
 
                                         uint uCode = unchecked((uint)code);
-                                        if (code == 0 || code == 3010 || code == -1978335189 || uCode == 2316632107U)
+                                        if (code == -1978335107)
+                                        {
+                                            AppendLog("User-scope restriction detected (-1978335107). Retrying with --scope machine...");
+                                            try
+                                            {
+                                                ProcessStartInfo retryPsi = new ProcessStartInfo(wingetCmd, args + " --scope machine");
+                                                retryPsi.CreateNoWindow = true;
+                                                retryPsi.UseShellExecute = false;
+                                                retryPsi.RedirectStandardOutput = true;
+                                                retryPsi.RedirectStandardError = true;
+                                                using (Process retryProc = Process.Start(retryPsi))
+                                                {
+                                                    currentProc = retryProc;
+                                                    while (!retryProc.HasExited && !isCancelled)
+                                                    {
+                                                        if ((DateTime.Now - startProc).TotalMilliseconds > timeoutMs)
+                                                        {
+                                                            timedOut = true;
+                                                            try { retryProc.Kill(); } catch { }
+                                                            AppendLog(string.Format("[WATCHDOG TIMEOUT] Installation for {0} exceeded {1} minute limit. Terminated.", app.name, watchdogTimeoutMinutes));
+                                                            break;
+                                                        }
+                                                        string retryLine = retryProc.StandardOutput.ReadLine();
+                                                        if (!string.IsNullOrEmpty(retryLine)) AppendLog("  > " + SanitizeOutput(retryLine));
+                                                    }
+                                                    if (!timedOut && !isCancelled && retryProc.HasExited)
+                                                    {
+                                                        string retryRest = retryProc.StandardOutput.ReadToEnd();
+                                                        if (!string.IsNullOrEmpty(retryRest))
+                                                        {
+                                                            foreach (string l in retryRest.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                                                            {
+                                                                AppendLog("  > " + SanitizeOutput(l));
+                                                            }
+                                                        }
+                                                        code = retryProc.ExitCode;
+                                                        rec.exitCode = code;
+                                                        uCode = unchecked((uint)code);
+                                                        AppendLog("Machine-scope retry finished with ExitCode: " + code);
+                                                    }
+                                                }
+                                            }
+                                            catch (Exception retryEx)
+                                            {
+                                                AppendLog("Machine-scope retry failed: " + retryEx.Message);
+                                            }
+                                        }
+
+                                        if (timedOut)
+                                        {
+                                            rec.status = "Timeout";
+                                            rec.exitCode = -1;
+                                            rec.errorDetails = "Installation exceeded watchdog timeout";
+                                            installed = false;
+                                        }
+                                        else if (code == 0 || code == 3010 || code == -1978335189 || uCode == 2316632107U)
                                         {
                                             rec.status = "Installed";
                                             installed = true;
@@ -18720,6 +18824,11 @@ function downloadTxt() {{
                                             {
                                                 AppendLog("  [STDERR] " + SanitizeOutput(err));
                                                 rec.errorDetails = err.Trim();
+                                            }
+                                            if (code == -1978335107)
+                                            {
+                                                rec.errorDetails = "User-scope package cannot be installed from an Administrator context. Run without elevation: winget install --id \"" + app.id + "\" -e";
+                                                AppendLog("  > Hint: " + rec.errorDetails);
                                             }
                                             installed = false;
                                         }

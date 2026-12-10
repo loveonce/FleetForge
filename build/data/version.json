@@ -1,12 +1,12 @@
 {
-  "version": "2.7.4",
+  "version": "2.7.5",
   "versionCode": 274,
   "buildDate": "2026-12-10",
-  "title": "FleetForge v2.7.4 Enterprise IT Edition",
+  "title": "FleetForge v2.7.5 Enterprise IT Edition",
   "company": "Love Malhotra",
   "website": "https://github.com/loveonce/FleetForge",
   "changelog": [
-    "Official Release v2.7.4 Enterprise IT Edition — Crisp ClearType UI & Installed Apps Catalog Filter",
+    "Official Release v2.7.5 Enterprise IT Edition — Crisp ClearType UI & Installed Apps Catalog Filter",
     "All Applications Installed Filter: Added 'Installed on PC' filter chip and 'Installed on PC First' sort option",
     "Razor-Sharp UI & DPI Rendering: Removed modal offscreen DropShadowEffect blur and fractional Auto-scaling",
     "Enabled PerMonitorV2 DPI awareness, UseLayoutRounding, SnapsToDevicePixels, and Display ClearType text formatting",

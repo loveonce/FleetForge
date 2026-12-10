@@ -97,7 +97,7 @@ $trademark     = Pick-Str $brand.trademark ($appName + [char]0x2122)
 
 # Resolve version from brand data\version.json or root data\version.json
 $versionFile   = Resolve-BrandFile @("data\version.json", "version.json")
-$appVersion    = "2.7.4"
+$appVersion    = "2.7.5"
 if ($versionFile -and (Test-Path $versionFile)) {
     try {
         $verObj = Get-Content -Path $versionFile -Raw -Encoding UTF8 | ConvertFrom-Json

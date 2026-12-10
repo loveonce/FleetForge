@@ -645,7 +645,7 @@ namespace FleetForge
                 Version v = Assembly.GetExecutingAssembly().GetName().Version;
                 return string.Format("{0}.{1}.{2}", v.Major, v.Minor, v.Build);
             }
-            catch { return "2.7.4"; }
+            catch { return "2.7.5"; }
         }
 
         private void InitializeWindow()
@@ -1667,7 +1667,7 @@ namespace FleetForge
         public static void RegisterInAddRemovePrograms(string installDir, string uninstallExePath, string icoPath)
         {
             BrandConfigModel brand = BrandConfig.Current;
-            string verStr = "2.7.4";
+            string verStr = "2.7.5";
             try
             {
                 var attrs = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyInformationalVersionAttribute), false);

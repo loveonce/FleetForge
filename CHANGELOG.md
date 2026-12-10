@@ -4,6 +4,17 @@ All notable changes to the FleetForge enterprise workstation deployment suite ar
 
 ---
 
+## [2.7.5] — 2026-12-10
+
+### Fixed & Certified
+- **User-Scope Winget Handling (`-1978335107`):**
+  - Automatically retries `winget install` with `--scope machine` when an elevated context hits user-scope restriction (`0x8A1500FD`), and logs a clear non-elevated fallback hint if machine scope is unsupported.
+- **Deployment Completion Modal Status:**
+  - Displays **Installation Failed** (`FAILED`) when all packages fail and **Completed with Errors** (`PARTIAL`) on partial failures, instead of showing **Installation Completed**.
+- **Version Lock:** Official release lock for FleetForge `v2.7.5`.
+
+---
+
 ## [2.7.4] — 2026-12-10
 
 ### Added & Certified
